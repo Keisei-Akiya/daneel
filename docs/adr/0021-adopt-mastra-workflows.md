@@ -16,12 +16,19 @@ Status: Accepted (2026-11-30)
 - Mastra のドキュメントでは、`createStep` で手順を定義し、`createWorkflow` でワークフローを構成する。
 - Node 24 での smoke は、この PR とは別に予備調査として実施した。PR には smoke 用のワークフロー、スクリプト、アプリケーションコード、テストを含めない。
 - Node での予備確認は Void ランタイムでの動作を検証するものではない。Void ランタイムとの互換性は未確認。
-- AI クライアントとして使う側の Mastra の機能は、この ADR では調査していない。
+- Mastra の `Agent` に `provider/model` 形式でモデルを指定すると、複数プロバイダの LLM を共通の API で呼べる。Agent は単体でも、ワークフローの一部としても使える。
 
 ## 根拠
 
 「Steps are the building blocks of workflows.」
 (https://mastra.ai/docs/workflows/overview)
+
+「Agents use LLMs and tools to solve open-ended tasks.」
+「Use agents directly or compose them into workflows or multi-agent systems.」
+(https://mastra.ai/docs/agents/overview)
+
+「giving you access to 9349 models from 315 providers through a single API.」
+(https://mastra.ai/models)
 
 ## 影響
 
