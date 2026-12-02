@@ -6,9 +6,13 @@
   "exports": {
     ".": "./src/index.ts"
   },
-  "scripts": {},
+  "scripts": {
+    "smoke": "node src/workflows/smoke.ts"
+  },
   "dependencies": {
     "@daneel/contracts": "workspace:*",
-    "@mastra/core": "1.86.0"
+    "@mastra/core": "1.86.0",
+    "@valibot/to-json-schema": "1.8.0",
+    "valibot": "1.5.0"
   }
 }

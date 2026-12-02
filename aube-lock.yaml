@@ -22,7 +22,13 @@ importers:
         version: link:../../packages/contracts
       '@mastra/core':
         specifier: 1.86.0
-        version: 1.86.0(arktype@2.2.10)(supports-color@10.2.2)(valibot@1.5.0(typescript@5.9.3))(zod@4.6.6)
+        version: 1.86.0(@valibot/to-json-schema@1.8.0(valibot@1.5.0(typescript@5.9.3)))(arktype@2.2.10)(supports-color@10.2.2)(valibot@1.5.0(typescript@5.9.3))(zod@4.6.6)
+      '@valibot/to-json-schema':
+        specifier: 1.8.0
+        version: 1.8.0(valibot@1.5.0(typescript@5.9.3))
+      valibot:
+        specifier: 1.5.0
+        version: 1.5.0(typescript@5.9.3)
 
   apps/bff:
     dependencies:
@@ -1790,6 +1796,11 @@ packages:
 
   '@types/unist@3.0.3':
     resolution: {integrity: sha512-ko/gIFJRv177XgZsZcBwnqJN5x/Gien8qNOn0D5bQU/zAzVf9Zt3BlcUiLqhV9y4ARk0GbT3tnUiPNgnTXzc/Q==}
+
+  '@valibot/to-json-schema@1.8.0':
+    resolution: {integrity: sha512-a0M+uwCuQZEPAo65NYkFSJ14O5c213KoSZmPdoCfuFvUhfULi4T2Z6Tpjv6lTVMW9RoLm74RpRAjNEa43KcN+g==}
+    peerDependencies:
+      valibot: ^1.5.0
 
   '@void/deploy-cloudflare@1.11.0':
     resolution: {integrity: sha512-bDrQgT/s/vGkuX7VQzNAhVLFyTUXr8GkckKSCXS9nVHAHIWfTBbmLRdEkeQPl0V/NdTFnNV2RSqzxDrmeNdHdA==}
@@ -3972,7 +3983,7 @@ snapshots:
     dependencies:
       '@lukeed/csprng': 1.1.0
 
-  '@mastra/core@1.86.0(arktype@2.2.10)(supports-color@10.2.2)(valibot@1.5.0(typescript@5.9.3))(zod@4.6.6)':
+  '@mastra/core@1.86.0(@valibot/to-json-schema@1.8.0(valibot@1.5.0(typescript@5.9.3)))(arktype@2.2.10)(supports-color@10.2.2)(valibot@1.5.0(typescript@5.9.3))(zod@4.6.6)':
     dependencies:
       '@a2a-js/sdk-v0_3': 0.3.14
       '@a2a-js/sdk-v1': 1.0.1
@@ -3991,7 +4002,7 @@ snapshots:
       execa: 9.6.1
       fastq: 1.20.3
       hono: 4.13.21
-      hono-openapi: 1.6.0(arktype@2.2.10)(hono@4.13.21)(valibot@1.5.0(typescript@5.9.3))(zod@4.6.6)
+      hono-openapi: 1.6.0(@valibot/to-json-schema@1.8.0(valibot@1.5.0(typescript@5.9.3)))(arktype@2.2.10)(hono@4.13.21)(valibot@1.5.0(typescript@5.9.3))(zod@4.6.6)
       ignore: 7.0.16
       jpeg-js: 0.4.4
       json-schema: 0.4.0
@@ -4320,19 +4331,20 @@ snapshots:
 
   '@speed-highlight/core@1.2.24': {}
 
-  '@standard-community/standard-json@0.4.1(@standard-schema/spec@1.1.0)(@types/json-schema@7.0.15)(arktype@2.2.10)(valibot@1.5.0(typescript@5.9.3))(zod@4.6.6)':
+  '@standard-community/standard-json@0.4.1(@standard-schema/spec@1.1.0)(@types/json-schema@7.0.15)(@valibot/to-json-schema@1.8.0(valibot@1.5.0(typescript@5.9.3)))(arktype@2.2.10)(valibot@1.5.0(typescript@5.9.3))(zod@4.6.6)':
     dependencies:
       '@standard-schema/spec': 1.1.0
       '@types/json-schema': 7.0.15
       quansync: 0.2.11
     optionalDependencies:
+      '@valibot/to-json-schema': 1.8.0(valibot@1.5.0(typescript@5.9.3))
       arktype: 2.2.10
       valibot: 1.5.0(typescript@5.9.3)
       zod: 4.6.6
 
-  '@standard-community/standard-openapi@0.2.12(@standard-community/standard-json@0.4.1(@standard-schema/spec@1.1.0)(@types/json-schema@7.0.15)(arktype@2.2.10)(valibot@1.5.0(typescript@5.9.3))(zod@4.6.6))(@standard-schema/spec@1.1.0)(arktype@2.2.10)(openapi-types@12.1.3)(valibot@1.5.0(typescript@5.9.3))(zod@4.6.6)':
+  '@standard-community/standard-openapi@0.2.12(@standard-community/standard-json@0.4.1(@standard-schema/spec@1.1.0)(@types/json-schema@7.0.15)(@valibot/to-json-schema@1.8.0(valibot@1.5.0(typescript@5.9.3)))(arktype@2.2.10)(valibot@1.5.0(typescript@5.9.3))(zod@4.6.6))(@standard-schema/spec@1.1.0)(arktype@2.2.10)(openapi-types@12.1.3)(valibot@1.5.0(typescript@5.9.3))(zod@4.6.6)':
     dependencies:
-      '@standard-community/standard-json': 0.4.1(@standard-schema/spec@1.1.0)(@types/json-schema@7.0.15)(arktype@2.2.10)(valibot@1.5.0(typescript@5.9.3))(zod@4.6.6)
+      '@standard-community/standard-json': 0.4.1(@standard-schema/spec@1.1.0)(@types/json-schema@7.0.15)(@valibot/to-json-schema@1.8.0(valibot@1.5.0(typescript@5.9.3)))(arktype@2.2.10)(valibot@1.5.0(typescript@5.9.3))(zod@4.6.6)
       '@standard-schema/spec': 1.1.0
       openapi-types: 12.1.3
     optionalDependencies:
@@ -4555,6 +4567,10 @@ snapshots:
       undici-types: 8.9.0
 
   '@types/unist@3.0.3': {}
+
+  '@valibot/to-json-schema@1.8.0(valibot@1.5.0(typescript@5.9.3))':
+    dependencies:
+      valibot: 1.5.0(typescript@5.9.3)
 
   '@void/deploy-cloudflare@1.11.0':
     dependencies:
@@ -4979,11 +4995,11 @@ snapshots:
 
   has-flag@5.0.1: {}
 
-  hono-openapi@1.6.0(arktype@2.2.10)(hono@4.13.21)(valibot@1.5.0(typescript@5.9.3))(zod@4.6.6):
+  hono-openapi@1.6.0(@valibot/to-json-schema@1.8.0(valibot@1.5.0(typescript@5.9.3)))(arktype@2.2.10)(hono@4.13.21)(valibot@1.5.0(typescript@5.9.3))(zod@4.6.6):
     dependencies:
       '@hono/standard-validator': 0.4.1(@standard-schema/spec@1.1.0)(hono@4.13.21)
-      '@standard-community/standard-json': 0.4.1(@standard-schema/spec@1.1.0)(@types/json-schema@7.0.15)(arktype@2.2.10)(valibot@1.5.0(typescript@5.9.3))(zod@4.6.6)
-      '@standard-community/standard-openapi': 0.2.12(@standard-community/standard-json@0.4.1(@standard-schema/spec@1.1.0)(@types/json-schema@7.0.15)(arktype@2.2.10)(valibot@1.5.0(typescript@5.9.3))(zod@4.6.6))(@standard-schema/spec@1.1.0)(arktype@2.2.10)(openapi-types@12.1.3)(valibot@1.5.0(typescript@5.9.3))(zod@4.6.6)
+      '@standard-community/standard-json': 0.4.1(@standard-schema/spec@1.1.0)(@types/json-schema@7.0.15)(@valibot/to-json-schema@1.8.0(valibot@1.5.0(typescript@5.9.3)))(arktype@2.2.10)(valibot@1.5.0(typescript@5.9.3))(zod@4.6.6)
+      '@standard-community/standard-openapi': 0.2.12(@standard-community/standard-json@0.4.1(@standard-schema/spec@1.1.0)(@types/json-schema@7.0.15)(@valibot/to-json-schema@1.8.0(valibot@1.5.0(typescript@5.9.3)))(arktype@2.2.10)(valibot@1.5.0(typescript@5.9.3))(zod@4.6.6))(@standard-schema/spec@1.1.0)(arktype@2.2.10)(openapi-types@12.1.3)(valibot@1.5.0(typescript@5.9.3))(zod@4.6.6)
       '@standard-schema/spec': 1.1.0
       '@types/json-schema': 7.0.15
       hono: 4.13.21
