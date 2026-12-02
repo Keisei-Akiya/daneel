@@ -6,8 +6,11 @@
   "exports": {
     ".": "./src/index.ts"
   },
-  "scripts": {},
+  "scripts": {
+    "smoke": "node src/workflows/smoke.ts"
+  },
   "dependencies": {
-    "@daneel/contracts": "workspace:*"
+    "@daneel/contracts": "workspace:*",
+    "@mastra/core": "1.86.0"
   }
 }
