@@ -5,6 +5,7 @@ import { db } from "void/db";
 import { kv } from "void/kv";
 import { conversations } from "@schema";
 import { generateChat } from "@daneel/backend";
+import { imagineRoutes } from "./imagine/runtime.ts";
 
 export const app = new Hono()
   .basePath("/api")
@@ -19,5 +20,6 @@ export const app = new Hono()
         await stream.writeSSE({ data: JSON.stringify(chunk) });
       }
     }),
-  );
+  )
+  .route("/", imagineRoutes);
 export type AppType = typeof app;

@@ -8,6 +8,13 @@
       "when": 1795520146511,
       "tag": "20261124113546_flat_micromax",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1796197728836,
+      "tag": "20261202074848_nappy_korvac",
+      "breakpoints": true
     }
   ]
 }
