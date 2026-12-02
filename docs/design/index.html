@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daneel — AIチャット（デザインモック）</title>
+<style>
+:root {
+  color-scheme: light;
+  --solar-base03:#002b36; --solar-base02:#073642; --solar-base01:#586e75; --solar-base00:#657b83;
+  --solar-base0:#839496; --solar-base1:#93a1a1; --solar-base2:#eee8d5; --solar-base3:#fdf6e3;
+  --solar-yellow:#b58900; --solar-orange:#cb4b16; --solar-red:#dc322f; --solar-magenta:#d33682;
+  --solar-violet:#6c71c4; --solar-blue:#268bd2; --solar-cyan:#2aa198; --solar-green:#859900;
+  --bg:var(--solar-base3); --surface:var(--solar-base2); --surface-warm:var(--solar-base2);
+  --fg:var(--solar-base03); --fg-2:var(--solar-base02); --muted:var(--solar-base01); --meta:var(--solar-base03);
+  --border-soft:var(--solar-base1); --accent:var(--solar-blue); --accent-on:var(--solar-base3);
+  --accent-hover:var(--solar-base02); --success:var(--solar-green); --error:var(--solar-red); --warning:var(--solar-orange);
+  --font-display:Georgia,"Times New Roman",serif;
+  --font-body:Arial,system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;
+  --font-mono:ui-monospace,"SFMono-Regular",Menlo,monospace;
+  --text-sm:14px; --text-base:16px; --text-lg:20px;
+  --space-1:4px; --space-2:8px; --space-3:12px; --space-4:16px; --space-5:20px; --space-6:24px; --space-8:32px;
+  --radius-sm:8px; --radius-md:12px; --radius-lg:16px; --radius-pill:9999px;
+  --focus-ring:0 0 0 3px var(--solar-blue);
+  --glass-surface:rgba(238,232,213,.38);
+  --glass-border:rgba(101,123,131,.42);
+  --glass-shadow:0 10px 30px rgba(0,43,54,.08);
+}
+:root[data-theme="dark"] {
+  color-scheme:dark;
+  --bg:var(--solar-base03); --surface:var(--solar-base02); --surface-warm:var(--solar-base01);
+  --fg:var(--solar-base3); --fg-2:var(--solar-base2); --muted:var(--solar-base1); --meta:var(--solar-base1);
+  --border-soft:var(--solar-base01); --accent:var(--solar-blue); --accent-on:var(--solar-base03);
+  --accent-hover:var(--solar-cyan); --success:var(--solar-green); --error:var(--solar-red); --warning:var(--solar-orange);
+  --glass-surface:rgba(7,54,66,.38);
+  --glass-border:rgba(147,161,161,.3);
+  --glass-shadow:0 12px 34px rgba(0,0,0,.2);
+}
+:root[data-theme="dark"] .plugin-pill{background:var(--solar-base02);color:var(--solar-base3);box-shadow:inset 0 0 0 1px var(--solar-base01)}
+:root[data-theme="dark"] .history-item:hover{background:var(--solar-base01)}
+*{box-sizing:border-box} html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--fg);font:var(--text-base)/1.6 var(--font-body)}
+button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer} :focus-visible{outline:none;box-shadow:var(--focus-ring)}
+h1,h2,h3{font-family:var(--font-display);font-weight:500;line-height:1.2;margin:0}
+.app{height:100dvh;min-height:0}
+.side{position:fixed;inset:0 auto 0 0;width:min(320px,88vw);z-index:20;background:var(--glass-surface);border-right:1px solid var(--glass-border);display:flex;flex-direction:column;min-height:0;transform:translateX(-105%);visibility:hidden;transition:transform 220ms ease,visibility 220ms;box-shadow:var(--glass-shadow);padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+.side.open{transform:translateX(0);visibility:visible}
+.drawer-backdrop{position:fixed;inset:0;z-index:19;border:0;padding:0;background:rgba(0,0,0,.32);opacity:0;visibility:hidden;transition:opacity 220ms ease,visibility 220ms}
+.drawer-backdrop.open{opacity:1;visibility:visible}
+.menu-btn{position:fixed;z-index:10;top:max(8px,env(safe-area-inset-top));left:max(8px,env(safe-area-inset-left));display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:var(--radius-md);background:var(--glass-surface);color:var(--fg);box-shadow:0 1px 5px rgba(0,0,0,.16)}
+ .menu-btn:focus-visible{box-shadow:var(--focus-ring)}
+.menu-btn svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.side,.composer{backdrop-filter:blur(14px) saturate(110%);-webkit-backdrop-filter:blur(14px) saturate(110%)}}
+@media(prefers-reduced-transparency:reduce){.side,.composer,.menu-btn{background:var(--surface);backdrop-filter:none;-webkit-backdrop-filter:none}}
+@media(prefers-reduced-motion:reduce){.side,.drawer-backdrop{transition:none}}
+.brand{padding:var(--space-5) var(--space-5) var(--space-4);font-family:var(--font-display);font-size:var(--text-lg)}
+.brand small{display:block;font:var(--text-sm)/1.5 var(--font-body);color:var(--meta)}
+.new-chat{margin:0 var(--space-3) var(--space-3);background:var(--accent);color:var(--accent-on);border:0;border-radius:var(--radius-md);padding:10px var(--space-4);font-weight:600}
+.new-chat:hover,.send:hover{background:var(--accent-hover)}
+.nav{display:flex;flex-direction:column;gap:2px;padding:0 var(--space-3)}
+.nav button,.thread{border:0;background:none;text-align:left;padding:10px var(--space-3);border-radius:var(--radius-sm);color:var(--fg-2)}
+.nav button:hover,.thread:hover{background:var(--bg)}.nav button[aria-current=page]{background:var(--surface-warm);color:var(--fg);font-weight:600}
+.side h3{font:600 11px/1 var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:var(--meta);padding:var(--space-5) var(--space-5) var(--space-2)}
+.threads{overflow:auto;padding:0 var(--space-3) var(--space-4);flex:1}.thread{display:block;width:100%;font-size:var(--text-sm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.thread[aria-current=true]{background:var(--bg);color:var(--fg)}
+.side-foot{padding:var(--space-3) var(--space-5);border-top:1px solid var(--border-soft);font-size:var(--text-sm);color:var(--meta)}
+.main{display:flex;flex-direction:column;height:100%;min-height:0;min-width:0;padding-top:calc(60px + env(safe-area-inset-top))}.icon-btn{display:inline-grid;place-items:center;width:40px;height:40px;padding:0}.icon-btn svg,.send svg,.settings-button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.settings-button{display:flex;align-items:center;gap:10px;width:100%;border:0;border-radius:var(--radius-sm);padding:10px 12px;background:none;color:var(--fg-2);text-align:left}.settings-button:hover{background:var(--bg)}.side-foot{padding:var(--space-3)}.settings{flex:1;overflow:auto;padding:var(--space-8) var(--space-6)}.settings-inner{max-width:700px;margin:0 auto}.settings h1{font-size:28px;margin-bottom:var(--space-2)}.settings-intro{margin:0 0 var(--space-6);color:var(--muted)}.theme-options{display:grid;gap:var(--space-3)}.theme-option{display:flex;align-items:center;gap:var(--space-3);padding:var(--space-4);border:1px solid var(--border-soft);border-radius:var(--radius-md);background:var(--surface);cursor:pointer}.theme-option:has(input:checked){border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}.theme-option input{accent-color:var(--accent)}
+.view{display:none;flex:1;min-height:0;flex-direction:column}.view.on{display:flex}
+.log{flex:1;overflow:auto;padding:var(--space-8) var(--space-6)}.log-inner{max-width:780px;margin:0 auto;display:flex;flex-direction:column;gap:var(--space-6)}
+.msg{max-width:88%;display:flex;flex-direction:column;gap:var(--space-2)}.msg.user{align-self:flex-end;background:var(--surface-warm);border-radius:var(--radius-lg);padding:var(--space-3) var(--space-4)}.msg.assistant{align-self:flex-start;width:100%;color:var(--fg-2)}
+.msg p{margin:0;white-space:pre-wrap}.msg-meta{font-size:12px;color:var(--meta)}.plugin-result{border:1px solid var(--border-soft);border-radius:var(--radius-md);background:var(--surface);padding:var(--space-4);display:flex;flex-direction:column;gap:var(--space-3)}
+.result-head{display:flex;align-items:center;gap:8px;color:var(--fg);font-weight:600}.result-icon{font-size:20px}.result-label{margin-left:auto;color:var(--meta);font-size:12px;font-weight:400}.image-preview{height:210px;border-radius:var(--radius-sm);display:grid;place-items:center;color:var(--fg);text-align:center;padding:20px;background:var(--surface)}
+.image-input-card{max-width:560px}.file-pick{display:inline-flex;align-items:center;gap:10px;width:fit-content;background:var(--bg);border:1px solid var(--border-soft);border-radius:var(--radius-md);padding:10px 14px;font-weight:600}.file-pick input{max-width:100%;font-size:14px}.local-preview{display:block;max-width:100%;max-height:360px;object-fit:contain;border:1px solid var(--border-soft);border-radius:var(--radius-sm);background:var(--bg)}
+.result-list{margin:0;padding-left:20px}.result-list li{margin:4px 0}.result-note{font-size:12px;color:var(--meta)}
+.empty{color:var(--meta);text-align:center;margin:auto;padding:var(--space-8)}.empty h1{font-size:clamp(28px,4vw,40px);color:var(--fg);margin-bottom:var(--space-3)}.empty p{margin:0}
+.composer-wrap{padding:0 var(--space-6) var(--space-5)}.composer{position:relative;max-width:780px;margin:0 auto;background:var(--glass-surface);border:1px solid var(--glass-border);border-radius:var(--radius-lg);box-shadow:var(--glass-shadow);padding:var(--space-3) var(--space-4)}
+.composer textarea{display:block;width:100%;border:0;background:none;resize:vertical;outline:none;min-height:58px;max-height:180px;padding:var(--space-2) 0}.composer textarea::placeholder{color:var(--meta)}
+.composer-foot{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);margin-top:var(--space-2)}.left-tools{display:flex;align-items:center;gap:var(--space-2);flex-wrap:wrap}
+.icon-btn,.send,.plugin-pill{border:0;border-radius:var(--radius-md);padding:8px 12px}.icon-btn{background:var(--surface-warm);font-size:18px;line-height:1}.icon-btn:hover,.btn:hover{filter:brightness(.96)}.send{background:var(--accent);color:var(--accent-on);font-weight:600;padding:8px var(--space-5)}.send.icon-btn{padding:0}
+.plugin-pill{display:flex;align-items:center;gap:6px;background:var(--surface-warm);color:var(--fg-2);font-size:var(--text-sm);padding:5px 9px}.plugin-pill button{border:0;background:none;color:inherit;padding:0 2px;font-size:18px;line-height:1}
+.plugin-fields{display:flex;flex-wrap:wrap;gap:var(--space-2);padding:var(--space-2) 0}.field{display:flex;align-items:center;gap:7px;background:var(--bg);border:1px solid var(--border-soft);border-radius:var(--radius-pill);padding:3px 10px;font-size:13px;color:var(--muted)}.field input,.field select{width:auto;max-width:150px;border:0;background:none;font-size:13px;padding:3px 0;min-width:70px}.field input[type=number]{width:70px}.field input[type=checkbox]{min-width:auto}
+.suggestions{position:absolute;z-index:4;left:14px;bottom:calc(100% + 9px);width:min(360px,calc(100% - 28px));background:var(--surface);border:1px solid var(--border-soft);box-shadow:0 8px 28px rgba(0,0,0,.12);border-radius:var(--radius-md);padding:6px}.suggestions[hidden]{display:none}.suggestions p{font-size:12px;color:var(--meta);margin:4px 9px 6px}.suggestion{display:flex;width:100%;align-items:center;gap:10px;border:0;background:none;text-align:left;padding:9px;border-radius:var(--radius-sm)}.suggestion:hover,.suggestion:focus{background:var(--bg)}.suggestion small{display:block;color:var(--meta);font-size:12px}
+.history{flex:1;overflow:auto;padding:var(--space-6)}.history-inner{max-width:900px;margin:0 auto}.history h1{font-size:28px;margin-bottom:var(--space-2)}.history p{color:var(--muted);margin:0 0 var(--space-5)}.history-list{display:flex;flex-direction:column;gap:var(--space-2)}.history-item{display:flex;align-items:center;gap:var(--space-3);width:100%;border:1px solid var(--border-soft);border-radius:var(--radius-md);background:var(--surface);padding:var(--space-3) var(--space-4);text-align:left}.history-item:hover{background:var(--surface-warm)}.history-icon{font-size:20px}.history-copy{min-width:0;flex:1}.history-copy strong,.history-copy small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.history-copy small{color:var(--meta);font-size:12px}.arrow{color:var(--meta)}
+@media(max-width:760px){.log,.history,.composer-wrap{padding-left:var(--space-4);padding-right:var(--space-4)}.log{padding-top:var(--space-5);padding-bottom:var(--space-5)}.composer-wrap{padding-bottom:max(var(--space-3),env(safe-area-inset-bottom))}.msg{max-width:94%}.image-preview{height:180px}}
+@media(max-width:420px){.composer{padding:10px 12px}.send{padding:8px 14px}.field{max-width:100%}.field input,.field select{max-width:120px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="side" id="side" aria-label="メインメニュー" inert>
+    <div class="brand">Daneel <small>デモ</small></div>
+    <button class="new-chat" id="newChat">＋ 新しいチャット</button>
+    <div class="nav"><button data-view="chat" aria-current="page">チャット</button><button data-view="history">履歴</button></div>
+    <h3>最近</h3><div class="threads" id="threads"></div>
+    <div class="side-foot"><button class="settings-button" id="openSettings" type="button" aria-label="設定"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.7 1.7-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5v.2h-2.4v-.2a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1L8 17l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H6.7v-2.4h.2a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9L8 8.6l1.7-1.7.1.1a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.5v-.2h2.4v.2a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1 1.7 1.7-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.5 1h.2V14h-.2a1.7 1.7 0 0 0-1.5 1Z"></path></svg></button></div>
+  </nav>
+  <button class="drawer-backdrop" id="drawerBackdrop" type="button" aria-label="メニューを閉じる" tabindex="-1" hidden></button>
+  <button class="menu-btn" id="menu" type="button" aria-label="メニューを開く" aria-controls="side" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 8h14M5 16h14"></path></svg></button>
+  <main class="main">
+    <section class="view on" id="view-chat"><div class="log" id="log"><div class="log-inner" id="logInner"></div></div>
+      <div class="composer-wrap"><form class="composer" id="composer" autocomplete="off">
+        <div class="suggestions" id="suggestions" hidden></div>
+        <textarea id="prompt" rows="2" placeholder="メッセージ" aria-label="メッセージ"></textarea>
+        <div class="plugin-fields" id="pluginFields"></div>
+        <div class="composer-foot"><div class="left-tools"><button type="button" class="icon-btn" id="addPlugin" aria-label="機能を選択" title="機能を選択"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg></button><div id="selectedPlugin"></div></div><button class="send icon-btn" type="submit" aria-label="送信" title="送信"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"></path></svg></button></div>
+      </form></div>
+    </section>
+    <section class="view" id="view-history"><div class="history"><div class="history-inner"><div class="history-list" id="historyList"></div></div></div></section>
+    <section class="view" id="view-settings"><div class="settings"><div class="settings-inner"><h1>設定</h1><p class="settings-intro">テーマ</p><fieldset class="theme-options" style="border:0;padding:0;margin:0" aria-label="テーマ"><label class="theme-option"><input type="radio" name="theme" value="light"><span>Solarized Light</span></label><label class="theme-option"><input type="radio" name="theme" value="dark"><span>Solarized Dark</span></label></fieldset></div></div></section>
+  </main>
+</div>
+<script>
+'use strict';
+document.title='Daneel — AIチャット（デザインモック）';
+const savedTheme=localStorage.getItem('daneel-theme');
+const initialTheme=savedTheme==='light'||savedTheme==='dark'?savedTheme:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+const setTheme=theme=>{document.documentElement.dataset.theme=theme;document.querySelectorAll('input[name="theme"]').forEach(input=>{input.checked=input.value===theme;});};
+setTheme(initialTheme);
+const PLUGINS = [
+  {id:'image',name:'画像',slash:'/image',fields:[{id:'name',label:'画像名',type:'text',value:'',placeholder:'画像名'}]},
+  {id:'research',name:'Web検索',slash:'/research',fields:[{id:'depth',label:'範囲',type:'select',options:['概要','標準','詳しく'],value:'標準'},{id:'sources',label:'最大件数',type:'number',min:1,max:10,value:5}]}
+];
+const initialState = () => ({view:'chat',activeId:null,drafts:{},pluginId:null,fieldValues:{},query:'',suggestOpen:false});
+const currentMessages = state => state.activeId ? (state.drafts[state.activeId] || []) : [];
+const currentThread = state => state.activeId ? state.drafts[state.activeId] : null;
+const pluginById = id => PLUGINS.find(plugin => plugin.id === id) || null;
+const fieldDefaults = plugin => Object.fromEntries(plugin.fields.map(field => [field.id,field.value]));
+const escapeHtml = value => String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+const messageText = messages => messages.find(message => message.role === 'user')?.text || '新しい会話';
+const titleFor = messages => { const text=messageText(messages); return text.length>34 ? text.slice(0,34)+'…' : text; };
+const withThread = (state,id,messages) => ({...state,drafts:{...state.drafts,[id]:messages}});
+const transition = (state,event) => {
+  switch(event.type){
+    case 'new-chat': return {...initialState(),drafts:state.drafts};
+    case 'open-chat': return {...state,view:'chat',activeId:event.id,pluginId:null,fieldValues:{},query:'',suggestOpen:false,menuOpen:false};
+    case 'view': return {...state,view:event.view,suggestOpen:false,menuOpen:false};
+    case 'menu': return {...state,menuOpen:!state.menuOpen};
+    case 'close-menu': return {...state,menuOpen:false};
+    case 'select-plugin': { const plugin=pluginById(event.id); return {...state,pluginId:plugin?.id || null,fieldValues:plugin ? fieldDefaults(plugin) : {},suggestOpen:false}; }
+    case 'deselect-plugin': return {...state,pluginId:null,fieldValues:{},suggestOpen:false};
+    case 'field': return {...state,fieldValues:{...state.fieldValues,[event.id]:event.value}};
+    case 'query': return {...state,query:event.value,suggestOpen:event.suggestOpen};
+    case 'suggestions': return {...state,suggestOpen:event.open};
+    case 'send': {
+      const text=event.text.trim();const command=text.match(/^\/image\s+name\s*:\s*(.+)$/i);const plugin=command?pluginById('image'):pluginById(state.pluginId);const name=command?command[1].trim():String(state.fieldValues.name||'').trim();if(!text&&!plugin)return state;if(plugin?.id==='image'&&!name)return state;
+      const id=state.activeId || `chat-${event.sequence}`;
+      const user={role:'user',text:command?`画像を追加: ${name}`:(text||`画像を追加: ${name}`),pluginId:plugin?.id || null};
+      const response=plugin ? pluginResponse(plugin,text,state.fieldValues,name) : {role:'assistant',kind:'text',text:normalResponse(text)};
+      const messages=[...(state.drafts[id] || []),user,response];
+      return {...withThread(state,id,messages),activeId:id,pluginId:null,fieldValues:{},query:'',suggestOpen:false,view:'chat'};
+    }
+    case 'image-file': {
+      const id=state.activeId;const messages=id?currentMessages(state):[];const updated=messages.map((message,index)=>index===event.index?{...message,fileName:event.fileName,previewUrl:event.previewUrl}:message);
+      return id?withThread(state,id,updated):state;
+    }
+    default: return state;
+  }
+};
+const normalResponse = text => `「${text}」についてですね。`;
+const pluginResponse = (plugin,text,fields,name='') => plugin.id==='image' ? {role:'assistant',kind:'image-input',pluginId:plugin.id,name} : {role:'assistant',kind:'research',pluginId:plugin.id,text,fields:{...fields}};
+const renderField = (field,value) => {
+  const label=escapeHtml(field.label), id=escapeHtml(field.id);
+  if(field.type==='select') return `<label class="field">${label}<select data-field="${id}">${field.options.map(option=>`<option value="${escapeHtml(option)}" ${option===value?'selected':''}>${escapeHtml(option)}</option>`).join('')}</select></label>`;
+  if(field.type==='text') return `<label class="field">${label}<input data-field="${id}" type="text" value="${escapeHtml(value||'')}" placeholder="${escapeHtml(field.placeholder||'')}" autocomplete="off"></label>`;
+  return `<label class="field">${label}<input data-field="${id}" type="number" min="${field.min}" max="${field.max}" value="${escapeHtml(value)}"></label>`;
+};
+const renderPluginPicker = state => { const plugin=pluginById(state.pluginId); return plugin ? `<span class="plugin-pill">${escapeHtml(plugin.name)}<button type="button" data-action="deselect" aria-label="機能を解除">×</button></span>` : ''; };
+const pluginMenu = state => {
+  const value=document.getElementById('prompt').value;const match=value.match(/(?:^|\s)\/(.*)$/);if(!match)return `<p>機能</p>${PLUGINS.map(plugin=>`<button type="button" class="suggestion" data-plugin="${plugin.id}">${escapeHtml(plugin.name)}</button>`).join('')}`;
+  const token=match[1];if(/^image\s+name\s*:/i.test(token))return `<p>画像名</p>${['旅行の写真','レシート','料理の写真'].map(example=>`<button type="button" class="suggestion" data-example-name="${escapeHtml(example)}">${escapeHtml(example)}</button>`).join('')}`;
+  if(/^image$/i.test(token))return `<button type="button" class="suggestion" data-complete-image>/image name:</button>`;
+  const items=PLUGINS.filter(plugin=>plugin.id.startsWith(token.toLowerCase()));return items.map(plugin=>`<button type="button" class="suggestion" data-complete-plugin="${plugin.id}">${plugin.slash}</button>`).join('')||'<p>候補なし</p>';
+};
+const renderResult = (message,index) => {
+  const plugin=pluginById(message.pluginId);
+  if(message.kind==='image-input') return `<div class="plugin-result image-input-card"><div class="result-head">${escapeHtml(message.name)} <span class="result-label">画像デモ</span></div><label class="file-pick">画像を選択<input type="file" accept="image/*" data-image-file="${index}"></label>${message.previewUrl?`<img class="local-preview" src="${escapeHtml(message.previewUrl)}" alt="${escapeHtml(message.name)}">`:''}<span class="result-note">この画面内でプレビューします。送信しません。</span>${message.fileName?`<span class="result-note">選択: ${escapeHtml(message.fileName)}</span>`:''}</div>`;
+  if(message.kind==='research') return `<div class="plugin-result"><div class="result-head">${escapeHtml(plugin.name)} <span class="result-label">デモ</span></div><p>「${escapeHtml(message.text)}」の調査例</p><ul class="result-list"><li>背景と主な論点を整理しました。</li><li>情報の新しさと出典を確認します。</li><li>気になる論点を指定すると、さらに絞り込めます。</li></ul><span class="result-note">検索サービスには接続しません。</span></div>`;
+  return `<p>${escapeHtml(message.text)}</p>`;
+};
+const renderMessage = (message,index) => message.role==='user' ? `<div class="msg user">${escapeHtml(message.text)}</div>` : `<div class="msg assistant">${renderResult(message,index)}</div>`;
+const renderThreadButtons = state => Object.entries(state.drafts).reverse().map(([id,messages])=>`<button class="thread" data-thread="${escapeHtml(id)}" ${id===state.activeId&&state.view==='chat'?'aria-current="true"':''}>${escapeHtml(titleFor(messages))}</button>`).join('');
+const renderHistory = state => { const entries=Object.entries(state.drafts).reverse(); return entries.length ? entries.map(([id,messages])=>`<button class="history-item" data-thread="${escapeHtml(id)}"><strong>${escapeHtml(titleFor(messages))}</strong></button>`).join('') : '<div class="empty">履歴なし</div>'; };
+const render = state => {
+  document.getElementById('view-chat').classList.toggle('on',state.view==='chat');
+  document.getElementById('view-history').classList.toggle('on',state.view==='history');
+  document.getElementById('view-settings').classList.toggle('on',state.view==='settings');
+  const side=document.getElementById('side'), menu=document.getElementById('menu'), backdrop=document.getElementById('drawerBackdrop');
+  side.classList.toggle('open',Boolean(state.menuOpen));side.inert=!state.menuOpen;side.setAttribute('aria-hidden',String(!state.menuOpen));
+  menu.setAttribute('aria-expanded',String(Boolean(state.menuOpen)));menu.setAttribute('aria-label',state.menuOpen?'メニューを閉じる':'メニューを開く');
+  backdrop.classList.toggle('open',Boolean(state.menuOpen));backdrop.hidden=false;backdrop.setAttribute('aria-hidden',String(!state.menuOpen));
+  if(!state.menuOpen)setTimeout(()=>{if(!state.menuOpen)backdrop.hidden=true;},240);
+  document.getElementById('threads').innerHTML=renderThreadButtons(state);
+  const messages=currentMessages(state);
+  document.getElementById('logInner').innerHTML=messages.length ? messages.map((message,index)=>renderMessage(message,index)).join('') : '<div class="empty"><h1>何でも聞いてください。</h1></div>';
+  document.getElementById('pluginFields').innerHTML=(pluginById(state.pluginId)?.fields||[]).map(field=>renderField(field,state.fieldValues[field.id])).join('');
+  document.getElementById('selectedPlugin').innerHTML=renderPluginPicker(state);
+  const suggestions=document.getElementById('suggestions');suggestions.innerHTML=pluginMenu(state);suggestions.hidden=!state.suggestOpen;
+  document.getElementById('historyList').innerHTML=renderHistory(state);
+  document.getElementById('log').scrollTop=document.getElementById('log').scrollHeight;
+};
+let state=initialState();let sequence=0;
+const dispatch=event=>{state=transition(state,event);render(state);};
+const openDrawer=()=>{if(state.menuOpen)return;dispatch({type:'menu'});document.getElementById('newChat').focus();};
+const closeDrawer=()=>{if(!state.menuOpen)return;dispatch({type:'close-menu'});setTimeout(()=>document.getElementById('menu').focus(),0);};
+const selectPlugin=id=>{const input=document.getElementById('prompt');input.value=input.value.replace(/(?:^|\s)\/(?:image|research)\s*$/,' ').trimStart();dispatch({type:'select-plugin',id});input.focus();};
+document.addEventListener('click',event=>{
+  const button=event.target.closest('button');if(!button)return;
+  if(button.id==='drawerBackdrop'){closeDrawer();return;}
+  if(button.id==='openSettings'){dispatch({type:'view',view:'settings'});document.getElementById('menu').focus();return;}
+  if(button.dataset.view){dispatch({type:'view',view:button.dataset.view});document.getElementById('menu').focus();return;}
+  if(button.id==='menu'){openDrawer();return;}
+  if(button.id==='newChat'){document.getElementById('prompt').value='';dispatch({type:'new-chat'});setTimeout(()=>document.getElementById('menu').focus(),0);return;}
+  if(button.id==='addPlugin'){dispatch({type:'suggestions',open:!state.suggestOpen});return;}
+  if(button.dataset.plugin)return selectPlugin(button.dataset.plugin);
+  if(button.dataset.completePlugin){const input=document.getElementById('prompt');input.value=`/${button.dataset.completePlugin}`;input.focus();dispatch({type:'query',value:input.value,suggestOpen:true});return;}
+  if(button.hasAttribute('data-complete-image')){const input=document.getElementById('prompt');input.value='/image name:';input.focus();dispatch({type:'query',value:input.value,suggestOpen:true});return;}
+  if(button.dataset.exampleName){const input=document.getElementById('prompt');input.value=`/image name:${button.dataset.exampleName}`;input.focus();dispatch({type:'query',value:input.value,suggestOpen:false});return;}
+  if(button.dataset.action==='deselect')return dispatch({type:'deselect-plugin'});
+  if(button.dataset.thread){dispatch({type:'open-chat',id:button.dataset.thread});setTimeout(()=>document.getElementById('menu').focus(),0);return;}
+  if(state.menuOpen&&!button.closest('#side'))dispatch({type:'menu'});
+});
+document.addEventListener('keydown',event=>{
+  if(!state.menuOpen)return;
+  if(event.key==='Escape'){event.preventDefault();closeDrawer();return;}
+  if(event.key==='Tab'){
+    const focusable=[...document.querySelectorAll('#side button:not([disabled]),#side [href],#side input:not([disabled]),#side select:not([disabled]),#side textarea:not([disabled]),#side [tabindex]:not([tabindex="-1"])')].filter(element=>!element.hidden);
+    const first=focusable[0],last=focusable[focusable.length-1];
+    if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus();}
+    else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus();}
+  }
+});
+let touchStart=null;
+document.addEventListener('touchstart',event=>{const touch=event.changedTouches[0];touchStart={x:touch.clientX,y:touch.clientY,insideSide:Boolean(event.target.closest('#side'))};},{passive:true});
+document.addEventListener('touchend',event=>{
+  if(!touchStart)return;const touch=event.changedTouches[0],dx=touch.clientX-touchStart.x,dy=touch.clientY-touchStart.y;const start=touchStart;touchStart=null;
+  if(Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*1.4)return;
+  if(!state.menuOpen&&start.x<=24&&dx>0)openDrawer();
+  else if(state.menuOpen&&start.insideSide&&dx<0)closeDrawer();
+},{passive:true});
+document.getElementById('prompt').addEventListener('input',event=>{
+  const value=event.target.value;const slash=value.match(/(?:^|\s)\/(.*)$/);dispatch({type:'query',value,suggestOpen:Boolean(slash)});
+});
+document.querySelectorAll('input[name="theme"]').forEach(input=>input.addEventListener('change',event=>{const theme=event.target.value;setTheme(theme);try{localStorage.setItem('daneel-theme',theme);}catch{}}));
+document.getElementById('prompt').addEventListener('keydown',event=>{if(event.key==='Escape'&&state.suggestOpen){dispatch({type:'suggestions',open:false});return;}if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();document.getElementById('composer').requestSubmit();}});
+document.getElementById('composer').addEventListener('submit',event=>{event.preventDefault();const text=document.getElementById('prompt').value;if(!text.trim()&&!state.pluginId)return;if(/^\/image\b/i.test(text.trim())&&!/^\/image\s+name\s*:\s*.+$/i.test(text.trim())){document.getElementById('prompt').focus();return;}sequence+=1;dispatch({type:'send',text,sequence});document.getElementById('prompt').value='';document.getElementById('prompt').focus();});
+document.getElementById('pluginFields').addEventListener('change',event=>{const field=event.target.dataset.field;if(field)dispatch({type:'field',id:field,value:event.target.type==='number'?Number(event.target.value):event.target.value});});
+document.getElementById('logInner').addEventListener('change',event=>{const input=event.target;if(input.type!=='file'||input.files.length===0)return;const file=input.files[0];if(!file.type.startsWith('image/'))return;const messages=currentMessages(state);const old=messages[Number(input.dataset.imageFile)]?.previewUrl;if(old)URL.revokeObjectURL(old);dispatch({type:'image-file',index:Number(input.dataset.imageFile),fileName:file.name,previewUrl:URL.createObjectURL(file)});});
+document.addEventListener('click',event=>{if(!event.target.closest('#composer')&&state.suggestOpen)dispatch({type:'suggestions',open:false});});
+render(state);
+</script>
+</body>
+</html>
