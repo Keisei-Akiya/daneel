@@ -7,6 +7,10 @@ settings:
 importers:
 
   .:
+    dependencies:
+      valibot:
+        specifier: 1.5.0
+        version: 1.5.0(typescript@5.9.3)
     devDependencies:
       oxfmt:
         specifier: 0.79.0
@@ -26,9 +30,6 @@ importers:
       '@valibot/to-json-schema':
         specifier: 1.8.0
         version: 1.8.0(valibot@1.5.0(typescript@5.9.3))
-      valibot:
-        specifier: 1.5.0
-        version: 1.5.0(typescript@5.9.3)
 
   apps/bff:
     dependencies:
