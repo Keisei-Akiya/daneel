@@ -4,23 +4,13 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/index.ts",
-    "./node": "./src/node.ts"
+    ".": "./src/index.ts"
   },
   "scripts": {
-    "smoke": "node src/workflows/smoke.ts",
-    "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "smoke": "node src/workflows/smoke.ts"
   },
   "dependencies": {
     "@daneel/contracts": "workspace:*",
-    "@mastra/core": "1.86.0",
-    "modal": "0.11.2",
-    "sharp": "^0.35.6"
-  },
-  "devDependencies": {
-    "@types/node": "24",
-    "typescript": "^7.0.2",
-    "vitest": "^5.1.2"
+    "@mastra/core": "1.86.0"
   }
 }

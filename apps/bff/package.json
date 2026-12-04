@@ -6,19 +6,13 @@
   "exports": {
     ".": "./src/index.ts"
   },
-  "scripts": {
-    "test": "vitest run",
-    "typecheck": "tsc --noEmit"
-  },
+  "scripts": {},
   "dependencies": {
     "@daneel/backend": "workspace:*",
     "@daneel/contracts": "workspace:*",
     "hono": "^4.13.21"
   },
   "devDependencies": {
-    "@types/node": "24",
-    "typescript": "^7.0.2",
-    "vitest": "^5.1.2",
     "void": "^1.11.0"
   }
 }

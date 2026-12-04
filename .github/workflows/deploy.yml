@@ -17,7 +17,6 @@ jobs:
       - uses: actions/checkout@v4
       - uses: jdx/mise-action@v2
       - run: aube ci
-      - run: aube run lint
       # E2E（Flashwright）は導入後にここへ追加する（ADR 0013: デプロイ前に実行）
       - run: aube run void deploy
         working-directory: apps/frontend

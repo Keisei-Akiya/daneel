@@ -3,4 +3,3 @@ dist/
 .wrangler/
 .tanstack/
 .cloudflare/
-__pycache__/

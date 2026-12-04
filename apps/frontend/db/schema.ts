@@ -21,14 +21,3 @@ export const messages = sqliteTable("messages", {
     .notNull()
     .default(sql`(datetime('now'))`),
 });
-
-// A Job (GLOSSARY). `input` is the kind-specific request as JSON.
-// The Artifact's bytes are in R2 under `artifacts/<id>`.
-export const jobs = sqliteTable("jobs", {
-  id: text("id").primaryKey(),
-  kind: text("kind").notNull(),
-  status: text("status").notNull(),
-  input: text("input").notNull(),
-  error: text("error"),
-  createdAt: text("created_at").notNull(),
-});
