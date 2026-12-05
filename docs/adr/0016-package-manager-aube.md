@@ -57,7 +57,7 @@ Status: Accepted (2026-11-24)
 
 - `mise use aube` でプロジェクトの `mise.toml` に入れ、2.10.1 に固定した。
   - 2.11.0 は mise の `minimum_release_age` により、リリース直後として除外された。
-- `aube init` でルートと 4 パッケージ（`apps/frontend`、`apps/bff`、`apps/backend`、`packages/contracts`）の `package.json` を作った。
+- `aube init` でルートと 4 パッケージ（`apps/frontend`、`apps/bff`、`apps/api`、`packages/contracts`）の `package.json` を作った。
 - `aube add` で依存を入れ、`aube-lock.yaml`（161 パッケージ）ができた。
 - `aube ci` は通った。`aube ignored-builds` は「No ignored builds」だった。
 - `aube run build`（`apps/frontend`、`cf` 構成）は通った。Worker の入口は `.cloudflare/output/v1/workers/default/bundle/index.js` の 1 つ。

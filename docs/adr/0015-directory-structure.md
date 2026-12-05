@@ -1,4 +1,4 @@
-# 0015: ディレクトリ構成（frontend / bff / backend）
+# 0015: ディレクトリ構成（frontend / bff / api）
 
 Status: Accepted (2026-11-24)
 
@@ -10,7 +10,7 @@ aube のワークスペース（ADR 0016）で、次の 4 つのパッケージ�
 apps/
   frontend/   TanStack Solid Start。画面（SSR）と、Worker の入口。
   bff/        Hono。画面向けの API を組み立てる層。
-  backend/    ドメインの処理（チャット生成など）。
+  api/    ドメインの処理（チャット生成など）。
 packages/
   contracts/  共有する型だけ。実装を持たない。
 ```
@@ -18,12 +18,12 @@ packages/
 依存の向きは、一方向に固定する。
 
 ```
-frontend → bff → backend → contracts
+frontend → bff → api → contracts
 ```
 
 - 下の層は、上の層を import しない。
 - `contracts` は、どの層からも import してよい。ただし、`contracts` は他を import しない。
-- `bff` と `backend` は、ライブラリとして TS のソースをそのまま公開する（`exports` が `./src/index.ts`）。
+- `bff` と `api` は、ライブラリとして TS のソースをそのまま公開する（`exports` が `./src/index.ts`）。
 - ビルドして Worker を作るのは `frontend` だけ。
   0006（SSR・BFF・API を 1 つの Worker に載せる）は、この形で保たれる。
 
@@ -35,7 +35,7 @@ frontend → bff → backend → contracts
 
 1. 依存の向きと層が、構造から読み取れること。
 2. 共有する型を、外に出すこと（ユーザーが承認）。
-3. 名前が、frontend → bff → backend の流れに沿うこと。
+3. 名前が、frontend → bff → api の流れに沿うこと。
 
 条件に対する対応（以下は、条件を満たすために選んだ形）:
 

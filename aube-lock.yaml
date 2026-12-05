@@ -22,7 +22,7 @@ importers:
         specifier: 1.94.0
         version: 1.94.0
 
-  apps/backend:
+  apps/api:
     dependencies:
       '@daneel/contracts':
         specifier: workspace:*
@@ -33,9 +33,9 @@ importers:
 
   apps/bff:
     dependencies:
-      '@daneel/backend':
+      '@daneel/api':
         specifier: workspace:*
-        version: link:../backend
+        version: link:../api
       '@daneel/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts

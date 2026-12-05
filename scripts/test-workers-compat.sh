@@ -5,17 +5,17 @@ oxlint="node_modules/.bin/oxlint"
 fixture_id=$$
 frontend_dir="apps/frontend/src/.workers-compat-test-$fixture_id"
 bff_dir="apps/bff/src/.workers-compat-test-$fixture_id"
-backend_dir="apps/backend/src/.workers-compat-test-$fixture_id"
+api_dir="apps/api/src/.workers-compat-test-$fixture_id"
 contracts_dir="packages/contracts/src/.workers-compat-test-$fixture_id"
 tooling_file="apps/frontend/.workers-compat-test-$fixture_id.ts"
 default_fixture="apps/frontend/src/workers-compat-default-test-$fixture_id.ts"
 
 cleanup() {
-  rm -rf "$frontend_dir" "$bff_dir" "$backend_dir" "$contracts_dir"
+  rm -rf "$frontend_dir" "$bff_dir" "$api_dir" "$contracts_dir"
   rm -f "$tooling_file" "$default_fixture"
 }
 trap cleanup EXIT HUP INT TERM
-mkdir -p "$frontend_dir" "$bff_dir" "$backend_dir" "$contracts_dir"
+mkdir -p "$frontend_dir" "$bff_dir" "$api_dir" "$contracts_dir"
 
 rejects() {
   label=$1
@@ -53,11 +53,11 @@ accepts() {
 
 rejects 'node:fs import' "$frontend_dir" no-restricted-imports 'import "node:fs";'
 rejects 'bare fs subpath import' "$bff_dir" no-restricted-imports 'import "fs/promises";'
-rejects 'child_process import' "$backend_dir" no-restricted-imports 'import "node:child_process";'
+rejects 'child_process import' "$api_dir" no-restricted-imports 'import "node:child_process";'
 rejects 'literal dynamic Node import' "$contracts_dir" no-restricted-imports 'void import("node:fs/promises");'
 rejects 'Bun module import' "$frontend_dir" no-restricted-imports 'import "bun:test";'
 rejects 'Bun global' "$frontend_dir" no-restricted-globals 'Bun.file("x");'
-rejects 'Node process global' "$backend_dir" no-restricted-globals 'process.cwd();'
+rejects 'Node process global' "$api_dir" no-restricted-globals 'process.cwd();'
 rejects 'Node Buffer global' "$contracts_dir" no-restricted-globals 'Buffer.from("x");'
 
 accepts 'Workers fetch, Web Crypto, console, and URL APIs' "$frontend_dir/positive.ts" 'void fetch(new Request("https://example.test")); void crypto.subtle; console.log(new URL("https://example.test"));'

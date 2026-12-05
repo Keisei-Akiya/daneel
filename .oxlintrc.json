@@ -1,20 +1,50 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "ignorePatterns": ["**/routeTree.gen.ts"],
+  "ignorePatterns": [
+    "**/routeTree.gen.ts"
+  ],
+  "plugins": [
+    "import"
+  ],
   "overrides": [
     {
       "files": [
-        "apps/frontend/src/**",
-        "apps/bff/src/**",
-        "apps/backend/src/**",
-        "packages/contracts/src/**"
+        "apps/*/src/**/*",
+        "packages/*/src/**/*"
       ],
-      "excludeFiles": ["apps/backend/src/workflows/smoke.ts"],
       "rules": {
         "no-restricted-imports": [
           "error",
           {
             "patterns": [
+              {
+                "regex": "(?:^|/)\\.\\.(?:/|$)",
+                "message": "Use the configured src alias instead of parent traversal."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "apps/frontend/src/**",
+        "apps/bff/src/**",
+        "apps/api/src/**",
+        "packages/contracts/src/**"
+      ],
+      "excludeFiles": [
+        "apps/api/src/workflows/smoke.ts"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "(?:^|/)\\.\\.(?:/|$)",
+                "message": "Use the configured src alias instead of parent traversal."
+              },
               {
                 "regex": "^(node:)?(_http_agent|_http_client|_http_common|_http_incoming|_http_outgoing|_http_server|_stream_duplex|_stream_passthrough|_stream_readable|_stream_transform|_stream_wrap|_stream_writable|_tls_common|_tls_wrap|assert|async_hooks|buffer|child_process|cluster|console|constants|crypto|dgram|diagnostics_channel|dns|domain|events|fs|http|http2|https|inspector|module|net|os|path|perf_hooks|process|punycode|querystring|readline|repl|stream|string_decoder|sys|timers|tls|trace_events|tty|url|util|v8|vm|wasi|worker_threads|zlib|test|sqlite|sea)(/|$)|^bun:",
                 "message": "Workers runtime code must not import Node.js or Bun modules."
@@ -31,6 +61,1190 @@
           "require",
           "__dirname",
           "__filename"
+        ]
+      }
+    },
+    {
+      "files": [
+        "apps/frontend/src/domains/thread/cores/**/*"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "(?:^|/)\\.\\.(?:/|$)",
+                "message": "Use the configured src alias instead of parent traversal."
+              },
+              {
+                "regex": "^(node:)?(_http_agent|_http_client|_http_common|_http_incoming|_http_outgoing|_http_server|_stream_duplex|_stream_passthrough|_stream_readable|_stream_transform|_stream_wrap|_stream_writable|_tls_common|_tls_wrap|assert|async_hooks|buffer|child_process|cluster|console|constants|crypto|dgram|diagnostics_channel|dns|domain|events|fs|http|http2|https|inspector|module|net|os|path|perf_hooks|process|punycode|querystring|readline|repl|stream|string_decoder|sys|timers|tls|trace_events|tty|url|util|v8|vm|wasi|worker_threads|zlib|test|sqlite|sea)(/|$)|^bun:",
+                "message": "Workers runtime code must not import Node.js or Bun modules."
+              },
+              {
+                "regex": "^@/domains/thread/(?:ui|primitives|services|clients(?:\\.ts)?)(?:/|$)",
+                "message": "cores cannot import ui, primitives, services, clients.ts in its own domain."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "apps/frontend/src/domains/thread/services/**/*"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "(?:^|/)\\.\\.(?:/|$)",
+                "message": "Use the configured src alias instead of parent traversal."
+              },
+              {
+                "regex": "^(node:)?(_http_agent|_http_client|_http_common|_http_incoming|_http_outgoing|_http_server|_stream_duplex|_stream_passthrough|_stream_readable|_stream_transform|_stream_wrap|_stream_writable|_tls_common|_tls_wrap|assert|async_hooks|buffer|child_process|cluster|console|constants|crypto|dgram|diagnostics_channel|dns|domain|events|fs|http|http2|https|inspector|module|net|os|path|perf_hooks|process|punycode|querystring|readline|repl|stream|string_decoder|sys|timers|tls|trace_events|tty|url|util|v8|vm|wasi|worker_threads|zlib|test|sqlite|sea)(/|$)|^bun:",
+                "message": "Workers runtime code must not import Node.js or Bun modules."
+              },
+              {
+                "regex": "^@/domains/thread/(?:ui|primitives)(?:/|$)",
+                "message": "services cannot import ui, primitives in its own domain."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "apps/frontend/src/domains/thread/primitives/**/*"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "(?:^|/)\\.\\.(?:/|$)",
+                "message": "Use the configured src alias instead of parent traversal."
+              },
+              {
+                "regex": "^(node:)?(_http_agent|_http_client|_http_common|_http_incoming|_http_outgoing|_http_server|_stream_duplex|_stream_passthrough|_stream_readable|_stream_transform|_stream_wrap|_stream_writable|_tls_common|_tls_wrap|assert|async_hooks|buffer|child_process|cluster|console|constants|crypto|dgram|diagnostics_channel|dns|domain|events|fs|http|http2|https|inspector|module|net|os|path|perf_hooks|process|punycode|querystring|readline|repl|stream|string_decoder|sys|timers|tls|trace_events|tty|url|util|v8|vm|wasi|worker_threads|zlib|test|sqlite|sea)(/|$)|^bun:",
+                "message": "Workers runtime code must not import Node.js or Bun modules."
+              },
+              {
+                "regex": "^@/domains/thread/(?:ui)(?:/|$)",
+                "message": "primitives cannot import ui in its own domain."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "apps/frontend/src/domains/thread/clients.ts"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "(?:^|/)\\.\\.(?:/|$)",
+                "message": "Use the configured src alias instead of parent traversal."
+              },
+              {
+                "regex": "^(node:)?(_http_agent|_http_client|_http_common|_http_incoming|_http_outgoing|_http_server|_stream_duplex|_stream_passthrough|_stream_readable|_stream_transform|_stream_wrap|_stream_writable|_tls_common|_tls_wrap|assert|async_hooks|buffer|child_process|cluster|console|constants|crypto|dgram|diagnostics_channel|dns|domain|events|fs|http|http2|https|inspector|module|net|os|path|perf_hooks|process|punycode|querystring|readline|repl|stream|string_decoder|sys|timers|tls|trace_events|tty|url|util|v8|vm|wasi|worker_threads|zlib|test|sqlite|sea)(/|$)|^bun:",
+                "message": "Workers runtime code must not import Node.js or Bun modules."
+              },
+              {
+                "regex": "^@/domains/thread/(?:ui|primitives|services)(?:/|$)",
+                "message": "clients.ts cannot import ui, primitives, services in its own domain."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "apps/frontend/src/domains/job/cores/**/*"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "(?:^|/)\\.\\.(?:/|$)",
+                "message": "Use the configured src alias instead of parent traversal."
+              },
+              {
+                "regex": "^(node:)?(_http_agent|_http_client|_http_common|_http_incoming|_http_outgoing|_http_server|_stream_duplex|_stream_passthrough|_stream_readable|_stream_transform|_stream_wrap|_stream_writable|_tls_common|_tls_wrap|assert|async_hooks|buffer|child_process|cluster|console|constants|crypto|dgram|diagnostics_channel|dns|domain|events|fs|http|http2|https|inspector|module|net|os|path|perf_hooks|process|punycode|querystring|readline|repl|stream|string_decoder|sys|timers|tls|trace_events|tty|url|util|v8|vm|wasi|worker_threads|zlib|test|sqlite|sea)(/|$)|^bun:",
+                "message": "Workers runtime code must not import Node.js or Bun modules."
+              },
+              {
+                "regex": "^@/domains/job/(?:ui|primitives|services|clients(?:\\.ts)?)(?:/|$)",
+                "message": "cores cannot import ui, primitives, services, clients.ts in its own domain."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "apps/frontend/src/domains/job/services/**/*"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "(?:^|/)\\.\\.(?:/|$)",
+                "message": "Use the configured src alias instead of parent traversal."
+              },
+              {
+                "regex": "^(node:)?(_http_agent|_http_client|_http_common|_http_incoming|_http_outgoing|_http_server|_stream_duplex|_stream_passthrough|_stream_readable|_stream_transform|_stream_wrap|_stream_writable|_tls_common|_tls_wrap|assert|async_hooks|buffer|child_process|cluster|console|constants|crypto|dgram|diagnostics_channel|dns|domain|events|fs|http|http2|https|inspector|module|net|os|path|perf_hooks|process|punycode|querystring|readline|repl|stream|string_decoder|sys|timers|tls|trace_events|tty|url|util|v8|vm|wasi|worker_threads|zlib|test|sqlite|sea)(/|$)|^bun:",
+                "message": "Workers runtime code must not import Node.js or Bun modules."
+              },
+              {
+                "regex": "^@/domains/job/(?:ui|primitives)(?:/|$)",
+                "message": "services cannot import ui, primitives in its own domain."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "apps/frontend/src/domains/job/primitives/**/*"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "(?:^|/)\\.\\.(?:/|$)",
+                "message": "Use the configured src alias instead of parent traversal."
+              },
+              {
+                "regex": "^(node:)?(_http_agent|_http_client|_http_common|_http_incoming|_http_outgoing|_http_server|_stream_duplex|_stream_passthrough|_stream_readable|_stream_transform|_stream_wrap|_stream_writable|_tls_common|_tls_wrap|assert|async_hooks|buffer|child_process|cluster|console|constants|crypto|dgram|diagnostics_channel|dns|domain|events|fs|http|http2|https|inspector|module|net|os|path|perf_hooks|process|punycode|querystring|readline|repl|stream|string_decoder|sys|timers|tls|trace_events|tty|url|util|v8|vm|wasi|worker_threads|zlib|test|sqlite|sea)(/|$)|^bun:",
+                "message": "Workers runtime code must not import Node.js or Bun modules."
+              },
+              {
+                "regex": "^@/domains/job/(?:ui)(?:/|$)",
+                "message": "primitives cannot import ui in its own domain."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "apps/frontend/src/domains/job/clients.ts"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "(?:^|/)\\.\\.(?:/|$)",
+                "message": "Use the configured src alias instead of parent traversal."
+              },
+              {
+                "regex": "^(node:)?(_http_agent|_http_client|_http_common|_http_incoming|_http_outgoing|_http_server|_stream_duplex|_stream_passthrough|_stream_readable|_stream_transform|_stream_wrap|_stream_writable|_tls_common|_tls_wrap|assert|async_hooks|buffer|child_process|cluster|console|constants|crypto|dgram|diagnostics_channel|dns|domain|events|fs|http|http2|https|inspector|module|net|os|path|perf_hooks|process|punycode|querystring|readline|repl|stream|string_decoder|sys|timers|tls|trace_events|tty|url|util|v8|vm|wasi|worker_threads|zlib|test|sqlite|sea)(/|$)|^bun:",
+                "message": "Workers runtime code must not import Node.js or Bun modules."
+              },
+              {
+                "regex": "^@/domains/job/(?:ui|primitives|services)(?:/|$)",
+                "message": "clients.ts cannot import ui, primitives, services in its own domain."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "apps/frontend/src/domains/plugin/cores/**/*"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "(?:^|/)\\.\\.(?:/|$)",
+                "message": "Use the configured src alias instead of parent traversal."
+              },
+              {
+                "regex": "^(node:)?(_http_agent|_http_client|_http_common|_http_incoming|_http_outgoing|_http_server|_stream_duplex|_stream_passthrough|_stream_readable|_stream_transform|_stream_wrap|_stream_writable|_tls_common|_tls_wrap|assert|async_hooks|buffer|child_process|cluster|console|constants|crypto|dgram|diagnostics_channel|dns|domain|events|fs|http|http2|https|inspector|module|net|os|path|perf_hooks|process|punycode|querystring|readline|repl|stream|string_decoder|sys|timers|tls|trace_events|tty|url|util|v8|vm|wasi|worker_threads|zlib|test|sqlite|sea)(/|$)|^bun:",
+                "message": "Workers runtime code must not import Node.js or Bun modules."
+              },
+              {
+                "regex": "^@/domains/plugin/(?:ui|primitives|services|clients(?:\\.ts)?)(?:/|$)",
+                "message": "cores cannot import ui, primitives, services, clients.ts in its own domain."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "apps/frontend/src/domains/plugin/services/**/*"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "(?:^|/)\\.\\.(?:/|$)",
+                "message": "Use the configured src alias instead of parent traversal."
+              },
+              {
+                "regex": "^(node:)?(_http_agent|_http_client|_http_common|_http_incoming|_http_outgoing|_http_server|_stream_duplex|_stream_passthrough|_stream_readable|_stream_transform|_stream_wrap|_stream_writable|_tls_common|_tls_wrap|assert|async_hooks|buffer|child_process|cluster|console|constants|crypto|dgram|diagnostics_channel|dns|domain|events|fs|http|http2|https|inspector|module|net|os|path|perf_hooks|process|punycode|querystring|readline|repl|stream|string_decoder|sys|timers|tls|trace_events|tty|url|util|v8|vm|wasi|worker_threads|zlib|test|sqlite|sea)(/|$)|^bun:",
+                "message": "Workers runtime code must not import Node.js or Bun modules."
+              },
+              {
+                "regex": "^@/domains/plugin/(?:ui|primitives)(?:/|$)",
+                "message": "services cannot import ui, primitives in its own domain."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "apps/frontend/src/domains/plugin/primitives/**/*"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "(?:^|/)\\.\\.(?:/|$)",
+                "message": "Use the configured src alias instead of parent traversal."
+              },
+              {
+                "regex": "^(node:)?(_http_agent|_http_client|_http_common|_http_incoming|_http_outgoing|_http_server|_stream_duplex|_stream_passthrough|_stream_readable|_stream_transform|_stream_wrap|_stream_writable|_tls_common|_tls_wrap|assert|async_hooks|buffer|child_process|cluster|console|constants|crypto|dgram|diagnostics_channel|dns|domain|events|fs|http|http2|https|inspector|module|net|os|path|perf_hooks|process|punycode|querystring|readline|repl|stream|string_decoder|sys|timers|tls|trace_events|tty|url|util|v8|vm|wasi|worker_threads|zlib|test|sqlite|sea)(/|$)|^bun:",
+                "message": "Workers runtime code must not import Node.js or Bun modules."
+              },
+              {
+                "regex": "^@/domains/plugin/(?:ui)(?:/|$)",
+                "message": "primitives cannot import ui in its own domain."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "apps/frontend/src/domains/plugin/clients.ts"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "(?:^|/)\\.\\.(?:/|$)",
+                "message": "Use the configured src alias instead of parent traversal."
+              },
+              {
+                "regex": "^(node:)?(_http_agent|_http_client|_http_common|_http_incoming|_http_outgoing|_http_server|_stream_duplex|_stream_passthrough|_stream_readable|_stream_transform|_stream_wrap|_stream_writable|_tls_common|_tls_wrap|assert|async_hooks|buffer|child_process|cluster|console|constants|crypto|dgram|diagnostics_channel|dns|domain|events|fs|http|http2|https|inspector|module|net|os|path|perf_hooks|process|punycode|querystring|readline|repl|stream|string_decoder|sys|timers|tls|trace_events|tty|url|util|v8|vm|wasi|worker_threads|zlib|test|sqlite|sea)(/|$)|^bun:",
+                "message": "Workers runtime code must not import Node.js or Bun modules."
+              },
+              {
+                "regex": "^@/domains/plugin/(?:ui|primitives|services)(?:/|$)",
+                "message": "clients.ts cannot import ui, primitives, services in its own domain."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "apps/frontend/src/domains/imagine/cores/**/*"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "(?:^|/)\\.\\.(?:/|$)",
+                "message": "Use the configured src alias instead of parent traversal."
+              },
+              {
+                "regex": "^(node:)?(_http_agent|_http_client|_http_common|_http_incoming|_http_outgoing|_http_server|_stream_duplex|_stream_passthrough|_stream_readable|_stream_transform|_stream_wrap|_stream_writable|_tls_common|_tls_wrap|assert|async_hooks|buffer|child_process|cluster|console|constants|crypto|dgram|diagnostics_channel|dns|domain|events|fs|http|http2|https|inspector|module|net|os|path|perf_hooks|process|punycode|querystring|readline|repl|stream|string_decoder|sys|timers|tls|trace_events|tty|url|util|v8|vm|wasi|worker_threads|zlib|test|sqlite|sea)(/|$)|^bun:",
+                "message": "Workers runtime code must not import Node.js or Bun modules."
+              },
+              {
+                "regex": "^@/domains/imagine/(?:ui|primitives|services|clients(?:\\.ts)?)(?:/|$)",
+                "message": "cores cannot import ui, primitives, services, clients.ts in its own domain."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "apps/frontend/src/domains/imagine/services/**/*"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "(?:^|/)\\.\\.(?:/|$)",
+                "message": "Use the configured src alias instead of parent traversal."
+              },
+              {
+                "regex": "^(node:)?(_http_agent|_http_client|_http_common|_http_incoming|_http_outgoing|_http_server|_stream_duplex|_stream_passthrough|_stream_readable|_stream_transform|_stream_wrap|_stream_writable|_tls_common|_tls_wrap|assert|async_hooks|buffer|child_process|cluster|console|constants|crypto|dgram|diagnostics_channel|dns|domain|events|fs|http|http2|https|inspector|module|net|os|path|perf_hooks|process|punycode|querystring|readline|repl|stream|string_decoder|sys|timers|tls|trace_events|tty|url|util|v8|vm|wasi|worker_threads|zlib|test|sqlite|sea)(/|$)|^bun:",
+                "message": "Workers runtime code must not import Node.js or Bun modules."
+              },
+              {
+                "regex": "^@/domains/imagine/(?:ui|primitives)(?:/|$)",
+                "message": "services cannot import ui, primitives in its own domain."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "apps/frontend/src/domains/imagine/primitives/**/*"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "(?:^|/)\\.\\.(?:/|$)",
+                "message": "Use the configured src alias instead of parent traversal."
+              },
+              {
+                "regex": "^(node:)?(_http_agent|_http_client|_http_common|_http_incoming|_http_outgoing|_http_server|_stream_duplex|_stream_passthrough|_stream_readable|_stream_transform|_stream_wrap|_stream_writable|_tls_common|_tls_wrap|assert|async_hooks|buffer|child_process|cluster|console|constants|crypto|dgram|diagnostics_channel|dns|domain|events|fs|http|http2|https|inspector|module|net|os|path|perf_hooks|process|punycode|querystring|readline|repl|stream|string_decoder|sys|timers|tls|trace_events|tty|url|util|v8|vm|wasi|worker_threads|zlib|test|sqlite|sea)(/|$)|^bun:",
+                "message": "Workers runtime code must not import Node.js or Bun modules."
+              },
+              {
+                "regex": "^@/domains/imagine/(?:ui)(?:/|$)",
+                "message": "primitives cannot import ui in its own domain."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "apps/frontend/src/domains/imagine/clients.ts"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "(?:^|/)\\.\\.(?:/|$)",
+                "message": "Use the configured src alias instead of parent traversal."
+              },
+              {
+                "regex": "^(node:)?(_http_agent|_http_client|_http_common|_http_incoming|_http_outgoing|_http_server|_stream_duplex|_stream_passthrough|_stream_readable|_stream_transform|_stream_wrap|_stream_writable|_tls_common|_tls_wrap|assert|async_hooks|buffer|child_process|cluster|console|constants|crypto|dgram|diagnostics_channel|dns|domain|events|fs|http|http2|https|inspector|module|net|os|path|perf_hooks|process|punycode|querystring|readline|repl|stream|string_decoder|sys|timers|tls|trace_events|tty|url|util|v8|vm|wasi|worker_threads|zlib|test|sqlite|sea)(/|$)|^bun:",
+                "message": "Workers runtime code must not import Node.js or Bun modules."
+              },
+              {
+                "regex": "^@/domains/imagine/(?:ui|primitives|services)(?:/|$)",
+                "message": "clients.ts cannot import ui, primitives, services in its own domain."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "apps/api/src/domains/thread/cores/**/*"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "(?:^|/)\\.\\.(?:/|$)",
+                "message": "Use the configured src alias instead of parent traversal."
+              },
+              {
+                "regex": "^(node:)?(_http_agent|_http_client|_http_common|_http_incoming|_http_outgoing|_http_server|_stream_duplex|_stream_passthrough|_stream_readable|_stream_transform|_stream_wrap|_stream_writable|_tls_common|_tls_wrap|assert|async_hooks|buffer|child_process|cluster|console|constants|crypto|dgram|diagnostics_channel|dns|domain|events|fs|http|http2|https|inspector|module|net|os|path|perf_hooks|process|punycode|querystring|readline|repl|stream|string_decoder|sys|timers|tls|trace_events|tty|url|util|v8|vm|wasi|worker_threads|zlib|test|sqlite|sea)(/|$)|^bun:",
+                "message": "Workers runtime code must not import Node.js or Bun modules."
+              },
+              {
+                "regex": "^@/domains/thread/(?:routes(?:\\.ts)?|services|repositories(?:\\.ts)?|clients(?:\\.ts)?)(?:/|$)",
+                "message": "cores cannot import routes.ts, services, repositories.ts, clients.ts in its own domain."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "apps/api/src/domains/thread/services/**/*"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "(?:^|/)\\.\\.(?:/|$)",
+                "message": "Use the configured src alias instead of parent traversal."
+              },
+              {
+                "regex": "^(node:)?(_http_agent|_http_client|_http_common|_http_incoming|_http_outgoing|_http_server|_stream_duplex|_stream_passthrough|_stream_readable|_stream_transform|_stream_wrap|_stream_writable|_tls_common|_tls_wrap|assert|async_hooks|buffer|child_process|cluster|console|constants|crypto|dgram|diagnostics_channel|dns|domain|events|fs|http|http2|https|inspector|module|net|os|path|perf_hooks|process|punycode|querystring|readline|repl|stream|string_decoder|sys|timers|tls|trace_events|tty|url|util|v8|vm|wasi|worker_threads|zlib|test|sqlite|sea)(/|$)|^bun:",
+                "message": "Workers runtime code must not import Node.js or Bun modules."
+              },
+              {
+                "regex": "^@/domains/thread/(?:routes(?:\\.ts)?)(?:/|$)",
+                "message": "services cannot import routes.ts in its own domain."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "apps/api/src/domains/thread/repositories.ts"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "(?:^|/)\\.\\.(?:/|$)",
+                "message": "Use the configured src alias instead of parent traversal."
+              },
+              {
+                "regex": "^(node:)?(_http_agent|_http_client|_http_common|_http_incoming|_http_outgoing|_http_server|_stream_duplex|_stream_passthrough|_stream_readable|_stream_transform|_stream_wrap|_stream_writable|_tls_common|_tls_wrap|assert|async_hooks|buffer|child_process|cluster|console|constants|crypto|dgram|diagnostics_channel|dns|domain|events|fs|http|http2|https|inspector|module|net|os|path|perf_hooks|process|punycode|querystring|readline|repl|stream|string_decoder|sys|timers|tls|trace_events|tty|url|util|v8|vm|wasi|worker_threads|zlib|test|sqlite|sea)(/|$)|^bun:",
+                "message": "Workers runtime code must not import Node.js or Bun modules."
+              },
+              {
+                "regex": "^@/domains/thread/(?:routes(?:\\.ts)?|services)(?:/|$)",
+                "message": "repositories.ts cannot import routes.ts, services in its own domain."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "apps/api/src/domains/thread/clients.ts"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "(?:^|/)\\.\\.(?:/|$)",
+                "message": "Use the configured src alias instead of parent traversal."
+              },
+              {
+                "regex": "^(node:)?(_http_agent|_http_client|_http_common|_http_incoming|_http_outgoing|_http_server|_stream_duplex|_stream_passthrough|_stream_readable|_stream_transform|_stream_wrap|_stream_writable|_tls_common|_tls_wrap|assert|async_hooks|buffer|child_process|cluster|console|constants|crypto|dgram|diagnostics_channel|dns|domain|events|fs|http|http2|https|inspector|module|net|os|path|perf_hooks|process|punycode|querystring|readline|repl|stream|string_decoder|sys|timers|tls|trace_events|tty|url|util|v8|vm|wasi|worker_threads|zlib|test|sqlite|sea)(/|$)|^bun:",
+                "message": "Workers runtime code must not import Node.js or Bun modules."
+              },
+              {
+                "regex": "^@/domains/thread/(?:routes(?:\\.ts)?|services)(?:/|$)",
+                "message": "clients.ts cannot import routes.ts, services in its own domain."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "apps/api/src/domains/job/cores/**/*"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "(?:^|/)\\.\\.(?:/|$)",
+                "message": "Use the configured src alias instead of parent traversal."
+              },
+              {
+                "regex": "^(node:)?(_http_agent|_http_client|_http_common|_http_incoming|_http_outgoing|_http_server|_stream_duplex|_stream_passthrough|_stream_readable|_stream_transform|_stream_wrap|_stream_writable|_tls_common|_tls_wrap|assert|async_hooks|buffer|child_process|cluster|console|constants|crypto|dgram|diagnostics_channel|dns|domain|events|fs|http|http2|https|inspector|module|net|os|path|perf_hooks|process|punycode|querystring|readline|repl|stream|string_decoder|sys|timers|tls|trace_events|tty|url|util|v8|vm|wasi|worker_threads|zlib|test|sqlite|sea)(/|$)|^bun:",
+                "message": "Workers runtime code must not import Node.js or Bun modules."
+              },
+              {
+                "regex": "^@/domains/job/(?:routes(?:\\.ts)?|services|repositories(?:\\.ts)?|clients(?:\\.ts)?)(?:/|$)",
+                "message": "cores cannot import routes.ts, services, repositories.ts, clients.ts in its own domain."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "apps/api/src/domains/job/services/**/*"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "(?:^|/)\\.\\.(?:/|$)",
+                "message": "Use the configured src alias instead of parent traversal."
+              },
+              {
+                "regex": "^(node:)?(_http_agent|_http_client|_http_common|_http_incoming|_http_outgoing|_http_server|_stream_duplex|_stream_passthrough|_stream_readable|_stream_transform|_stream_wrap|_stream_writable|_tls_common|_tls_wrap|assert|async_hooks|buffer|child_process|cluster|console|constants|crypto|dgram|diagnostics_channel|dns|domain|events|fs|http|http2|https|inspector|module|net|os|path|perf_hooks|process|punycode|querystring|readline|repl|stream|string_decoder|sys|timers|tls|trace_events|tty|url|util|v8|vm|wasi|worker_threads|zlib|test|sqlite|sea)(/|$)|^bun:",
+                "message": "Workers runtime code must not import Node.js or Bun modules."
+              },
+              {
+                "regex": "^@/domains/job/(?:routes(?:\\.ts)?)(?:/|$)",
+                "message": "services cannot import routes.ts in its own domain."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "apps/api/src/domains/job/repositories.ts"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "(?:^|/)\\.\\.(?:/|$)",
+                "message": "Use the configured src alias instead of parent traversal."
+              },
+              {
+                "regex": "^(node:)?(_http_agent|_http_client|_http_common|_http_incoming|_http_outgoing|_http_server|_stream_duplex|_stream_passthrough|_stream_readable|_stream_transform|_stream_wrap|_stream_writable|_tls_common|_tls_wrap|assert|async_hooks|buffer|child_process|cluster|console|constants|crypto|dgram|diagnostics_channel|dns|domain|events|fs|http|http2|https|inspector|module|net|os|path|perf_hooks|process|punycode|querystring|readline|repl|stream|string_decoder|sys|timers|tls|trace_events|tty|url|util|v8|vm|wasi|worker_threads|zlib|test|sqlite|sea)(/|$)|^bun:",
+                "message": "Workers runtime code must not import Node.js or Bun modules."
+              },
+              {
+                "regex": "^@/domains/job/(?:routes(?:\\.ts)?|services)(?:/|$)",
+                "message": "repositories.ts cannot import routes.ts, services in its own domain."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "apps/api/src/domains/job/clients.ts"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "(?:^|/)\\.\\.(?:/|$)",
+                "message": "Use the configured src alias instead of parent traversal."
+              },
+              {
+                "regex": "^(node:)?(_http_agent|_http_client|_http_common|_http_incoming|_http_outgoing|_http_server|_stream_duplex|_stream_passthrough|_stream_readable|_stream_transform|_stream_wrap|_stream_writable|_tls_common|_tls_wrap|assert|async_hooks|buffer|child_process|cluster|console|constants|crypto|dgram|diagnostics_channel|dns|domain|events|fs|http|http2|https|inspector|module|net|os|path|perf_hooks|process|punycode|querystring|readline|repl|stream|string_decoder|sys|timers|tls|trace_events|tty|url|util|v8|vm|wasi|worker_threads|zlib|test|sqlite|sea)(/|$)|^bun:",
+                "message": "Workers runtime code must not import Node.js or Bun modules."
+              },
+              {
+                "regex": "^@/domains/job/(?:routes(?:\\.ts)?|services)(?:/|$)",
+                "message": "clients.ts cannot import routes.ts, services in its own domain."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "apps/api/src/domains/plugin/cores/**/*"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "(?:^|/)\\.\\.(?:/|$)",
+                "message": "Use the configured src alias instead of parent traversal."
+              },
+              {
+                "regex": "^(node:)?(_http_agent|_http_client|_http_common|_http_incoming|_http_outgoing|_http_server|_stream_duplex|_stream_passthrough|_stream_readable|_stream_transform|_stream_wrap|_stream_writable|_tls_common|_tls_wrap|assert|async_hooks|buffer|child_process|cluster|console|constants|crypto|dgram|diagnostics_channel|dns|domain|events|fs|http|http2|https|inspector|module|net|os|path|perf_hooks|process|punycode|querystring|readline|repl|stream|string_decoder|sys|timers|tls|trace_events|tty|url|util|v8|vm|wasi|worker_threads|zlib|test|sqlite|sea)(/|$)|^bun:",
+                "message": "Workers runtime code must not import Node.js or Bun modules."
+              },
+              {
+                "regex": "^@/domains/plugin/(?:routes(?:\\.ts)?|services|repositories(?:\\.ts)?|clients(?:\\.ts)?)(?:/|$)",
+                "message": "cores cannot import routes.ts, services, repositories.ts, clients.ts in its own domain."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "apps/api/src/domains/plugin/services/**/*"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "(?:^|/)\\.\\.(?:/|$)",
+                "message": "Use the configured src alias instead of parent traversal."
+              },
+              {
+                "regex": "^(node:)?(_http_agent|_http_client|_http_common|_http_incoming|_http_outgoing|_http_server|_stream_duplex|_stream_passthrough|_stream_readable|_stream_transform|_stream_wrap|_stream_writable|_tls_common|_tls_wrap|assert|async_hooks|buffer|child_process|cluster|console|constants|crypto|dgram|diagnostics_channel|dns|domain|events|fs|http|http2|https|inspector|module|net|os|path|perf_hooks|process|punycode|querystring|readline|repl|stream|string_decoder|sys|timers|tls|trace_events|tty|url|util|v8|vm|wasi|worker_threads|zlib|test|sqlite|sea)(/|$)|^bun:",
+                "message": "Workers runtime code must not import Node.js or Bun modules."
+              },
+              {
+                "regex": "^@/domains/plugin/(?:routes(?:\\.ts)?)(?:/|$)",
+                "message": "services cannot import routes.ts in its own domain."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "apps/api/src/domains/plugin/repositories.ts"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "(?:^|/)\\.\\.(?:/|$)",
+                "message": "Use the configured src alias instead of parent traversal."
+              },
+              {
+                "regex": "^(node:)?(_http_agent|_http_client|_http_common|_http_incoming|_http_outgoing|_http_server|_stream_duplex|_stream_passthrough|_stream_readable|_stream_transform|_stream_wrap|_stream_writable|_tls_common|_tls_wrap|assert|async_hooks|buffer|child_process|cluster|console|constants|crypto|dgram|diagnostics_channel|dns|domain|events|fs|http|http2|https|inspector|module|net|os|path|perf_hooks|process|punycode|querystring|readline|repl|stream|string_decoder|sys|timers|tls|trace_events|tty|url|util|v8|vm|wasi|worker_threads|zlib|test|sqlite|sea)(/|$)|^bun:",
+                "message": "Workers runtime code must not import Node.js or Bun modules."
+              },
+              {
+                "regex": "^@/domains/plugin/(?:routes(?:\\.ts)?|services)(?:/|$)",
+                "message": "repositories.ts cannot import routes.ts, services in its own domain."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "apps/api/src/domains/plugin/clients.ts"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "(?:^|/)\\.\\.(?:/|$)",
+                "message": "Use the configured src alias instead of parent traversal."
+              },
+              {
+                "regex": "^(node:)?(_http_agent|_http_client|_http_common|_http_incoming|_http_outgoing|_http_server|_stream_duplex|_stream_passthrough|_stream_readable|_stream_transform|_stream_wrap|_stream_writable|_tls_common|_tls_wrap|assert|async_hooks|buffer|child_process|cluster|console|constants|crypto|dgram|diagnostics_channel|dns|domain|events|fs|http|http2|https|inspector|module|net|os|path|perf_hooks|process|punycode|querystring|readline|repl|stream|string_decoder|sys|timers|tls|trace_events|tty|url|util|v8|vm|wasi|worker_threads|zlib|test|sqlite|sea)(/|$)|^bun:",
+                "message": "Workers runtime code must not import Node.js or Bun modules."
+              },
+              {
+                "regex": "^@/domains/plugin/(?:routes(?:\\.ts)?|services)(?:/|$)",
+                "message": "clients.ts cannot import routes.ts, services in its own domain."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "apps/api/src/domains/imagine/cores/**/*"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "(?:^|/)\\.\\.(?:/|$)",
+                "message": "Use the configured src alias instead of parent traversal."
+              },
+              {
+                "regex": "^(node:)?(_http_agent|_http_client|_http_common|_http_incoming|_http_outgoing|_http_server|_stream_duplex|_stream_passthrough|_stream_readable|_stream_transform|_stream_wrap|_stream_writable|_tls_common|_tls_wrap|assert|async_hooks|buffer|child_process|cluster|console|constants|crypto|dgram|diagnostics_channel|dns|domain|events|fs|http|http2|https|inspector|module|net|os|path|perf_hooks|process|punycode|querystring|readline|repl|stream|string_decoder|sys|timers|tls|trace_events|tty|url|util|v8|vm|wasi|worker_threads|zlib|test|sqlite|sea)(/|$)|^bun:",
+                "message": "Workers runtime code must not import Node.js or Bun modules."
+              },
+              {
+                "regex": "^@/domains/imagine/(?:routes(?:\\.ts)?|services|repositories(?:\\.ts)?|clients(?:\\.ts)?)(?:/|$)",
+                "message": "cores cannot import routes.ts, services, repositories.ts, clients.ts in its own domain."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "apps/api/src/domains/imagine/services/**/*"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "(?:^|/)\\.\\.(?:/|$)",
+                "message": "Use the configured src alias instead of parent traversal."
+              },
+              {
+                "regex": "^(node:)?(_http_agent|_http_client|_http_common|_http_incoming|_http_outgoing|_http_server|_stream_duplex|_stream_passthrough|_stream_readable|_stream_transform|_stream_wrap|_stream_writable|_tls_common|_tls_wrap|assert|async_hooks|buffer|child_process|cluster|console|constants|crypto|dgram|diagnostics_channel|dns|domain|events|fs|http|http2|https|inspector|module|net|os|path|perf_hooks|process|punycode|querystring|readline|repl|stream|string_decoder|sys|timers|tls|trace_events|tty|url|util|v8|vm|wasi|worker_threads|zlib|test|sqlite|sea)(/|$)|^bun:",
+                "message": "Workers runtime code must not import Node.js or Bun modules."
+              },
+              {
+                "regex": "^@/domains/imagine/(?:routes(?:\\.ts)?)(?:/|$)",
+                "message": "services cannot import routes.ts in its own domain."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "apps/api/src/domains/imagine/repositories.ts"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "(?:^|/)\\.\\.(?:/|$)",
+                "message": "Use the configured src alias instead of parent traversal."
+              },
+              {
+                "regex": "^(node:)?(_http_agent|_http_client|_http_common|_http_incoming|_http_outgoing|_http_server|_stream_duplex|_stream_passthrough|_stream_readable|_stream_transform|_stream_wrap|_stream_writable|_tls_common|_tls_wrap|assert|async_hooks|buffer|child_process|cluster|console|constants|crypto|dgram|diagnostics_channel|dns|domain|events|fs|http|http2|https|inspector|module|net|os|path|perf_hooks|process|punycode|querystring|readline|repl|stream|string_decoder|sys|timers|tls|trace_events|tty|url|util|v8|vm|wasi|worker_threads|zlib|test|sqlite|sea)(/|$)|^bun:",
+                "message": "Workers runtime code must not import Node.js or Bun modules."
+              },
+              {
+                "regex": "^@/domains/imagine/(?:routes(?:\\.ts)?|services)(?:/|$)",
+                "message": "repositories.ts cannot import routes.ts, services in its own domain."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "apps/api/src/domains/imagine/clients.ts"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "(?:^|/)\\.\\.(?:/|$)",
+                "message": "Use the configured src alias instead of parent traversal."
+              },
+              {
+                "regex": "^(node:)?(_http_agent|_http_client|_http_common|_http_incoming|_http_outgoing|_http_server|_stream_duplex|_stream_passthrough|_stream_readable|_stream_transform|_stream_wrap|_stream_writable|_tls_common|_tls_wrap|assert|async_hooks|buffer|child_process|cluster|console|constants|crypto|dgram|diagnostics_channel|dns|domain|events|fs|http|http2|https|inspector|module|net|os|path|perf_hooks|process|punycode|querystring|readline|repl|stream|string_decoder|sys|timers|tls|trace_events|tty|url|util|v8|vm|wasi|worker_threads|zlib|test|sqlite|sea)(/|$)|^bun:",
+                "message": "Workers runtime code must not import Node.js or Bun modules."
+              },
+              {
+                "regex": "^@/domains/imagine/(?:routes(?:\\.ts)?|services)(?:/|$)",
+                "message": "clients.ts cannot import routes.ts, services in its own domain."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "apps/api/src/domains/thread/cores/**/*"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "(?:^|/)\\.\\.(?:/|$)",
+                "message": "Use the configured src alias instead of parent traversal."
+              },
+              {
+                "regex": "^@/domains/thread/(?:routes(?:\\.ts)?|services|repositories(?:\\.ts)?|clients(?:\\.ts)?)(?:/|$)",
+                "message": "cores cannot import routes.ts, services, repositories.ts, clients.ts in its own domain."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "apps/api/src/domains/thread/services/**/*"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "(?:^|/)\\.\\.(?:/|$)",
+                "message": "Use the configured src alias instead of parent traversal."
+              },
+              {
+                "regex": "^@/domains/thread/(?:routes(?:\\.ts)?)(?:/|$)",
+                "message": "services cannot import routes.ts in its own domain."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "apps/api/src/domains/thread/repositories.ts"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "(?:^|/)\\.\\.(?:/|$)",
+                "message": "Use the configured src alias instead of parent traversal."
+              },
+              {
+                "regex": "^@/domains/thread/(?:routes(?:\\.ts)?|services)(?:/|$)",
+                "message": "repositories.ts cannot import routes.ts, services in its own domain."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "apps/api/src/domains/thread/clients.ts"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "(?:^|/)\\.\\.(?:/|$)",
+                "message": "Use the configured src alias instead of parent traversal."
+              },
+              {
+                "regex": "^@/domains/thread/(?:routes(?:\\.ts)?|services)(?:/|$)",
+                "message": "clients.ts cannot import routes.ts, services in its own domain."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "apps/api/src/domains/job/cores/**/*"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "(?:^|/)\\.\\.(?:/|$)",
+                "message": "Use the configured src alias instead of parent traversal."
+              },
+              {
+                "regex": "^@/domains/job/(?:routes(?:\\.ts)?|services|repositories(?:\\.ts)?|clients(?:\\.ts)?)(?:/|$)",
+                "message": "cores cannot import routes.ts, services, repositories.ts, clients.ts in its own domain."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "apps/api/src/domains/job/services/**/*"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "(?:^|/)\\.\\.(?:/|$)",
+                "message": "Use the configured src alias instead of parent traversal."
+              },
+              {
+                "regex": "^@/domains/job/(?:routes(?:\\.ts)?)(?:/|$)",
+                "message": "services cannot import routes.ts in its own domain."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "apps/api/src/domains/job/repositories.ts"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "(?:^|/)\\.\\.(?:/|$)",
+                "message": "Use the configured src alias instead of parent traversal."
+              },
+              {
+                "regex": "^@/domains/job/(?:routes(?:\\.ts)?|services)(?:/|$)",
+                "message": "repositories.ts cannot import routes.ts, services in its own domain."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "apps/api/src/domains/job/clients.ts"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "(?:^|/)\\.\\.(?:/|$)",
+                "message": "Use the configured src alias instead of parent traversal."
+              },
+              {
+                "regex": "^@/domains/job/(?:routes(?:\\.ts)?|services)(?:/|$)",
+                "message": "clients.ts cannot import routes.ts, services in its own domain."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "apps/api/src/domains/plugin/cores/**/*"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "(?:^|/)\\.\\.(?:/|$)",
+                "message": "Use the configured src alias instead of parent traversal."
+              },
+              {
+                "regex": "^@/domains/plugin/(?:routes(?:\\.ts)?|services|repositories(?:\\.ts)?|clients(?:\\.ts)?)(?:/|$)",
+                "message": "cores cannot import routes.ts, services, repositories.ts, clients.ts in its own domain."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "apps/api/src/domains/plugin/services/**/*"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "(?:^|/)\\.\\.(?:/|$)",
+                "message": "Use the configured src alias instead of parent traversal."
+              },
+              {
+                "regex": "^@/domains/plugin/(?:routes(?:\\.ts)?)(?:/|$)",
+                "message": "services cannot import routes.ts in its own domain."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "apps/api/src/domains/plugin/repositories.ts"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "(?:^|/)\\.\\.(?:/|$)",
+                "message": "Use the configured src alias instead of parent traversal."
+              },
+              {
+                "regex": "^@/domains/plugin/(?:routes(?:\\.ts)?|services)(?:/|$)",
+                "message": "repositories.ts cannot import routes.ts, services in its own domain."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "apps/api/src/domains/plugin/clients.ts"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "(?:^|/)\\.\\.(?:/|$)",
+                "message": "Use the configured src alias instead of parent traversal."
+              },
+              {
+                "regex": "^@/domains/plugin/(?:routes(?:\\.ts)?|services)(?:/|$)",
+                "message": "clients.ts cannot import routes.ts, services in its own domain."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "apps/api/src/domains/imagine/cores/**/*"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "(?:^|/)\\.\\.(?:/|$)",
+                "message": "Use the configured src alias instead of parent traversal."
+              },
+              {
+                "regex": "^@/domains/imagine/(?:routes(?:\\.ts)?|services|repositories(?:\\.ts)?|clients(?:\\.ts)?)(?:/|$)",
+                "message": "cores cannot import routes.ts, services, repositories.ts, clients.ts in its own domain."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "apps/api/src/domains/imagine/services/**/*"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "(?:^|/)\\.\\.(?:/|$)",
+                "message": "Use the configured src alias instead of parent traversal."
+              },
+              {
+                "regex": "^@/domains/imagine/(?:routes(?:\\.ts)?)(?:/|$)",
+                "message": "services cannot import routes.ts in its own domain."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "apps/api/src/domains/imagine/repositories.ts"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "(?:^|/)\\.\\.(?:/|$)",
+                "message": "Use the configured src alias instead of parent traversal."
+              },
+              {
+                "regex": "^@/domains/imagine/(?:routes(?:\\.ts)?|services)(?:/|$)",
+                "message": "repositories.ts cannot import routes.ts, services in its own domain."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "apps/api/src/domains/imagine/clients.ts"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "(?:^|/)\\.\\.(?:/|$)",
+                "message": "Use the configured src alias instead of parent traversal."
+              },
+              {
+                "regex": "^@/domains/imagine/(?:routes(?:\\.ts)?|services)(?:/|$)",
+                "message": "clients.ts cannot import routes.ts, services in its own domain."
+              }
+            ]
+          }
         ]
       }
     }
