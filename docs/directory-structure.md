@@ -8,7 +8,9 @@
 `apps/frontend` は画面とブラウザ側の機能を置く。
 `src/domains` の下に `thread`、`job`、`plugin`、`imagine` の4ドメインを置き、画面を横断する部品は `src/shared` に置く。
 
-`apps/bff` は HTTP の境界とアダプターを置き、同じ4ドメインを `src/domains` の下に置く。
+`apps/bff` は、API の呼び出しに使う JWT をブラウザに渡さないために置く。
+BFF がサーバー側で JWT を扱い、ブラウザに代わって API を呼ぶ設計とする。
+`src/domains` の下に、frontend と同じ4ドメインを置く。
 `apps/api` はドメイン処理とワークフローを置き、同じ4ドメインの枠を持つ。
 
 `packages/contracts` はアプリ間で共有する契約・型を置く。
