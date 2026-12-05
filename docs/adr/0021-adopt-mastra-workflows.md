@@ -5,7 +5,7 @@ Status: Accepted (2026-11-30)
 ## 決定
 
 - TypeScript でエージェントワークフローを実装し、AI クライアントとしても使うため、Mastra を使う。
-- `apps/backend` の直接依存として `@mastra/core@1.86.0` を追加する。
+- `apps/api` の直接依存として `@mastra/core@1.86.0` を追加する。
 
 ## 理由
 
@@ -32,5 +32,5 @@ Status: Accepted (2026-11-30)
 
 ## 影響
 
-- `apps/backend` から Mastra のワークフロー API を利用できる。
+- `apps/api` から Mastra のワークフロー API を利用できる。
 - Void ランタイムで利用する場合は、互換性を別途確認する必要がある。

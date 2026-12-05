@@ -10,7 +10,7 @@ Default five-role vocabulary (`needs-triage`, `needs-info`, `ready-for-agent`, `
 
 ### Domain docs
 
-Multi-context (aube monorepo: apps/frontend, apps/bff, apps/backend, packages/contracts。依存は frontend → bff → backend → contracts。docs/adr/0015). Root `GLOSSARY-MAP.md` points to per-context `GLOSSARY.md`. See `docs/agents/domain.md`.
+Multi-context (aube monorepo: apps/frontend, apps/bff, apps/api, packages/contracts。依存は frontend → bff → api → contracts。docs/adr/0015). Root `GLOSSARY-MAP.md` points to per-context `GLOSSARY.md`. See `docs/agents/domain.md`.
 
 ### Deploy
 

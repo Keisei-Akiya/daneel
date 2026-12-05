@@ -9,10 +9,7 @@
 `src/domains` の下に `thread`、`job`、`plugin`、`imagine` の4ドメインを置き、画面を横断する部品は `src/shared` に置く。
 
 `apps/bff` は HTTP の境界とアダプターを置き、同じ4ドメインを `src/domains` の下に置く。
-`apps/api` は API 側の配置先となるスケルトンで、同じ4ドメインの枠を持つ。
-
-現存する `apps/backend` と `@daneel/backend` は別の既存構成である。
-`apps/backend` の既存実装は、まだ `apps/api` には移動していない。
+`apps/api` はドメイン処理とワークフローを置き、同じ4ドメインの枠を持つ。
 
 `packages/contracts` はアプリ間で共有する契約・型を置く。
 `packages/db` はデータベース関連を置くパッケージの配置先である。

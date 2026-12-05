@@ -30,11 +30,11 @@
       "files": [
         "apps/frontend/src/**",
         "apps/bff/src/**",
-        "apps/backend/src/**",
+        "apps/api/src/**",
         "packages/contracts/src/**"
       ],
       "excludeFiles": [
-        "apps/backend/src/workflows/smoke.ts"
+        "apps/api/src/workflows/smoke.ts"
       ],
       "rules": {
         "no-restricted-imports": [
@@ -482,7 +482,7 @@
     },
     {
       "files": [
-        "apps/bff/src/domains/thread/cores/**/*"
+        "apps/api/src/domains/thread/cores/**/*"
       ],
       "rules": {
         "no-restricted-imports": [
@@ -508,7 +508,7 @@
     },
     {
       "files": [
-        "apps/bff/src/domains/thread/services/**/*"
+        "apps/api/src/domains/thread/services/**/*"
       ],
       "rules": {
         "no-restricted-imports": [
@@ -534,7 +534,7 @@
     },
     {
       "files": [
-        "apps/bff/src/domains/thread/repositories.ts"
+        "apps/api/src/domains/thread/repositories.ts"
       ],
       "rules": {
         "no-restricted-imports": [
@@ -560,7 +560,7 @@
     },
     {
       "files": [
-        "apps/bff/src/domains/thread/clients.ts"
+        "apps/api/src/domains/thread/clients.ts"
       ],
       "rules": {
         "no-restricted-imports": [
@@ -586,7 +586,7 @@
     },
     {
       "files": [
-        "apps/bff/src/domains/job/cores/**/*"
+        "apps/api/src/domains/job/cores/**/*"
       ],
       "rules": {
         "no-restricted-imports": [
@@ -612,7 +612,7 @@
     },
     {
       "files": [
-        "apps/bff/src/domains/job/services/**/*"
+        "apps/api/src/domains/job/services/**/*"
       ],
       "rules": {
         "no-restricted-imports": [
@@ -638,7 +638,7 @@
     },
     {
       "files": [
-        "apps/bff/src/domains/job/repositories.ts"
+        "apps/api/src/domains/job/repositories.ts"
       ],
       "rules": {
         "no-restricted-imports": [
@@ -664,7 +664,7 @@
     },
     {
       "files": [
-        "apps/bff/src/domains/job/clients.ts"
+        "apps/api/src/domains/job/clients.ts"
       ],
       "rules": {
         "no-restricted-imports": [
@@ -690,7 +690,7 @@
     },
     {
       "files": [
-        "apps/bff/src/domains/plugin/cores/**/*"
+        "apps/api/src/domains/plugin/cores/**/*"
       ],
       "rules": {
         "no-restricted-imports": [
@@ -716,7 +716,7 @@
     },
     {
       "files": [
-        "apps/bff/src/domains/plugin/services/**/*"
+        "apps/api/src/domains/plugin/services/**/*"
       ],
       "rules": {
         "no-restricted-imports": [
@@ -742,7 +742,7 @@
     },
     {
       "files": [
-        "apps/bff/src/domains/plugin/repositories.ts"
+        "apps/api/src/domains/plugin/repositories.ts"
       ],
       "rules": {
         "no-restricted-imports": [
@@ -768,7 +768,7 @@
     },
     {
       "files": [
-        "apps/bff/src/domains/plugin/clients.ts"
+        "apps/api/src/domains/plugin/clients.ts"
       ],
       "rules": {
         "no-restricted-imports": [
@@ -794,7 +794,7 @@
     },
     {
       "files": [
-        "apps/bff/src/domains/imagine/cores/**/*"
+        "apps/api/src/domains/imagine/cores/**/*"
       ],
       "rules": {
         "no-restricted-imports": [
@@ -820,7 +820,7 @@
     },
     {
       "files": [
-        "apps/bff/src/domains/imagine/services/**/*"
+        "apps/api/src/domains/imagine/services/**/*"
       ],
       "rules": {
         "no-restricted-imports": [
@@ -846,7 +846,7 @@
     },
     {
       "files": [
-        "apps/bff/src/domains/imagine/repositories.ts"
+        "apps/api/src/domains/imagine/repositories.ts"
       ],
       "rules": {
         "no-restricted-imports": [
@@ -872,7 +872,7 @@
     },
     {
       "files": [
-        "apps/bff/src/domains/imagine/clients.ts"
+        "apps/api/src/domains/imagine/clients.ts"
       ],
       "rules": {
         "no-restricted-imports": [

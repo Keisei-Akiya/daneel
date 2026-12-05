@@ -40,7 +40,7 @@
 - ジョブの状態は D1 に置く。
   スキーマは `apps/frontend/db/schema.ts` に追加する。
 - 構成は ADR 0015 に従う。
-  画面は `frontend`、API は `bff`、ドメインは `backend`、型は `contracts` に置く。
+  画面は `frontend`、HTTP の境界は `bff`、ドメインは `api`、型は `contracts` に置く。
 
 ## Consequences
 
