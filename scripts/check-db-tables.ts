@@ -1,4 +1,4 @@
-// src/db 配下で sqliteTable を直接使うと、共通列(id/createdAt/updatedAt)を勝手に書けてしまう。
+// src/db 配下で sqliteTable を直接使うと共通列(id/createdAt/updatedAt)を勝手に書けてしまう。
 // columns.ts の defineTable だけを許可する。
 import { readdirSync, readFileSync } from "node:fs";
 
