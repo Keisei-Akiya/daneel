@@ -8,6 +8,20 @@
       "when": 1795520146511,
       "tag": "20261124113546_flat_micromax",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1796568650110,
+      "tag": "20261206145050_slim_shard",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1796599371202,
+      "tag": "20261206232251_majestic_old_lace",
+      "breakpoints": true
     }
   ]
 }

@@ -1,23 +1,20 @@
-import { sql } from "void/db";
-import { sqliteTable, text, integer } from "void/schema-d1";
+import { text } from "void/schema-d1";
+import { JOB_KINDS, JOB_STATUSES } from "@/api/domains/job/cores/job";
+import { defineTable, oneOf } from "./columns";
 
-export const conversations = sqliteTable("conversations", {
-  id: text("id").primaryKey(),
-  userId: text("user_id").notNull(),
-  title: text("title").notNull().default(""),
-  createdAt: text("created_at")
-    .notNull()
-    .default(sql`(datetime('now'))`),
-});
+export const jobs = defineTable("jobs", {
+  kind: text("kind", { enum: JOB_KINDS }).notNull(),
+  status: text("status", { enum: JOB_STATUSES }).notNull().default("pending"),
+  error: text("error"),
+}, (t) => [
+  oneOf("jobs_kind_check", t.kind, JOB_KINDS),
+  oneOf("jobs_status_check", t.status, JOB_STATUSES),
+]);
 
-export const messages = sqliteTable("messages", {
-  id: integer("id").primaryKey({ autoIncrement: true }),
-  conversationId: text("conversation_id")
+export const artifacts = defineTable("artifacts", {
+  jobId: text("job_id")
     .notNull()
-    .references(() => conversations.id),
-  role: text("role").notNull(),
-  content: text("content").notNull(),
-  createdAt: text("created_at")
-    .notNull()
-    .default(sql`(datetime('now'))`),
+    .references(() => jobs.id),
+  mediaType: text("media_type").notNull(),
+  storageKey: text("storage_key").notNull(),
 });

@@ -14,5 +14,5 @@ Multi-context (単一パッケージ。src/frontend, src/bff, src/api, src/share
 
 ### Deploy
 
-デプロイとビルド基盤は Void。ルートで `void deploy`。Node 24 と aube は `mise.toml` で固定。`cf` / wrangler は使わない。
+デプロイとビルド基盤は Void。ルートで `void deploy`。Node 24 と aube は `mise.toml` で固定。アプリのデプロイの入口は `void deploy` に一本化する（Void は内部で cf を使う）。アプリ以外の基盤側（Access、DNS、Tunnel などの設定）は `cf` を直接、通常どおり使う。
 SDK は `void/db`（スキーマは `src/db/schema.ts`、import は `@schema`）、`void/kv`、`void/env`（`void/env`は未使用のため env.ts なし）。マイグレーションは `void db generate`。
