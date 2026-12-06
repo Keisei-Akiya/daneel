@@ -35,6 +35,7 @@ AWS、Azure、Cloudflare、Vercel。
 ## 決定
 
 基盤は Cloudflare にする。
+保存先（D1、R2、KV）と LLM（Workers AI）も Cloudflare の製品で統一する。
 
 ## 理由
 
