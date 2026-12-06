@@ -1,3 +1,4 @@
+import { v7 as uuidv7 } from "uuid";
 import { sql } from "void/db";
 import { sqliteTable, text, integer } from "void/schema-d1";
 
@@ -28,8 +29,10 @@ export const messages = sqliteTable("messages", {
     .default(sql`(datetime('now'))`),
 });
 
+const newId = () => uuidv7();
+
 export const jobs = sqliteTable("jobs", {
-  id: text("id").primaryKey(),
+  id: text("id").primaryKey().$defaultFn(newId),
   kind: text("kind", { enum: JOB_KINDS }).notNull(),
   status: text("status", { enum: JOB_STATUSES }).notNull().default("pending"),
   resultMessageId: integer("result_message_id").references(() => messages.id),
@@ -40,7 +43,7 @@ export const jobs = sqliteTable("jobs", {
 });
 
 export const artifacts = sqliteTable("artifacts", {
-  id: text("id").primaryKey(),
+  id: text("id").primaryKey().$defaultFn(newId),
   jobId: text("job_id")
     .notNull()
     .references(() => jobs.id),

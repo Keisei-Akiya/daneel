@@ -26,6 +26,9 @@ importers:
       solid-js:
         specifier: '>=1.9.0 <1.9.20'
         version: 1.9.19
+      uuid:
+        specifier: ^14.0.3
+        version: 14.0.3
       valibot:
         specifier: 1.5.0
         version: 1.5.0(typescript@5.9.3)
@@ -3207,6 +3210,10 @@ packages:
     resolution: {integrity: sha512-vIYxrBCC/N/K+Js3qSN88go7kIfNPssr/hHCesKCQNAjmgvYS2oqr69kIufEG+O4+PfezOH4EbIeHCfFov8ZgQ==}
     hasBin: true
 
+  uuid@14.0.3:
+    resolution: {integrity: sha512-Sc5u1VVln93y1Xnz4R+CunOZc7R9LUcTmhj7Rc7Eg3HVcf7rVn2FOoa812fe0W8p3jD7xeoGSYbfqCGGH2B6xw==}
+    hasBin: true
+
   valibot@1.5.0:
     resolution: {integrity: sha512-nil6AkP2TChWL43Z5uJ6GTxX01CUA+g8LWUM+N/rB9NBbkUMaUsi9PUNzlUPgoKASgmx9f7eGOYpJ04/fSa6FQ==}
     peerDependencies:
@@ -6115,6 +6122,8 @@ snapshots:
       picocolors: 1.1.1
 
   uuid@11.1.1: {}
+
+  uuid@14.0.3: {}
 
   valibot@1.5.0(typescript@5.9.3):
     optionalDependencies:
