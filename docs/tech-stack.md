@@ -15,8 +15,13 @@
 
 - Cloudflare（採用済み）
   - 個人開発なので、無料枠の広さを重視した。
-  - 比較: AWS、Azure、Vercel。決め手は、Azure は実務で経験済みなので別のものを使いたかったこと。
-  - 詳細: [ADR 0001](adr/0001-cloudflare-as-platform.md)
+  - 比較: AWS、Azure、Vercel。
+    - AWS は無料枠が 6 か月で切れる。
+    - Vercel は上限を超えると 30 日止まる。
+    - Cloudflare と Azure は無料枠が同程度。
+  - 決め手は、Azure は実務で経験済みなので別のものを使いたかったこと。
+  - 保存先（D1、R2、KV）と LLM（Workers AI）も Cloudflare で統一する。
+  - 無料枠の数値は 2026-11-23 時点。
 - Workers（関数。コンテナは使わない）（採用済み）
   - 詳細: [ADR 0002](adr/0002-functions-over-containers.md)
 - 単一 Worker（採用済み）
