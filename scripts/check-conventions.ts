@@ -5,13 +5,13 @@ const tracked = (await new Response(Bun.spawn(["git", "ls-files"], { stdout: "pi
   .split("\n")
   .filter(Boolean);
 
-const exempt = new Set(["postcss.config.cjs", "tailwind.config.cjs", "scripts/test-workers-compat.sh"]);
+const exempt = new Set(["postcss.config.cjs", "tailwind.config.cjs"]);
 const forbiddenScript = tracked.filter((f) => /\.(m?js|cjs|sh)$/.test(f) && !exempt.has(f));
 
 const forbiddenRunner = Object.entries(
   (JSON.parse(readFileSync("package.json", "utf8")).scripts ?? {}) as Record<string, string>,
 )
-  .filter(([, cmd]) => /(^|[\s&|;])(node|npx|npm|pnpm|yarn)\s/.test(cmd))
+  .filter(([, cmd]) => /(^|[\s&|;])(node|npx|npm|pnpm|yarn|sh|bash)\s/.test(cmd))
   .map(([name]) => `package.json scripts.${name}`);
 
 const commentsIn = (file: string): number[] => {

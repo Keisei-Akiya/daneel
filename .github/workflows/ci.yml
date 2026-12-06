@@ -16,5 +16,5 @@ jobs:
       - uses: jdx/mise-action@v2
       - run: aube ci
       - run: aube run lint
-      - run: sh scripts/test-workers-compat.sh
+      - run: bun scripts/test-workers-compat.ts
       - run: aube run build
