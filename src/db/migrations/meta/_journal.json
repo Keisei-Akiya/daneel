@@ -15,6 +15,13 @@
       "when": 1796554252235,
       "tag": "20261206105052_dazzling_the_fury",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1796563339239,
+      "tag": "20261206132219_luxuriant_vanisher",
+      "breakpoints": true
     }
   ]
 }
