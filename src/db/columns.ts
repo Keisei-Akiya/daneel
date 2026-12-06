@@ -15,7 +15,6 @@ const baseColumns = {
 
 type Own<T> = T & { [K in keyof typeof baseColumns]?: never };
 
-/** テーブルは必ずこれで定義する。共通列は自動で入り、上書きは型で拒否する。 */
 export const defineTable = <N extends string, T extends Record<string, any>>(
   name: N,
   columns: Own<T>,
