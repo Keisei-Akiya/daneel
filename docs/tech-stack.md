@@ -23,9 +23,15 @@
   - 保存先（D1、R2、KV）と LLM（Workers AI）も Cloudflare で統一する。
   - 無料枠の数値は 2026-11-23 時点。
 - Workers（関数。コンテナは使わない）（採用済み）
-  - 詳細: [ADR 0002](adr/0002-functions-over-containers.md)
+  - 選択肢は Workers（関数）と Cloudflare Containers の 2 つ。
+  - 理由 1: 重い処理がない。今の要件は LLM API の呼び出しと会話の保存が中心。大量のメモリや CPU、Linux 環境、ネイティブバイナリ、既存のコンテナイメージは今は要らない。
+  - 理由 2: 個人開発なので、アイドル時のコストを抑えたい。関数はリクエストがなければ動かない。
+  - 根拠（Cloudflare 公式、2026-11-23 確認）:
+    - Workers の CPU 時間はネットワーク待ちを数えない。原文: 「Waiting on network requests (such as `fetch()` calls, KV reads, or database queries) does **not** count toward CPU time.」
+    - HTTP リクエストの壁時間は無制限で、ストリーミング中も有効。LLM の応答を流す用途と合う。
+    - Containers は Workers Paid（月 $5）が前提。
 - 単一 Worker（採用済み）
-  - 詳細: [ADR 0006](adr/0006-single-worker.md)
+  - SSR、BFF、API を 1 つの Worker に載せる。
 - Void（採用済み）
   - デプロイとビルドの基盤。CI/CD 基盤として導入した。
   - 理由は CI/CD 基盤であること。UI ライブラリへの対応の有無は、判断材料にしていない。

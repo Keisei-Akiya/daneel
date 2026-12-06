@@ -52,7 +52,6 @@ D1 で持てば、この必要はない。
 「After the user authenticates with your identity provider, Access sends the user's identity to the external API at **Evaluate URL**.」
 
 判定用の API が別途必要になる。
-0006 では Worker を 1 つにしている。
 判定 API が落ちたときの挙動は、確認できていない。
 このため採用しない。
 

@@ -42,10 +42,10 @@
 
 ## 既存の ADR との関係
 
-- [ADR 0002](adr/0002-functions-over-containers.md) の前提「重い処理がない」に対し、GPU を使う処理は Modal に出す。
-  Worker の CPU 時間はネットワーク待ちを数えないため、Modal の呼び出し待ちは ADR 0002 の判断と矛盾しない。
-  ADR 0002 の「前提」への追記は、別の変更で行う。
-- [ADR 0006](adr/0006-single-worker.md)（単一 Worker）は変えない。
+- [tech-stack.md](tech-stack.md) の Workers の前提「重い処理がない」に対し、GPU を使う処理は Modal に出す。
+  Worker の CPU 時間はネットワーク待ちを数えないため、Modal の呼び出し待ちは Workers の判断と矛盾しない。
+  tech-stack.md の「重い処理がない」前提への追記は、別の変更で行う。
+- 単一 Worker 構成（[tech-stack.md](tech-stack.md)）は変えない。
   Imagine のルートとジョブ処理は、既存の Worker に同居させる。
 - 未確認: Void の `queues/` を TanStack Solid Start のプロジェクトで使えるか。
   ジョブの非同期化の方法は、確認してから別途決める。
