@@ -4,7 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "lint": "oxlint",
+    "lint": "oxlint && node --test scripts/test-frontend-icon-policy.mjs && node scripts/check-frontend-icons.mjs",
+    "test:icon-policy": "node scripts/test-frontend-icon-policy.mjs",
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check"
   },

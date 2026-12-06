@@ -82,13 +82,13 @@ rounded:
   lg: 16px
   pill: 9999px
 spacing:
-  '1': 4px
-  '2': 8px
-  '3': 12px
-  '4': 16px
-  '5': 20px
-  '6': 24px
-  '8': 32px
+  "1": 4px
+  "2": 8px
+  "3": 12px
+  "4": 16px
+  "5": 20px
+  "6": 24px
+  "8": 32px
 motion:
   drawer:
     duration: 220ms
