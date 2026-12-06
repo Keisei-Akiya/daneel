@@ -5,7 +5,7 @@ const tracked = (await new Response(Bun.spawn(["git", "ls-files"], { stdout: "pi
   .split("\n")
   .filter(Boolean);
 
-const exempt = new Set(["postcss.config.cjs", "tailwind.config.cjs"]);
+const exempt = new Set<string>();
 const forbiddenScript = tracked.filter((f) => /\.(m?js|cjs|sh)$/.test(f) && !exempt.has(f));
 
 const forbiddenRunner = Object.entries(
