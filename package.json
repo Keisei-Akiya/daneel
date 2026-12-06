@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite dev --port 3000",
     "build": "vite build",
-    "lint": "oxlint && node --test scripts/test-frontend-icon-policy.mjs && node scripts/check-frontend-icons.mjs",
+    "lint": "oxlint && node --test scripts/test-frontend-icon-policy.mjs && node scripts/check-frontend-icons.mjs && node scripts/check-db-tables.mjs",
     "test:icon-policy": "node scripts/test-frontend-icon-policy.mjs",
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check"

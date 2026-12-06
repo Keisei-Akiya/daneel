@@ -1,16 +1,14 @@
-import { sqliteTable, text } from "void/schema-d1";
+import { text } from "void/schema-d1";
 import { JOB_KINDS, JOB_STATUSES } from "@/shared/job";
-import { baseColumns } from "./columns";
+import { defineTable } from "./columns";
 
-export const jobs = sqliteTable("jobs", {
-  ...baseColumns,
+export const jobs = defineTable("jobs", {
   kind: text("kind", { enum: JOB_KINDS }).notNull(),
   status: text("status", { enum: JOB_STATUSES }).notNull().default("pending"),
   error: text("error"),
 });
 
-export const artifacts = sqliteTable("artifacts", {
-  ...baseColumns,
+export const artifacts = defineTable("artifacts", {
   jobId: text("job_id")
     .notNull()
     .references(() => jobs.id),
