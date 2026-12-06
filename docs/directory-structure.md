@@ -56,7 +56,7 @@ BFF/API 側では `routes.ts` が HTTP ルート、`repositories.ts` が永続�
 
 ルールの詳細は [`.oxlintrc.json`](../.oxlintrc.json) を参照する。
 CI は [`ci.yml`](../.github/workflows/ci.yml) で `aube run lint` を実行する。
-Workers 互換性検査は同じ CI 内の別ステップ `sh scripts/test-workers-compat.sh` であり、Oxlint の層境界とは別の検査である。
+Workers 互換性検査は同じ CI 内の別ステップ `bun scripts/test-workers-compat.ts` であり、Oxlint の層境界とは別の検査である。
 
 ## Void の規約
 
