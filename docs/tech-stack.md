@@ -80,7 +80,13 @@
   - LLM の応答を流す方式として一般的だから。Workers AI も Hono も、SSE をそのまま扱える。
   - 未決: 途中停止、切断後の再開、応答の保存のタイミング。
 - Workers AI と AI Gateway（LLM の呼び出し）（採用済み）
-  - 詳細: [ADR 0008](adr/0008-llm-access.md)
+  - LLM は Workers AI で呼び、呼び出しは AI Gateway 経由にする。使うモデルは決めない。
+  - 理由 1: Cloudflare の製品で統一する。
+  - 理由 2: 無料枠がある。
+    - 「Our free allocation allows anyone to use a total of 10,000 Neurons per day at no charge.」（Workers AI Pricing）
+    - 「AI Gateway's core features available today are offered for free」（AI Gateway Pricing）
+  - 理由 3: Gateway を経由すると、ログを取れる、使いすぎを防げる、モデルを切り替えやすい。外部プロバイダを呼ぶとコードが変わるので、今後対応できるようにするため経由する。
+  - 捨てた案: Gateway なしで Workers AI を直接呼ぶ（ログ、使いすぎ防止、切り替えやすさのため）。外部プロバイダを直接呼ぶ（コードが変わるため）。
 - Mastra（採用済み）
   - エージェントワークフローの実装と、AI クライアントを兼ねる。
   - 理由: ワークフローだけでなく AI クライアントとしても使うこと、ワークフローをエージェントワークフローとして扱うこと。
