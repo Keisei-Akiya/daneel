@@ -97,8 +97,18 @@
 ## 認証
 
 - 認証と組織管理の方針
-  - Access は入口の関門にとどめ、組織管理は D1 で行う。
-  - 詳細: [ADR 0009](adr/0009-authentication.md)
+  - 前提: daneel はエンタープライズ向けを想定する。セットアップユーザーと、そのメンバーの束（組織）が複数ある。
+  - Access は入口の関門にとどめる。IdP で本人確認できた人だけを通す、広い Allow ポリシーを 1 つ置く。
+  - 組織、セットアップユーザー、メンバーの管理は D1 で行う。誰がどの組織に属し、何を許されるかは、アプリが D1 を見て判定する。ユーザーを D1 に追加するとき、Access の設定は変更しない。
+  - 理由 1: 組織を増やしても Access 側の変更をなくす。
+    - 組織ごとにルールグループやリストを持つと、組織が増えるたびに設定が増える。
+    - 公式の上限（Account limits）は、Rule groups 300、Reusable policies 500、Applications 500、Gateway の Lists 100。「These limits may be increased on Enterprise accounts. To request a limit increase, contact your account team.」
+    - D1 で持てば、組織数は Access の上限に左右されない。
+  - 理由 2: 組織の管理をアプリの機能にする。許可を Access に持たせると、アプリが Cloudflare の API トークンを持つ必要がある。D1 なら不要。
+  - 捨てた案:
+    - 組織ごとに Access のルールグループを作る。上限の面で、組織が増えると使えなくなるおそれがある。アプリから Access の API を呼ぶ必要も出る。
+    - External Evaluation で D1 を引く。判定用の API が別に要る。判定 API が落ちたときの挙動を確認できていない。原文: 「After the user authenticates with your identity provider, Access sends the user's identity to the external API at **Evaluate URL**.」（External Evaluation rules）
+  - 未決: IdP の選定。アプリ側でのユーザーの識別方法（Access が付ける情報の検証を含む）。組織数の見込み。
 - Cloudflare Access のパスキー（IdP）（要見直し）
   - 「シークレットは使いたくないので、まずはパスキーにしましょう」
   - Entra ID も GitHub も、Access に繋ぐにはクライアントシークレットが要る。パスキーは Access の設定だけで済む。
