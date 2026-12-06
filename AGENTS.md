@@ -15,4 +15,4 @@ Multi-context (aube monorepo: apps/frontend, apps/bff, apps/api, packages/contra
 ### Deploy
 
 デプロイとビルド基盤は Void（docs/adr/0017）。`apps/frontend` で `void deploy`。Node 24 と aube は `mise.toml` で固定。`cf` / wrangler は使わない。
-SDK は `void/db`（スキーマは `packages/db/src/schema.ts`、import は `@schema`（frontend の vite alias））、`void/kv`、`void/env`（`void/env`は未使用のため env.ts なし）。マイグレーションは `void db generate`。
+SDK は `void/db`（スキーマは `apps/frontend/src/db/schema.ts`、import は `@schema`）、`void/kv`、`void/env`（`void/env`は未使用のため env.ts なし）。マイグレーションは `void db generate`。

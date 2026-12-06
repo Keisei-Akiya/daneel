@@ -92,12 +92,6 @@ importers:
 
   packages/contracts: {}
 
-  packages/db:
-    dependencies:
-      void:
-        specifier: ^1.12.2
-        version: 1.12.2(@types/node@26.6.6)(arktype@2.2.10)(kysely@0.29.9)(solid-js@1.9.19)(valibot@1.5.0(typescript@5.9.3))(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))(workerd@1.20261116.1)(zod@4.6.7)
-
 packages:
 
   '@a2a-js/sdk-v0_3@0.3.14':

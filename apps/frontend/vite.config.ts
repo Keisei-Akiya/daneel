@@ -7,7 +7,6 @@ import { voidPlugin } from "void";
 export default defineConfig({
   resolve: { alias: {
       "@": fileURLToPath(new URL("./src", import.meta.url)),
-      "@schema": fileURLToPath(new URL("../../packages/db/src/schema.ts", import.meta.url)),
     } },
   plugins: [tailwindcss(), voidPlugin(), voidSolid()],
 });
