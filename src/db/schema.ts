@@ -1,5 +1,5 @@
 import { text } from "void/schema-d1";
-import { JOB_KINDS, JOB_STATUSES } from "@/shared/job";
+import { JOB_KINDS, JOB_STATUSES } from "@/api/domains/job/cores/job";
 import { defineTable } from "./columns";
 
 export const jobs = defineTable("jobs", {
