@@ -18,4 +18,3 @@ jobs:
       - run: aube run lint
       - run: sh scripts/test-workers-compat.sh
       - run: aube run build
-        working-directory: apps/frontend

@@ -3,12 +3,12 @@ set -eu
 
 oxlint="node_modules/.bin/oxlint"
 fixture_id=$$
-frontend_dir="apps/frontend/src/.workers-compat-test-$fixture_id"
-bff_dir="apps/bff/src/.workers-compat-test-$fixture_id"
-api_dir="apps/api/src/.workers-compat-test-$fixture_id"
-contracts_dir="packages/contracts/src/.workers-compat-test-$fixture_id"
-tooling_file="apps/frontend/.workers-compat-test-$fixture_id.ts"
-default_fixture="apps/frontend/src/workers-compat-default-test-$fixture_id.ts"
+frontend_dir="src/frontend/.workers-compat-test-$fixture_id"
+bff_dir="src/bff/.workers-compat-test-$fixture_id"
+api_dir="src/api/.workers-compat-test-$fixture_id"
+contracts_dir="src/shared/.workers-compat-test-$fixture_id"
+tooling_file=".workers-compat-test-$fixture_id.ts"
+default_fixture="src/workers-compat-default-test-$fixture_id.ts"
 
 cleanup() {
   rm -rf "$frontend_dir" "$bff_dir" "$api_dir" "$contracts_dir"

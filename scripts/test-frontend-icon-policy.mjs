@@ -8,7 +8,7 @@ import test from "node:test";
 import { checkSource } from "./check-frontend-icons.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const frontend = path.join(root, "apps/frontend");
+const frontend = path.join(root, "src");
 
 const cases = [
   {

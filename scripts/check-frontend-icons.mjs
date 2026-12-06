@@ -4,9 +4,9 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const frontend = path.join(root, "apps/frontend");
+const frontend = path.join(root, "src");
 const require = createRequire(import.meta.url);
-const ts = require(path.join(frontend, "node_modules/typescript"));
+const ts = require(path.join(root, "node_modules/typescript"));
 const alternativePackage =
   /^(?:react-icons(?:\/|$)|lucide-(?:react|vue|svelte)(?:\/|$)|@heroicons\/|@tabler\/icons(?:-|\/|$)|@fortawesome\/|@phosphor-icons\/|@iconify\/|@radix-ui\/react-icons(?:\/|$)|@ant-design\/icons(?:\/|$)|@mui\/icons-material(?:\/|$)|@fluentui\/react-icons(?:\/|$)|solid-icons(?:\/|$)|feather-icons(?:\/|$)|unplugin-icons(?:\/|$))/u;
 const glyph = /^(?:☰|↑|×|⚙|＋|\+|✕|✖|⌕|🔍|🔎|⚡|→|←|↓|›|‹|⋯|⋮|⋆|★|☆)$/u;
@@ -62,7 +62,7 @@ export function checkSource(file, source) {
       ts.isIdentifier(node.tagName) &&
       node.tagName.text.toLowerCase() === "svg"
     ) {
-      issues.push("Inline SVG is forbidden outside apps/frontend/components/brand/.");
+      issues.push("Inline SVG is forbidden outside src/components/brand/.");
     }
     if (isIconGlyphControl(node)) {
       issues.push(

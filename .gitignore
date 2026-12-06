@@ -3,3 +3,9 @@ dist/
 .wrangler/
 .tanstack/
 .cloudflare/
+.void
+.env
+.env.*
+*.tsbuildinfo
+.DS_Store
+.void-wrangler.jsonc

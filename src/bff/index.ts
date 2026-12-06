@@ -4,7 +4,7 @@ import { desc } from "void/db";
 import { db } from "void/db";
 import { kv } from "void/kv";
 import { conversations } from "@schema";
-import { generateChat } from "@daneel/api";
+import { generateChat } from "@/api";
 
 export const app = new Hono()
   .basePath("/api")
