@@ -9,8 +9,7 @@
   "overrides": [
     {
       "files": [
-        "apps/*/src/**/*",
-        "packages/*/src/**/*"
+        "src/**/*"
       ],
       "rules": {
         "no-restricted-imports": [
@@ -28,13 +27,10 @@
     },
     {
       "files": [
-        "apps/frontend/src/**",
-        "apps/bff/src/**",
-        "apps/api/src/**",
-        "packages/contracts/src/**"
+        "src/**"
       ],
       "excludeFiles": [
-        "apps/api/src/workflows/smoke.ts"
+        "src/api/workflows/smoke.ts"
       ],
       "rules": {
         "no-restricted-imports": [
@@ -66,7 +62,7 @@
     },
     {
       "files": [
-        "apps/frontend/src/domains/thread/cores/**/*"
+        "src/frontend/domains/thread/cores/**/*"
       ],
       "rules": {
         "no-restricted-imports": [
@@ -92,7 +88,7 @@
     },
     {
       "files": [
-        "apps/frontend/src/domains/thread/services/**/*"
+        "src/frontend/domains/thread/services/**/*"
       ],
       "rules": {
         "no-restricted-imports": [
@@ -118,7 +114,7 @@
     },
     {
       "files": [
-        "apps/frontend/src/domains/thread/primitives/**/*"
+        "src/frontend/domains/thread/primitives/**/*"
       ],
       "rules": {
         "no-restricted-imports": [
@@ -144,7 +140,7 @@
     },
     {
       "files": [
-        "apps/frontend/src/domains/thread/clients.ts"
+        "src/frontend/domains/thread/clients.ts"
       ],
       "rules": {
         "no-restricted-imports": [
@@ -170,7 +166,7 @@
     },
     {
       "files": [
-        "apps/frontend/src/domains/job/cores/**/*"
+        "src/frontend/domains/job/cores/**/*"
       ],
       "rules": {
         "no-restricted-imports": [
@@ -196,7 +192,7 @@
     },
     {
       "files": [
-        "apps/frontend/src/domains/job/services/**/*"
+        "src/frontend/domains/job/services/**/*"
       ],
       "rules": {
         "no-restricted-imports": [
@@ -222,7 +218,7 @@
     },
     {
       "files": [
-        "apps/frontend/src/domains/job/primitives/**/*"
+        "src/frontend/domains/job/primitives/**/*"
       ],
       "rules": {
         "no-restricted-imports": [
@@ -248,7 +244,7 @@
     },
     {
       "files": [
-        "apps/frontend/src/domains/job/clients.ts"
+        "src/frontend/domains/job/clients.ts"
       ],
       "rules": {
         "no-restricted-imports": [
@@ -274,7 +270,7 @@
     },
     {
       "files": [
-        "apps/frontend/src/domains/plugin/cores/**/*"
+        "src/frontend/domains/plugin/cores/**/*"
       ],
       "rules": {
         "no-restricted-imports": [
@@ -300,7 +296,7 @@
     },
     {
       "files": [
-        "apps/frontend/src/domains/plugin/services/**/*"
+        "src/frontend/domains/plugin/services/**/*"
       ],
       "rules": {
         "no-restricted-imports": [
@@ -326,7 +322,7 @@
     },
     {
       "files": [
-        "apps/frontend/src/domains/plugin/primitives/**/*"
+        "src/frontend/domains/plugin/primitives/**/*"
       ],
       "rules": {
         "no-restricted-imports": [
@@ -352,7 +348,7 @@
     },
     {
       "files": [
-        "apps/frontend/src/domains/plugin/clients.ts"
+        "src/frontend/domains/plugin/clients.ts"
       ],
       "rules": {
         "no-restricted-imports": [
@@ -378,7 +374,7 @@
     },
     {
       "files": [
-        "apps/frontend/src/domains/imagine/cores/**/*"
+        "src/frontend/domains/imagine/cores/**/*"
       ],
       "rules": {
         "no-restricted-imports": [
@@ -404,7 +400,7 @@
     },
     {
       "files": [
-        "apps/frontend/src/domains/imagine/services/**/*"
+        "src/frontend/domains/imagine/services/**/*"
       ],
       "rules": {
         "no-restricted-imports": [
@@ -430,7 +426,7 @@
     },
     {
       "files": [
-        "apps/frontend/src/domains/imagine/primitives/**/*"
+        "src/frontend/domains/imagine/primitives/**/*"
       ],
       "rules": {
         "no-restricted-imports": [
@@ -456,7 +452,7 @@
     },
     {
       "files": [
-        "apps/frontend/src/domains/imagine/clients.ts"
+        "src/frontend/domains/imagine/clients.ts"
       ],
       "rules": {
         "no-restricted-imports": [
@@ -482,7 +478,7 @@
     },
     {
       "files": [
-        "apps/api/src/domains/thread/cores/**/*"
+        "src/api/domains/thread/cores/**/*"
       ],
       "rules": {
         "no-restricted-imports": [
@@ -508,7 +504,7 @@
     },
     {
       "files": [
-        "apps/api/src/domains/thread/services/**/*"
+        "src/api/domains/thread/services/**/*"
       ],
       "rules": {
         "no-restricted-imports": [
@@ -534,7 +530,7 @@
     },
     {
       "files": [
-        "apps/api/src/domains/thread/repositories.ts"
+        "src/api/domains/thread/repositories.ts"
       ],
       "rules": {
         "no-restricted-imports": [
@@ -560,7 +556,7 @@
     },
     {
       "files": [
-        "apps/api/src/domains/thread/clients.ts"
+        "src/api/domains/thread/clients.ts"
       ],
       "rules": {
         "no-restricted-imports": [
@@ -586,7 +582,7 @@
     },
     {
       "files": [
-        "apps/api/src/domains/job/cores/**/*"
+        "src/api/domains/job/cores/**/*"
       ],
       "rules": {
         "no-restricted-imports": [
@@ -612,7 +608,7 @@
     },
     {
       "files": [
-        "apps/api/src/domains/job/services/**/*"
+        "src/api/domains/job/services/**/*"
       ],
       "rules": {
         "no-restricted-imports": [
@@ -638,7 +634,7 @@
     },
     {
       "files": [
-        "apps/api/src/domains/job/repositories.ts"
+        "src/api/domains/job/repositories.ts"
       ],
       "rules": {
         "no-restricted-imports": [
@@ -664,7 +660,7 @@
     },
     {
       "files": [
-        "apps/api/src/domains/job/clients.ts"
+        "src/api/domains/job/clients.ts"
       ],
       "rules": {
         "no-restricted-imports": [
@@ -690,7 +686,7 @@
     },
     {
       "files": [
-        "apps/api/src/domains/plugin/cores/**/*"
+        "src/api/domains/plugin/cores/**/*"
       ],
       "rules": {
         "no-restricted-imports": [
@@ -716,7 +712,7 @@
     },
     {
       "files": [
-        "apps/api/src/domains/plugin/services/**/*"
+        "src/api/domains/plugin/services/**/*"
       ],
       "rules": {
         "no-restricted-imports": [
@@ -742,7 +738,7 @@
     },
     {
       "files": [
-        "apps/api/src/domains/plugin/repositories.ts"
+        "src/api/domains/plugin/repositories.ts"
       ],
       "rules": {
         "no-restricted-imports": [
@@ -768,7 +764,7 @@
     },
     {
       "files": [
-        "apps/api/src/domains/plugin/clients.ts"
+        "src/api/domains/plugin/clients.ts"
       ],
       "rules": {
         "no-restricted-imports": [
@@ -794,7 +790,7 @@
     },
     {
       "files": [
-        "apps/api/src/domains/imagine/cores/**/*"
+        "src/api/domains/imagine/cores/**/*"
       ],
       "rules": {
         "no-restricted-imports": [
@@ -820,7 +816,7 @@
     },
     {
       "files": [
-        "apps/api/src/domains/imagine/services/**/*"
+        "src/api/domains/imagine/services/**/*"
       ],
       "rules": {
         "no-restricted-imports": [
@@ -846,7 +842,7 @@
     },
     {
       "files": [
-        "apps/api/src/domains/imagine/repositories.ts"
+        "src/api/domains/imagine/repositories.ts"
       ],
       "rules": {
         "no-restricted-imports": [
@@ -872,7 +868,7 @@
     },
     {
       "files": [
-        "apps/api/src/domains/imagine/clients.ts"
+        "src/api/domains/imagine/clients.ts"
       ],
       "rules": {
         "no-restricted-imports": [
@@ -898,7 +894,7 @@
     },
     {
       "files": [
-        "apps/api/src/domains/thread/cores/**/*"
+        "src/api/domains/thread/cores/**/*"
       ],
       "rules": {
         "no-restricted-imports": [
@@ -920,7 +916,7 @@
     },
     {
       "files": [
-        "apps/api/src/domains/thread/services/**/*"
+        "src/api/domains/thread/services/**/*"
       ],
       "rules": {
         "no-restricted-imports": [
@@ -942,7 +938,7 @@
     },
     {
       "files": [
-        "apps/api/src/domains/thread/repositories.ts"
+        "src/api/domains/thread/repositories.ts"
       ],
       "rules": {
         "no-restricted-imports": [
@@ -964,7 +960,7 @@
     },
     {
       "files": [
-        "apps/api/src/domains/thread/clients.ts"
+        "src/api/domains/thread/clients.ts"
       ],
       "rules": {
         "no-restricted-imports": [
@@ -986,7 +982,7 @@
     },
     {
       "files": [
-        "apps/api/src/domains/job/cores/**/*"
+        "src/api/domains/job/cores/**/*"
       ],
       "rules": {
         "no-restricted-imports": [
@@ -1008,7 +1004,7 @@
     },
     {
       "files": [
-        "apps/api/src/domains/job/services/**/*"
+        "src/api/domains/job/services/**/*"
       ],
       "rules": {
         "no-restricted-imports": [
@@ -1030,7 +1026,7 @@
     },
     {
       "files": [
-        "apps/api/src/domains/job/repositories.ts"
+        "src/api/domains/job/repositories.ts"
       ],
       "rules": {
         "no-restricted-imports": [
@@ -1052,7 +1048,7 @@
     },
     {
       "files": [
-        "apps/api/src/domains/job/clients.ts"
+        "src/api/domains/job/clients.ts"
       ],
       "rules": {
         "no-restricted-imports": [
@@ -1074,7 +1070,7 @@
     },
     {
       "files": [
-        "apps/api/src/domains/plugin/cores/**/*"
+        "src/api/domains/plugin/cores/**/*"
       ],
       "rules": {
         "no-restricted-imports": [
@@ -1096,7 +1092,7 @@
     },
     {
       "files": [
-        "apps/api/src/domains/plugin/services/**/*"
+        "src/api/domains/plugin/services/**/*"
       ],
       "rules": {
         "no-restricted-imports": [
@@ -1118,7 +1114,7 @@
     },
     {
       "files": [
-        "apps/api/src/domains/plugin/repositories.ts"
+        "src/api/domains/plugin/repositories.ts"
       ],
       "rules": {
         "no-restricted-imports": [
@@ -1140,7 +1136,7 @@
     },
     {
       "files": [
-        "apps/api/src/domains/plugin/clients.ts"
+        "src/api/domains/plugin/clients.ts"
       ],
       "rules": {
         "no-restricted-imports": [
@@ -1162,7 +1158,7 @@
     },
     {
       "files": [
-        "apps/api/src/domains/imagine/cores/**/*"
+        "src/api/domains/imagine/cores/**/*"
       ],
       "rules": {
         "no-restricted-imports": [
@@ -1184,7 +1180,7 @@
     },
     {
       "files": [
-        "apps/api/src/domains/imagine/services/**/*"
+        "src/api/domains/imagine/services/**/*"
       ],
       "rules": {
         "no-restricted-imports": [
@@ -1206,7 +1202,7 @@
     },
     {
       "files": [
-        "apps/api/src/domains/imagine/repositories.ts"
+        "src/api/domains/imagine/repositories.ts"
       ],
       "rules": {
         "no-restricted-imports": [
@@ -1228,7 +1224,7 @@
     },
     {
       "files": [
-        "apps/api/src/domains/imagine/clients.ts"
+        "src/api/domains/imagine/clients.ts"
       ],
       "rules": {
         "no-restricted-imports": [

@@ -1,6 +1,6 @@
 # 0015: ディレクトリ構成（frontend / bff / api）
 
-Status: Accepted (2026-11-24)
+Status: Superseded by ADR 0023 (2026-11-24)
 
 ## 決定
 
