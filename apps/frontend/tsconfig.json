@@ -10,7 +10,9 @@
     "strict": true,
     "skipLibCheck": true,
     "noEmit": true,
+    "baseUrl": ".",
+    "paths": { "@/*": ["./src/*"] },
     "types": ["vite/client", "void/env"]
   },
-  "include": ["pages", "routes", "env.ts", "db", "void.config.ts", "vite.config.ts"]
+  "include": ["src", "void.config.ts", "vite.config.ts"]
 }

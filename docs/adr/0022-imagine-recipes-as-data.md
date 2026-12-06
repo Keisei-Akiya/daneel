@@ -38,7 +38,7 @@
   依存は `thread → imagine → job` と `thread → job` の一方向とする。
 - ドメイン語は、リポジトリ直下の `GLOSSARY.md` に従う。
 - ジョブの状態は D1 に置く。
-  スキーマは `apps/frontend/db/schema.ts` に追加する。
+  スキーマは `packages/db/src/schema.ts` に追加する。
 - 構成は ADR 0015 に従う。
   画面は `frontend`、HTTP の境界は `bff`、ドメインは `api`、型は `contracts` に置く。
 

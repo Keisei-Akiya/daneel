@@ -20,9 +20,9 @@ import {
   type Message,
   type State,
   type View,
-} from "../lib/chat";
+} from "@/shared/lib/chat";
 import type { Props } from "./index.server";
-import "../styles.css";
+import "@/styles.css";
 
 export default function IndexPage(props: Props & { view?: View; threadId?: string }) {
   const [state, setState] = createStore<State>(initialState());

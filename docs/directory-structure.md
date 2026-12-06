@@ -56,3 +56,18 @@ BFF/API 側では `routes.ts` が HTTP ルート、`repositories.ts` が永続�
 ルールの詳細は [`.oxlintrc.json`](../.oxlintrc.json) を参照する。
 CI は [`ci.yml`](../.github/workflows/ci.yml) で `aube run lint` を実行する。
 Workers 互換性検査は同じ CI 内の別ステップ `sh scripts/test-workers-compat.sh` であり、Oxlint の層境界とは別の検査である。
+
+## Void の規約
+
+`apps/frontend` は `void.config.ts` で `sourceDir: "src"` を指定する。
+`pages`、`routes`、`components` は `src` の下に置き、ルートに同名のディレクトリを残さない。
+残すとビルドが二重になり失敗する。
+
+- `src/pages`: 画面。ファイルパスがそのまま URL になる。
+- `src/routes`: サーバールート。`src/routes/api/[...path].ts` は全リクエストを BFF に転送し、GET、POST、PUT、PATCH、DELETE を export する。
+- `src/shared/ui`: 画面を横断する部品。
+- `src/shared/lib`: 画面を横断する関数。
+- `@/` は `src/` を指す alias で、`tsconfig.json` と `vite.config.ts` に設定する。
+
+`apps/frontend` 直下には、設定ファイルと `src` だけを置く。
+`@schema` は `sourceDir` 配下の `src/db/schema.ts` から解決される。`db/` をルートに置くと BFF のビルドが `Rolldown failed to resolve import "@schema"` で失敗し、`src/db` へ移すと通った（実測）。`env.ts` は削除してもビルドが通る。

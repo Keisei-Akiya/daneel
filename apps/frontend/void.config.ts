@@ -2,6 +2,7 @@
 import { defineConfig } from "void/config";
 
 export default defineConfig({
+  sourceDir: "src",
   head: {
     meta: [{ name: "viewport", content: "width=device-width, initial-scale=1" }],
   },
