@@ -14,5 +14,7 @@ CREATE TABLE `jobs` (
 	`updated_at` text DEFAULT (datetime('now')) NOT NULL,
 	`kind` text NOT NULL,
 	`status` text DEFAULT 'pending' NOT NULL,
-	`error` text
+	`error` text,
+	CONSTRAINT "jobs_kind_check" CHECK("jobs"."kind" IN ('reply', 'imagine')),
+	CONSTRAINT "jobs_status_check" CHECK("jobs"."status" IN ('pending', 'running', 'done', 'failed'))
 );

@@ -1,6 +1,6 @@
 import { v7 as uuidv7 } from "uuid";
 import { sql } from "void/db";
-import { sqliteTable, text } from "void/schema-d1";
+import { check, sqliteTable, text } from "void/schema-d1";
 
 const now = sql`(datetime('now'))`;
 
@@ -18,4 +18,14 @@ type Own<T> = T & { [K in keyof typeof baseColumns]?: never };
 export const defineTable = <N extends string, T extends Record<string, any>>(
   name: N,
   columns: Own<T>,
-) => sqliteTable(name, { ...baseColumns, ...columns } as typeof baseColumns & T);
+  extra?: (table: any) => any[],
+) =>
+  sqliteTable(name, { ...baseColumns, ...columns } as typeof baseColumns & T, extra);
+
+export const oneOf = (name: string, column: unknown, values: readonly string[]) =>
+  check(
+    name,
+    sql`${column} IN (${sql.raw(
+      values.map((v) => `'${v.replaceAll("'", "''")}'`).join(", "),
+    )})`,
+  );

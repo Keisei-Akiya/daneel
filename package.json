@@ -6,8 +6,8 @@
   "scripts": {
     "dev": "vite dev --port 3000",
     "build": "vite build",
-    "lint": "oxlint && bun test scripts/frontend-icon-policy.test.ts && bun scripts/check-frontend-icons.ts && bun scripts/check-db-tables.ts && bun scripts/check-conventions.ts",
-    "test:icon-policy": "bun test scripts/frontend-icon-policy.test.ts",
+    "lint": "oxlint && bun test scripts && bun scripts/check-frontend-icons.ts && bun scripts/check-db-tables.ts && bun scripts/check-conventions.ts",
+    "test:icon-policy": "bun test scripts",
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check"
   },
