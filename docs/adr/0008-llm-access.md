@@ -12,7 +12,7 @@ LLM は Workers AI で呼ぶ。
 
 ### 1. Cloudflare の製品で統一する
 
-0001 の方針に従う。
+基盤を Cloudflare に統一する方針（[tech-stack.md](../tech-stack.md)）に従う。
 
 ### 2. 無料枠がある
 

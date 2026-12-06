@@ -4,7 +4,7 @@ Status: Accepted (2026-11-23)
 
 ## 前提
 
-[0001](0001-cloudflare-as-platform.md) で基盤を Cloudflare にした。
+基盤は Cloudflare にした（[tech-stack.md](../tech-stack.md)）。
 Cloudflare 上の選択肢は、関数(Workers)とコンテナ(Cloudflare Containers)の 2 つ。
 
 ## 決定
