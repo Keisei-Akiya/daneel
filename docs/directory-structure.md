@@ -15,7 +15,7 @@ BFF がサーバー側で JWT を扱い、ブラウザに代わって API を呼
 
 `src/shared` は全体で共有するコードを置く。
 契約・型は `src/shared/contracts` に置く。
-frontend 専用の `shared` は作らない。
+frontend 専用の共有部品（`icon`、`lib`、`logging`、`ui`）は `src/frontend/shared` に置く。
 `infra` はインフラ構成を置く。
 
 各ドメインの層は次の責務を持つ。

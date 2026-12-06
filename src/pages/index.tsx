@@ -20,7 +20,7 @@ import {
   type Message,
   type State,
   type View,
-} from "@/shared/lib/chat";
+} from "@/frontend/shared/lib/chat";
 import type { Props } from "./index.server";
 import "@/styles.css";
 

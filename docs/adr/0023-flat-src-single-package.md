@@ -20,13 +20,14 @@ Status: Accepted (2026-12-06)
 src/
   pages/ routes/ db/ components/   Void の規約。薄く保つ。
   frontend/domains/                画面とブラウザ側の機能。
+  frontend/shared/                 frontend 専用の共有部品（icon, lib, logging, ui）。
   bff/domains/                     画面向けの API を組み立てる層。
   api/domains/, api/workflows/     ドメイン処理とワークフロー。
-  shared/                          全体の共有コード。contracts を含む。
+  shared/                          全体の共有コード（contracts）。
 ```
 
 - ドメインの層（`cores`、`services`、`primitives`、`ui`、`clients.ts`、`routes.ts`、`repositories.ts`）の名前は変えない。
-- frontend 専用の `shared` は作らず、`src/shared` に集約する。
+- frontend 専用の共有部品は `src/frontend/shared` に置く。frontend 以外でも使うものだけ `src/shared` に置く。
 - 内部の import は `@/` alias（`src/` を指す）を使う。
 
 ## 結果
