@@ -1,16 +1,15 @@
-# ADR 0022: 画像生成機能（Imagine）の導入と、レシピのデータ化
+# Imagine（画像生成）の設計
 
-- Status: Proposed
-- Date: 2026-12-02
+- Status: Proposed（2026-12-02）
 
-## Context
+## 背景
 
 - Imagine のコードは、汎用的にする。
 - 具体的な画像生成のやり方は、データ（レシピ）に依存させる。
   データに依存させる目的は、コードの汎用化である。
   やり方ごとにコードを書かず、1 つの実行の口で任意のレシピを扱えるようにする。
 
-## Decision
+## 設計
 
 - Daneel に画像生成機能（Imagine）を入れる。
   プロダクト名は「Daneel Imagine」とする。
@@ -39,16 +38,15 @@
 - ドメイン語は、リポジトリ直下の `GLOSSARY.md` に従う。
 - ジョブの状態は D1 に置く。
   スキーマは `src/db/schema.ts` に追加する。
-- 構成は ADR 0015 に従う。
-  画面は `frontend`、HTTP の境界は `bff`、ドメインは `api`、型は `contracts` に置く。
+- 構成は [directory-structure.md](directory-structure.md) に従う。
 
-## Consequences
+## 既存の ADR との関係
 
-- ADR 0002 の前提「重い処理がない」に対し、GPU を使う処理は Modal に出す。
-  Worker の CPU 時間はネットワーク待ちを数えないため、Modal の呼び出し待ちは ADR 0002 の判断と矛盾しない。
-  ADR 0002 の「前提」への追記は、別の変更で行う。
-- ADR 0006（単一 Worker）は変えない。
+- [tech-stack.md](tech-stack.md) の Workers の前提「重い処理がない」に対し、GPU を使う処理は Modal に出す。
+  Worker の CPU 時間はネットワーク待ちを数えないため、Modal の呼び出し待ちは Workers の判断と矛盾しない。
+  tech-stack.md の「重い処理がない」前提への追記は、別の変更で行う。
+- 単一 Worker 構成（[tech-stack.md](tech-stack.md)）は変えない。
   Imagine のルートとジョブ処理は、既存の Worker に同居させる。
 - 未確認: Void の `queues/` を TanStack Solid Start のプロジェクトで使えるか。
-  ジョブの非同期化の方法は、確認してから別の ADR で決める。
-- Mastra のワークフロー（別 PR で提案中）との関係は、この ADR では決めない。
+  ジョブの非同期化の方法は、確認してから別途決める。
+- Mastra のワークフロー（別 PR で提案中）との関係は、この文書では決めない。
