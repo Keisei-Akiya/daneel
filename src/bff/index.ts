@@ -3,6 +3,7 @@ import { streamSSE } from "hono/streaming";
 import { env } from "void/env";
 import { kv } from "void/kv";
 import { generateChat } from "@/api";
+import { checkUpload } from "@/api/domains/artifact/cores/upload-policy";
 import { isAuthorized } from "@/api/domains/artifact/cores/authorize";
 import { getArtifact, hasArtifact, putArtifact } from "@/api/domains/artifact/repositories";
 
@@ -15,15 +16,22 @@ export const app = new Hono()
       ? next()
       : c.json({ error: "unauthorized" }, 401),
   )
-  .put("/artifacts/:jobId/:name", async (c) =>
-    c.json({
+  .put("/artifacts/:jobId/:name", async (c) => {
+    const verdict = checkUpload(c.req.header("content-length"), c.req.header("content-type"));
+    if (verdict !== "ok")
+      return c.json(
+        { error: verdict },
+        verdict === "too-large" ? 413 : verdict === "length-required" ? 411 : 415,
+      );
+    if (await hasArtifact(c.req.param())) return c.json({ error: "already exists" }, 409);
+    return c.json({
       key: await putArtifact(
         c.req.param(),
         await c.req.arrayBuffer(),
-        c.req.header("content-type") ?? "application/octet-stream",
+        c.req.header("content-type") ?? "",
       ),
-    }),
-  )
+    });
+  })
   .on("HEAD", "/artifacts/:jobId/:name", async (c) =>
     c.body(null, (await hasArtifact(c.req.param())) ? 200 : 404),
   )
@@ -32,6 +40,8 @@ export const app = new Hono()
     return object
       ? c.body(object.body, 200, {
           "content-type": object.httpMetadata?.contentType ?? "application/octet-stream",
+          "x-content-type-options": "nosniff",
+          "content-disposition": "attachment",
         })
       : c.json({ error: "not found" }, 404);
   })
