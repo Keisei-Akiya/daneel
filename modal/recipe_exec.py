@@ -28,8 +28,10 @@ def plan(workflow):
     prompt = inputs.get("prompt")
     if not isinstance(prompt, str) or not prompt:
         raise RecipeError("prompt is required")
-    return {
-        "prompt": prompt,
-        "seed": int(inputs.get("seed", 0)),
-        "steps": min(int(inputs.get("steps", 30)), 50),
-    }
+    seed = inputs.get("seed", 0)
+    steps = inputs.get("steps", 30)
+    if not isinstance(seed, int) or isinstance(seed, bool) or seed < 0:
+        raise RecipeError("seed must be a non-negative integer")
+    if not isinstance(steps, int) or isinstance(steps, bool) or steps < 1:
+        raise RecipeError("steps must be a positive integer")
+    return {"prompt": prompt, "seed": seed, "steps": min(steps, 50)}

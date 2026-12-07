@@ -17,6 +17,12 @@ class T(unittest.TestCase):
         with self.assertRaises(RecipeError):
             plan(bad)
 
+    def test_bad_numbers(self):
+        for k, v in (("seed", "x"), ("seed", -1), ("steps", 0), ("steps", "9")):
+            node = {"id": "a", "type": "text_to_image", "inputs": {"prompt": "cat", k: v}}
+            with self.assertRaises(RecipeError):
+                plan({**ok, "nodes": [node]})
+
 
 if __name__ == "__main__":
     unittest.main()
