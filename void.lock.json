@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "source": {
+    "workers_dev": true,
+    "preview_urls": false
+  },
+  "resolved": {
+    "account_id": "d2e8ab81874ac2c7ffb49641ca751895",
+    "d1_databases": [
+      {
+        "binding": "DB",
+        "database_name": "daneel-db",
+        "database_id": "590bdd31-71f1-43ea-817c-7555ef168c8e",
+        "migrations_dir": "./src/db/migrations"
+      }
+    ],
+    "kv_namespaces": [
+      {
+        "binding": "KV",
+        "id": "3aba5100a8b44cb59d3f65a15911a952"
+      }
+    ],
+    "r2_buckets": [
+      {
+        "binding": "STORAGE",
+        "bucket_name": "daneel-storage"
+      }
+    ],
+    "name": "app",
+    "workers_dev": true,
+    "preview_urls": false
+  },
+  "text": "{\n  \"account_id\": \"d2e8ab81874ac2c7ffb49641ca751895\",\n  \"d1_databases\": [\n    {\n      \"binding\": \"DB\",\n      \"database_name\": \"daneel-db\",\n      \"database_id\": \"590bdd31-71f1-43ea-817c-7555ef168c8e\",\n      \"migrations_dir\": \"./src/db/migrations\"\n    }\n  ],\n  \"kv_namespaces\": [\n    {\n      \"binding\": \"KV\",\n      \"id\": \"3aba5100a8b44cb59d3f65a15911a952\"\n    }\n  ],\n  \"r2_buckets\": [\n    {\n      \"binding\": \"STORAGE\",\n      \"bucket_name\": \"daneel-storage\"\n    }\n  ],\n  \"name\": \"app\",\n  \"workers_dev\": true,\n  \"preview_urls\": false\n}\n"
+}
