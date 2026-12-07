@@ -1,0 +1,64 @@
+import * as v from "valibot";
+
+export const NODE_TYPES = ["text_to_image"] as const;
+export type NodeType = (typeof NODE_TYPES)[number];
+
+const Name = v.pipe(v.string(), v.regex(/^[a-z][a-z0-9_]*$/), v.maxLength(64));
+
+const NodeRef = v.object({ node: Name, output: Name });
+const NodeInput = v.union([v.string(), v.number(), v.boolean(), NodeRef]);
+
+export const RecipeNode = v.strictObject({
+  id: Name,
+  type: v.picklist(NODE_TYPES),
+  inputs: v.record(Name, NodeInput),
+});
+
+export const RecipeWorkflow = v.pipe(
+  v.strictObject({
+    nodes: v.pipe(v.array(RecipeNode), v.minLength(1), v.maxLength(64)),
+    output: NodeRef,
+  }),
+  v.check(
+    ({ nodes, output }) => nodes.some((n) => n.id === output.node),
+    "output が存在しないノードを指している",
+  ),
+  v.check(
+    ({ nodes }) => new Set(nodes.map((n) => n.id)).size === nodes.length,
+    "ノード id が重複している",
+  ),
+);
+
+export const RecipeSlot = v.pipe(
+  v.strictObject({
+    name: Name,
+    label: v.pipe(v.string(), v.maxLength(120)),
+    min: v.pipe(v.number(), v.integer(), v.minValue(0)),
+    max: v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(16)),
+  }),
+  v.check(({ min, max }) => min <= max, "min が max を超えている"),
+);
+
+export const UiField = v.strictObject({
+  kind: v.picklist(["text", "number", "toggle", "select"]),
+  name: Name,
+  label: v.pipe(v.string(), v.maxLength(120)),
+  options: v.optional(v.pipe(v.array(v.string()), v.maxLength(64))),
+});
+
+export const RecipeUi = v.strictObject({
+  fields: v.pipe(v.array(UiField), v.maxLength(32)),
+});
+
+export const Recipe = v.strictObject({
+  name: v.pipe(v.string(), v.minLength(1), v.maxLength(120)),
+  workflow: RecipeWorkflow,
+  promptTemplate: v.pipe(v.string(), v.maxLength(8000)),
+  slots: v.pipe(v.array(RecipeSlot), v.maxLength(16)),
+  ui: RecipeUi,
+});
+
+export type Recipe = v.InferOutput<typeof Recipe>;
+
+export const parseRecipe = (input: unknown) => v.safeParse(Recipe, input);
+export const parseUi = (input: unknown) => v.safeParse(RecipeUi, input);
