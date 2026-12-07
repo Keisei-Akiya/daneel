@@ -5,3 +5,4 @@ aube = { version = "2.10.1", workflow = [
 ] }
 node = "24"
 bun = "latest"
+"npm:void" = "latest"
