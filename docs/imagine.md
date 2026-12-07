@@ -60,3 +60,9 @@
 - 保存と更新は `saveRecipe` だけを通し、`Recipe` スキーマの検証に失敗した入力は保存しない。
 - 編集とバックアップの元は非公開リポジトリに置く。公開リポジトリに Recipe の中身は置かない。
 - 非公開リポジトリの JSON を `saveRecipe` で取り込む。取り込みはコードのデプロイと独立している。
+
+## 認可の前提
+
+- Worker 全体は Cloudflare Access の裏に置く（方針 A）。`/api/session` と `/api/chat` は Access のみで守る。
+- `/api/artifacts/*` は Access に加えて Bearer トークンを要求する。
+- Access を外す変更は、`/api/session` と `/api/chat` に別の認可を足してから行う。
