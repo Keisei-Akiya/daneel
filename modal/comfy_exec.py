@@ -17,6 +17,26 @@ COMFY_OUTPUT = Path("/root/comfy/output")
 WORKFLOW_PATH = Path(__file__).with_name("workflow_api_2_images.json")
 
 
+def _unlink(path):
+    if path is not None:
+        try:
+            path.unlink(missing_ok=True)
+        except OSError:
+            pass
+
+
+def _decode_image(role, encoded):
+    if not isinstance(encoded, str) or len(encoded) > ((MAX_IMAGE_BYTES + 2) // 3) * 4:
+        raise ValueError(f"{role} image must be bounded base64 data")
+    try:
+        image = base64.b64decode(encoded, validate=True)
+    except (ValueError, binascii.Error) as exc:
+        raise ValueError(f"{role} image is not valid base64") from exc
+    if not image or len(image) > MAX_IMAGE_BYTES or not image.startswith(b"\x89PNG\r\n\x1a\n"):
+        raise ValueError(f"{role} image must be a PNG no larger than 8 MiB")
+    return image
+
+
 def decode_request(raw):
     try:
         request = json.loads(raw)
@@ -31,18 +51,7 @@ def decode_request(raw):
         raise ValueError("prompt is empty or too long")
     if isinstance(seed, bool) or not isinstance(seed, int) or not 0 <= seed <= 0xFFFFFFFFFFFFFFFF:
         raise ValueError("seed must be an unsigned 64-bit integer")
-    images = {}
-    for role in ("face", "clothes_pose"):
-        encoded = request[role]
-        if not isinstance(encoded, str) or len(encoded) > ((MAX_IMAGE_BYTES + 2) // 3) * 4:
-            raise ValueError(f"{role} image must be bounded base64 data")
-        try:
-            image = base64.b64decode(encoded, validate=True)
-        except (ValueError, binascii.Error) as exc:
-            raise ValueError(f"{role} image is not valid base64") from exc
-        if not image or len(image) > MAX_IMAGE_BYTES or not image.startswith(b"\x89PNG\r\n\x1a\n"):
-            raise ValueError(f"{role} image must be a PNG no larger than 8 MiB")
-        images[role] = image
+    images = {role: _decode_image(role, request[role]) for role in ("face", "clothes_pose")}
     return prompt.strip(), seed, images
 
 
@@ -87,18 +96,20 @@ def upload_and_generate(raw, base_url="http://127.0.0.1:8188", *, deadline=None,
             raise TimeoutError("ComfyUI invocation deadline exceeded")
         return seconds
 
+    def upload(image, filename):
+        boundary = uuid.uuid4().hex
+        body = (f'--{boundary}\r\nContent-Disposition: form-data; name="image"; filename="{filename}"\r\nContent-Type: image/png\r\n\r\n'.encode() + image + f'\r\n--{boundary}\r\nContent-Disposition: form-data; name="overwrite"\r\n\r\ntrue\r\n--{boundary}--\r\n'.encode())
+        request = urllib.request.Request(target + "/upload/image", body, {"Content-Type": f"multipart/form-data; boundary={boundary}"})
+        with urllib.request.urlopen(request, timeout=remaining()) as response:
+            result = json.load(response)
+        if result.get("name") != filename:
+            raise RuntimeError("ComfyUI upload returned unexpected filename")
+
     paths = (COMFY_INPUT / "daneel-face.png", COMFY_INPUT / "daneel-clothes-pose.png")
     output_path = None
     prompt_id = None
     try:
-        for (role, image), filename in zip(images.items(), ("daneel-face.png", "daneel-clothes-pose.png"), strict=True):
-            boundary = uuid.uuid4().hex
-            body = (f'--{boundary}\r\nContent-Disposition: form-data; name="image"; filename="{filename}"\r\nContent-Type: image/png\r\n\r\n'.encode() + image + f'\r\n--{boundary}\r\nContent-Disposition: form-data; name="overwrite"\r\n\r\ntrue\r\n--{boundary}--\r\n'.encode())
-            upload = urllib.request.Request(target + "/upload/image", body, {"Content-Type": f"multipart/form-data; boundary={boundary}"})
-            with urllib.request.urlopen(upload, timeout=remaining()) as response:
-                result = json.load(response)
-            if result.get("name") != filename:
-                raise RuntimeError("ComfyUI upload returned unexpected filename")
+        tuple(map(upload, images.values(), ("daneel-face.png", "daneel-clothes-pose.png")))
         submit = urllib.request.Request(target + "/prompt", json.dumps({"prompt": graph, "client_id": str(uuid.uuid4())}).encode(), {"Content-Type": "application/json"})
         with urllib.request.urlopen(submit, timeout=remaining()) as response:
             prompt_id = json.load(response).get("prompt_id")
@@ -121,12 +132,7 @@ def upload_and_generate(raw, base_url="http://127.0.0.1:8188", *, deadline=None,
             time.sleep(min(1, remaining()))
         raise TimeoutError("ComfyUI generation timed out")
     finally:
-        for path in (*paths, output_path):
-            if path is not None:
-                try:
-                    path.unlink(missing_ok=True)
-                except OSError:
-                    pass
+        tuple(map(_unlink, (*paths, output_path)))
         if prompt_id:
             try:
                 request = urllib.request.Request(target + "/history/" + urllib.parse.quote(prompt_id), method="DELETE")

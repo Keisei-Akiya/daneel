@@ -18,10 +18,12 @@ class T(unittest.TestCase):
             plan(bad)
 
     def test_bad_numbers(self):
-        for k, v in (("seed", "x"), ("seed", -1), ("steps", 0), ("steps", "9")):
-            node = {"id": "a", "type": "text_to_image", "inputs": {"prompt": "cat", k: v}}
+        def check(kv):
+            node = {"id": "a", "type": "text_to_image", "inputs": {"prompt": "cat", kv[0]: kv[1]}}
             with self.assertRaises(RecipeError):
                 plan({**ok, "nodes": [node]})
+
+        tuple(map(check, (("seed", "x"), ("seed", -1), ("steps", 0), ("steps", "9"))))
 
 
 if __name__ == "__main__":

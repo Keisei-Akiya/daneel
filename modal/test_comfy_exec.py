@@ -14,9 +14,11 @@ class ComfyWorkflowTests(unittest.TestCase):
                    "face": base64.b64encode(PNG).decode(), "clothes_pose": base64.b64encode(PNG).decode()}
         prompt, seed, images = decode_request(json.dumps(request))
         self.assertEqual((prompt, seed, set(images)), ("edit", 12, {"face", "clothes_pose"}))
-        for invalid in ({**request, "workflow": {"nodes": []}}, {**request, "extra": "graph"}):
+        def check(invalid):
             with self.subTest(invalid=invalid), self.assertRaises(ValueError):
                 decode_request(json.dumps(invalid))
+
+        tuple(map(check, ({**request, "workflow": {"nodes": []}}, {**request, "extra": "graph"})))
 
     def test_fixed_graph_substitutions(self):
         graph = build_workflow("edit", 7)

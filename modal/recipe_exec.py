@@ -5,6 +5,25 @@ class RecipeError(ValueError):
     pass
 
 
+def _check_node_type(node):
+    if node.get("type") not in ALLOWED_NODE_TYPES:
+        raise RecipeError(f"node type not allowed: {node.get('type')}")
+
+
+def _check_image(role, encoded):
+    import base64
+    import binascii
+
+    if not isinstance(encoded, str) or len(encoded) > 11_184_812:
+        raise RecipeError(f"{role} must be bounded base64 PNG data")
+    try:
+        image = base64.b64decode(encoded, validate=True)
+    except (ValueError, binascii.Error) as exc:
+        raise RecipeError(f"{role} is not valid base64") from exc
+    if not image or len(image) > 8 * 1024 * 1024 or not image.startswith(b"\x89PNG\r\n\x1a\n"):
+        raise RecipeError(f"{role} must be a PNG no larger than 8 MiB")
+
+
 def validate(workflow):
     nodes = workflow.get("nodes")
     if not isinstance(nodes, list) or not nodes:
@@ -12,9 +31,7 @@ def validate(workflow):
     ids = [n.get("id") for n in nodes]
     if len(set(ids)) != len(ids):
         raise RecipeError("duplicate node id")
-    for n in nodes:
-        if n.get("type") not in ALLOWED_NODE_TYPES:
-            raise RecipeError(f"node type not allowed: {n.get('type')}")
+    tuple(map(_check_node_type, nodes))
     out = workflow.get("output") or {}
     if out.get("node") not in ids:
         raise RecipeError("output node missing")
@@ -52,17 +69,5 @@ def comfy_request(workflow):
         raise RecipeError("prompt is required")
     if isinstance(inputs["seed"], bool) or not isinstance(inputs["seed"], int) or not 0 <= inputs["seed"] <= 0xFFFFFFFFFFFFFFFF:
         raise RecipeError("seed must be an unsigned 64-bit integer")
-    import base64
-    import binascii
-
-    for role in ("face", "clothes_pose"):
-        encoded = inputs[role]
-        if not isinstance(encoded, str) or len(encoded) > 11_184_812:
-            raise RecipeError(f"{role} must be bounded base64 PNG data")
-        try:
-            image = base64.b64decode(encoded, validate=True)
-        except (ValueError, binascii.Error) as exc:
-            raise RecipeError(f"{role} is not valid base64") from exc
-        if not image or len(image) > 8 * 1024 * 1024 or not image.startswith(b"\x89PNG\r\n\x1a\n"):
-            raise RecipeError(f"{role} must be a PNG no larger than 8 MiB")
+    tuple(map(lambda role: _check_image(role, inputs[role]), ("face", "clothes_pose")))
     return {"workflow": inputs["workflow"], "prompt": inputs["prompt"].strip(), "seed": inputs["seed"], "face": inputs["face"], "clothes_pose": inputs["clothes_pose"]}

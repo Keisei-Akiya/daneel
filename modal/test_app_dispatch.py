@@ -18,8 +18,12 @@ class ExecutorDispatchTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         image_builder = SimpleNamespace()
-        for method in ("apt_install", "pip_install", "run_commands", "add_local_file", "add_local_python_source"):
-            setattr(image_builder, method, lambda *args, **kwargs: image_builder)
+        tuple(
+            map(
+                lambda method: setattr(image_builder, method, lambda *args, **kwargs: image_builder),
+                ("apt_install", "pip_install", "run_commands", "add_local_file", "add_local_python_source"),
+            )
+        )
         fake_app = SimpleNamespace(function=lambda **kwargs: lambda fn: fn, cls=lambda **kwargs: lambda value: value)
         modal = SimpleNamespace(
             App=lambda *args, **kwargs: fake_app,

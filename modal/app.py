@@ -94,11 +94,7 @@ def _ensure_comfy_models():
     import os
 
     comfy = "/root/comfy"
-    for model, folder in (
-        ("qwen_image_edit_2509_fp8_e4m3fn.safetensors", "diffusion_models"),
-        ("qwen_2.5_vl_7b_fp8_scaled.safetensors", "text_encoders"),
-        ("qwen_image_vae.safetensors", "vae"),
-    ):
+    def link(model, folder):
         src = f"/models/hf/split_files/{folder}/{model}"
         dst_dir = f"{comfy}/models/{folder}"
         os.makedirs(dst_dir, exist_ok=True)
@@ -107,6 +103,14 @@ def _ensure_comfy_models():
         dst = f"{dst_dir}/{model}"
         if not os.path.lexists(dst):
             os.symlink(src, dst)
+
+    tuple(
+        map(
+            link,
+            ("qwen_image_edit_2509_fp8_e4m3fn.safetensors", "qwen_2.5_vl_7b_fp8_scaled.safetensors", "qwen_image_vae.safetensors"),
+            ("diffusion_models", "text_encoders", "vae"),
+        )
+    )
 
 
 def _ensure_comfy():
