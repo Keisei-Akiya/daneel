@@ -2,6 +2,7 @@
 
 import base64
 import binascii
+import contextlib
 import copy
 import itertools
 import json
@@ -141,9 +142,6 @@ def upload_and_generate(raw, base_url="http://127.0.0.1:8188", *, deadline=None,
     finally:
         tuple(map(_unlink, (*paths, output_path)))
         if prompt_id:
-            try:
-                request = urllib.request.Request(target + "/history/" + urllib.parse.quote(prompt_id), method="DELETE")
-                with urllib.request.urlopen(request, timeout=2):
-                    pass
-            except Exception:  # noqa: BLE001, S110 - 後始末の失敗は握りつぶす
+            request = urllib.request.Request(target + "/history/" + urllib.parse.quote(prompt_id), method="DELETE")
+            with contextlib.suppress(OSError), urllib.request.urlopen(request, timeout=2):
                 pass

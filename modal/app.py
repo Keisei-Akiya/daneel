@@ -134,7 +134,7 @@ def _ensure_comfy():
         try:
             with urllib.request.urlopen("http://127.0.0.1:8188/system_stats", timeout=2):
                 return _comfy_proc
-        except Exception:  # noqa: BLE001 - 起動待ちは任意の失敗で再試行する
+        except OSError:
             time.sleep(1)
             return None
 

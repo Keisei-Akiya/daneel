@@ -69,5 +69,8 @@ def comfy_request(workflow):
         raise RecipeError("prompt is required")
     if isinstance(inputs["seed"], bool) or not isinstance(inputs["seed"], int) or not 0 <= inputs["seed"] <= 0xFFFFFFFFFFFFFFFF:
         raise RecipeError("seed must be an unsigned 64-bit integer")
-    tuple(map(lambda role: _check_image(role, inputs[role]), ("face", "clothes_pose")))
+    def check(role):
+        _check_image(role, inputs[role])
+
+    tuple(map(check, ("face", "clothes_pose")))
     return {"workflow": inputs["workflow"], "prompt": inputs["prompt"].strip(), "seed": inputs["seed"], "face": inputs["face"], "clothes_pose": inputs["clothes_pose"]}

@@ -1,7 +1,9 @@
 import sys
 import unittest
+from collections.abc import Callable
 from pathlib import Path
 from types import SimpleNamespace
+from typing import cast
 from unittest.mock import patch
 
 TEXT_WORKFLOW = {
@@ -18,12 +20,10 @@ class ExecutorDispatchTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         image_builder = SimpleNamespace()
-        tuple(
-            map(
-                lambda method: setattr(image_builder, method, lambda *args, **kwargs: image_builder),
-                ("apt_install", "pip_install", "run_commands", "add_local_file", "add_local_python_source"),
-            )
-        )
+        def stub(method):
+            setattr(image_builder, method, lambda *args, **kwargs: image_builder)
+
+        tuple(map(stub, ("apt_install", "pip_install", "run_commands", "add_local_file", "add_local_python_source")))
         fake_app = SimpleNamespace(function=lambda **kwargs: lambda fn: fn, cls=lambda **kwargs: lambda value: value)
         modal = SimpleNamespace(
             App=lambda *args, **kwargs: fake_app,
@@ -49,7 +49,7 @@ class ExecutorDispatchTests(unittest.TestCase):
     def test_comfy_output_dispatches_to_comfy_executor(self):
         expected = b"comfy image"
         with patch.object(self.app, "comfy_runner", return_value=expected) as runner:
-            result = self.app.Executor.run(object(), COMFY_WORKFLOW)  # ty: ignore[not-callable]
+            result = cast("Callable[..., bytes]", self.app.Executor.run)(object(), COMFY_WORKFLOW)
             self.assertEqual(result, expected)
             runner.assert_called_once_with(COMFY_WORKFLOW)
 
@@ -66,7 +66,7 @@ class ExecutorDispatchTests(unittest.TestCase):
         torch = SimpleNamespace(Generator=lambda device: SimpleNamespace(manual_seed=lambda seed: seed))
         executor = SimpleNamespace(pipe=pipeline)
         with patch.dict("sys.modules", {"torch": torch}):
-            result = self.app.Executor.run(executor, TEXT_WORKFLOW)  # ty: ignore[not-callable]
+            result = cast("Callable[..., bytes]", self.app.Executor.run)(executor, TEXT_WORKFLOW)
         self.assertEqual(result, b"text image")
         self.assertEqual(fake_image.format, "PNG")
 
