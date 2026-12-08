@@ -2,7 +2,7 @@ import io
 
 import modal
 
-from recipe_exec import plan
+from recipe_exec import comfy_request, plan, validate
 
 app = modal.App("daneel-exec")
 models = modal.Volume.from_name("daneel-models", create_if_missing=True)
@@ -14,6 +14,18 @@ image = (
     modal.Image.debian_slim(python_version="3.12")
     .pip_install("torch", "diffusers", "transformers", "accelerate", "safetensors", "huggingface_hub")
     .add_local_python_source("recipe_exec")
+)
+comfy_image = (
+    modal.Image.debian_slim(python_version="3.12")
+    .apt_install("git", "libgl1", "libglib2.0-0")
+    .pip_install("torch", "torchvision", "torchaudio")
+    .run_commands(
+        "git clone https://github.com/comfyanonymous/ComfyUI /root/comfy",
+        "git -C /root/comfy checkout --detach 63e5bf594339f676b4b15e072529873e3448409e",
+        "pip install -r /root/comfy/requirements.txt",
+    )
+    .add_local_file("modal/workflow_api_2_images.json", remote_path="/root/workflow_api_2_images.json")
+    .add_local_python_source("recipe_exec", "comfy_exec")
 )
 
 
@@ -43,6 +55,10 @@ class Executor:
 
     @modal.method()
     def run(self, workflow: dict) -> bytes:
+        node = validate(workflow)[workflow["output"]["node"]]
+        if node["type"] == "comfy_workflow":
+            return comfy_runner(workflow)
+
         import torch
 
         p = plan(workflow)
@@ -51,3 +67,64 @@ class Executor:
         buf = io.BytesIO()
         img.save(buf, format="PNG")
         return buf.getvalue()
+
+
+def comfy_runner(workflow):
+    return ComfyExecutor().run.remote(workflow)
+
+
+_comfy_proc = None
+
+
+@app.cls(image=comfy_image, gpu="L40S", volumes={MODELS: models}, timeout=600, scaledown_window=30, max_containers=1)
+class ComfyExecutor:
+    @modal.method()
+    def run(self, workflow: dict) -> bytes:
+        from comfy_exec import upload_and_generate
+        import json
+
+        request = comfy_request(workflow)
+        _ensure_comfy_models()
+        proc = _ensure_comfy()
+        return upload_and_generate(json.dumps(request), process_alive=lambda: proc.poll() is None)
+
+
+def _ensure_comfy_models():
+    import os
+
+    comfy = "/root/comfy"
+    for model, folder in (
+        ("qwen_image_edit_2509_fp8_e4m3fn.safetensors", "diffusion_models"),
+        ("qwen_2.5_vl_7b_fp8_scaled.safetensors", "text_encoders"),
+        ("qwen_image_vae.safetensors", "vae"),
+    ):
+        src = f"/models/hf/split_files/{folder}/{model}"
+        dst_dir = f"{comfy}/models/{folder}"
+        os.makedirs(dst_dir, exist_ok=True)
+        if not os.path.exists(src):
+            raise RuntimeError(f"required model missing from Volume: {model}")
+        dst = f"{dst_dir}/{model}"
+        if not os.path.lexists(dst):
+            os.symlink(src, dst)
+
+
+def _ensure_comfy():
+    import subprocess
+    import time
+    import urllib.request
+
+    global _comfy_proc
+    if _comfy_proc is None or _comfy_proc.poll() is not None:
+        _comfy_proc = subprocess.Popen(
+            ["python", "main.py", "--listen", "127.0.0.1", "--port", "8188"], cwd="/root/comfy"
+        )
+    deadline = time.monotonic() + 300
+    while time.monotonic() < deadline:
+        if _comfy_proc.poll() is not None:
+            raise RuntimeError("ComfyUI exited during startup")
+        try:
+            with urllib.request.urlopen("http://127.0.0.1:8188/system_stats", timeout=2):
+                return _comfy_proc
+        except Exception:
+            time.sleep(1)
+    raise TimeoutError("ComfyUI startup timed out")

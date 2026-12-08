@@ -1,4 +1,4 @@
-ALLOWED_NODE_TYPES = ("text_to_image",)
+ALLOWED_NODE_TYPES = ("text_to_image", "comfy_workflow")
 
 
 class RecipeError(ValueError):
@@ -35,3 +35,34 @@ def plan(workflow):
     if not isinstance(steps, int) or isinstance(steps, bool) or steps < 1:
         raise RecipeError("steps must be a positive integer")
     return {"prompt": prompt, "seed": seed, "steps": min(steps, 50)}
+
+
+def comfy_request(workflow):
+    by_id = validate(workflow)
+    node = by_id[workflow["output"]["node"]]
+    if node.get("type") != "comfy_workflow":
+        raise RecipeError("output node must be comfy_workflow")
+    inputs = node.get("inputs")
+    expected = {"workflow", "prompt", "seed", "face", "clothes_pose"}
+    if not isinstance(inputs, dict) or set(inputs) != expected:
+        raise RecipeError("comfy_workflow inputs must be workflow, prompt, seed, face, clothes_pose")
+    if inputs["workflow"] != "face_clothes_pose":
+        raise RecipeError("unsupported comfy_workflow identifier")
+    if not isinstance(inputs["prompt"], str) or not inputs["prompt"].strip():
+        raise RecipeError("prompt is required")
+    if isinstance(inputs["seed"], bool) or not isinstance(inputs["seed"], int) or not 0 <= inputs["seed"] <= 0xFFFFFFFFFFFFFFFF:
+        raise RecipeError("seed must be an unsigned 64-bit integer")
+    import base64
+    import binascii
+
+    for role in ("face", "clothes_pose"):
+        encoded = inputs[role]
+        if not isinstance(encoded, str) or len(encoded) > 11_184_812:
+            raise RecipeError(f"{role} must be bounded base64 PNG data")
+        try:
+            image = base64.b64decode(encoded, validate=True)
+        except (ValueError, binascii.Error) as exc:
+            raise RecipeError(f"{role} is not valid base64") from exc
+        if not image or len(image) > 8 * 1024 * 1024 or not image.startswith(b"\x89PNG\r\n\x1a\n"):
+            raise RecipeError(f"{role} must be a PNG no larger than 8 MiB")
+    return {"workflow": inputs["workflow"], "prompt": inputs["prompt"].strip(), "seed": inputs["seed"], "face": inputs["face"], "clothes_pose": inputs["clothes_pose"]}

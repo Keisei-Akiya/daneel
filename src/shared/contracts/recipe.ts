@@ -1,6 +1,6 @@
 import * as v from "valibot";
 
-export const NODE_TYPES = ["text_to_image"] as const;
+export const NODE_TYPES = ["text_to_image", "comfy_workflow"] as const;
 export type NodeType = (typeof NODE_TYPES)[number];
 
 const Name = v.pipe(v.string(), v.regex(/^[a-z][a-z0-9_]*$/), v.maxLength(64));
