@@ -3,6 +3,7 @@
 import base64
 import binascii
 import copy
+import itertools
 import json
 import re
 import time
@@ -115,21 +116,27 @@ def upload_and_generate(raw, base_url="http://127.0.0.1:8188", *, deadline=None,
             prompt_id = json.load(response).get("prompt_id")
         if not isinstance(prompt_id, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,100}", prompt_id):
             raise RuntimeError("ComfyUI returned an invalid prompt identifier")
-        while time.monotonic() < deadline:
+        def poll(_):
             if not process_alive():
                 raise RuntimeError("ComfyUI worker exited")
             with urllib.request.urlopen(target + "/history/" + urllib.parse.quote(prompt_id), timeout=remaining()) as response:
                 history = json.load(response)
-            if prompt_id in history:
-                filename = extract_image(history, prompt_id)
-                output_path = COMFY_OUTPUT / filename
-                query = urllib.parse.urlencode({"filename": filename, "subfolder": "", "type": "output"})
-                with urllib.request.urlopen(target + "/view?" + query, timeout=remaining()) as response:
-                    result = response.read(MAX_IMAGE_BYTES + 1)
-                if len(result) > MAX_IMAGE_BYTES or not result.startswith(b"\x89PNG\r\n\x1a\n"):
-                    raise RuntimeError("ComfyUI returned invalid or oversized PNG")
-                return result
-            time.sleep(min(1, remaining()))
+            if prompt_id not in history:
+                time.sleep(min(1, remaining()))
+                return None
+            nonlocal output_path
+            filename = extract_image(history, prompt_id)
+            output_path = COMFY_OUTPUT / filename
+            query = urllib.parse.urlencode({"filename": filename, "subfolder": "", "type": "output"})
+            with urllib.request.urlopen(target + "/view?" + query, timeout=remaining()) as response:
+                result = response.read(MAX_IMAGE_BYTES + 1)
+            if len(result) > MAX_IMAGE_BYTES or not result.startswith(b"\x89PNG\r\n\x1a\n"):
+                raise RuntimeError("ComfyUI returned invalid or oversized PNG")
+            return result
+
+        found = next(filter(None, map(poll, itertools.takewhile(lambda _: time.monotonic() < deadline, itertools.count()))), None)
+        if found is not None:
+            return found
         raise TimeoutError("ComfyUI generation timed out")
     finally:
         tuple(map(_unlink, (*paths, output_path)))

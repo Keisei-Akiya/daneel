@@ -123,8 +123,11 @@ def _ensure_comfy():
         _comfy_proc = subprocess.Popen(
             ["python", "main.py", "--listen", "127.0.0.1", "--port", "8188"], cwd="/root/comfy"
         )
+    import itertools
+
     deadline = time.monotonic() + 300
-    while time.monotonic() < deadline:
+
+    def probe(_):
         if _comfy_proc.poll() is not None:
             raise RuntimeError("ComfyUI exited during startup")
         try:
@@ -132,4 +135,9 @@ def _ensure_comfy():
                 return _comfy_proc
         except Exception:
             time.sleep(1)
-    raise TimeoutError("ComfyUI startup timed out")
+            return None
+
+    ready = next(filter(None, map(probe, itertools.takewhile(lambda _: time.monotonic() < deadline, itertools.count()))), None)
+    if ready is None:
+        raise TimeoutError("ComfyUI startup timed out")
+    return ready
