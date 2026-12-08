@@ -37,6 +37,7 @@ class ComfyWorkflowTests(unittest.TestCase):
         from io import BytesIO
         from pathlib import Path
         from tempfile import TemporaryDirectory
+
         from comfy_exec import upload_and_generate
 
         output = b"\x89PNG\r\n\x1a\nresult"

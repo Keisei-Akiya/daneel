@@ -145,5 +145,5 @@ def upload_and_generate(raw, base_url="http://127.0.0.1:8188", *, deadline=None,
                 request = urllib.request.Request(target + "/history/" + urllib.parse.quote(prompt_id), method="DELETE")
                 with urllib.request.urlopen(request, timeout=2):
                     pass
-            except Exception:
+            except Exception:  # noqa: BLE001, S110 - 後始末の失敗は握りつぶす
                 pass

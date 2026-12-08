@@ -49,7 +49,7 @@ class ExecutorDispatchTests(unittest.TestCase):
     def test_comfy_output_dispatches_to_comfy_executor(self):
         expected = b"comfy image"
         with patch.object(self.app, "comfy_runner", return_value=expected) as runner:
-            result = self.app.Executor.run(object(), COMFY_WORKFLOW)
+            result = self.app.Executor.run(object(), COMFY_WORKFLOW)  # ty: ignore[not-callable]
             self.assertEqual(result, expected)
             runner.assert_called_once_with(COMFY_WORKFLOW)
 
@@ -66,7 +66,7 @@ class ExecutorDispatchTests(unittest.TestCase):
         torch = SimpleNamespace(Generator=lambda device: SimpleNamespace(manual_seed=lambda seed: seed))
         executor = SimpleNamespace(pipe=pipeline)
         with patch.dict("sys.modules", {"torch": torch}):
-            result = self.app.Executor.run(executor, TEXT_WORKFLOW)
+            result = self.app.Executor.run(executor, TEXT_WORKFLOW)  # ty: ignore[not-callable]
         self.assertEqual(result, b"text image")
         self.assertEqual(fake_image.format, "PNG")
 

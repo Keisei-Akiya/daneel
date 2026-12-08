@@ -81,8 +81,9 @@ _comfy_proc = None
 class ComfyExecutor:
     @modal.method()
     def run(self, workflow: dict) -> bytes:
-        from comfy_exec import upload_and_generate
         import json
+
+        from comfy_exec import upload_and_generate
 
         request = comfy_request(workflow)
         _ensure_comfy_models()
@@ -133,7 +134,7 @@ def _ensure_comfy():
         try:
             with urllib.request.urlopen("http://127.0.0.1:8188/system_stats", timeout=2):
                 return _comfy_proc
-        except Exception:
+        except Exception:  # noqa: BLE001 - 起動待ちは任意の失敗で再試行する
             time.sleep(1)
             return None
 
