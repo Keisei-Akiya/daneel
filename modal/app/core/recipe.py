@@ -5,12 +5,12 @@ class RecipeError(ValueError):
     pass
 
 
-def _check_node_type(node):
+def _check_node_type(node: dict[str, object]) -> None:
     if node.get("type") not in ALLOWED_NODE_TYPES:
         raise RecipeError(f"node type not allowed: {node.get('type')}")
 
 
-def _check_image(role, encoded):
+def _check_image(role: str, encoded: object) -> None:
     import base64
     import binascii
 
@@ -24,7 +24,7 @@ def _check_image(role, encoded):
         raise RecipeError(f"{role} must be a PNG no larger than 8 MiB")
 
 
-def validate(workflow):
+def validate(workflow: dict[str, object]) -> dict[str, dict[str, object]]:
     nodes = workflow.get("nodes")
     if not isinstance(nodes, list) or not nodes:
         raise RecipeError("nodes is empty")
@@ -33,15 +33,22 @@ def validate(workflow):
         raise RecipeError("duplicate node id")
     tuple(map(_check_node_type, nodes))
     out = workflow.get("output") or {}
+    if not isinstance(out, dict):
+        raise AttributeError("'output' object has no attribute 'get'")
     if out.get("node") not in ids:
         raise RecipeError("output node missing")
     return {n["id"]: n for n in nodes}
 
 
-def plan(workflow):
+def plan(workflow: dict[str, object]) -> dict[str, str | int]:
     by_id = validate(workflow)
-    node = by_id[workflow["output"]["node"]]
+    output = workflow["output"]
+    if not isinstance(output, dict):
+        raise TypeError("'output' must support item access")
+    node = by_id[output["node"]]
     inputs = node.get("inputs", {})
+    if not isinstance(inputs, dict):
+        raise AttributeError("'inputs' object has no attribute 'get'")
     prompt = inputs.get("prompt")
     if not isinstance(prompt, str) or not prompt:
         raise RecipeError("prompt is required")
@@ -54,9 +61,12 @@ def plan(workflow):
     return {"prompt": prompt, "seed": seed, "steps": min(steps, 50)}
 
 
-def comfy_request(workflow):
+def comfy_request(workflow: dict[str, object]) -> dict[str, object]:
     by_id = validate(workflow)
-    node = by_id[workflow["output"]["node"]]
+    output = workflow["output"]
+    if not isinstance(output, dict):
+        raise TypeError("'output' must support item access")
+    node = by_id[output["node"]]
     if node.get("type") != "comfy_workflow":
         raise RecipeError("output node must be comfy_workflow")
     inputs = node.get("inputs")
@@ -69,7 +79,7 @@ def comfy_request(workflow):
         raise RecipeError("prompt is required")
     if isinstance(inputs["seed"], bool) or not isinstance(inputs["seed"], int) or not 0 <= inputs["seed"] <= 0xFFFFFFFFFFFFFFFF:
         raise RecipeError("seed must be an unsigned 64-bit integer")
-    def check(role):
+    def check(role: str) -> None:
         _check_image(role, inputs[role])
 
     tuple(map(check, ("face", "clothes_pose")))

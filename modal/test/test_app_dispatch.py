@@ -1,6 +1,7 @@
 import sys
 import unittest
 from collections.abc import Callable
+from io import BytesIO
 from pathlib import Path
 from types import SimpleNamespace
 from typing import cast
@@ -18,10 +19,14 @@ COMFY_WORKFLOW = {
 
 class ExecutorDispatchTests(unittest.TestCase):
     @classmethod
-    def setUpClass(cls):
+    def setUpClass(cls) -> None:
         image_builder = SimpleNamespace()
-        def stub(method):
-            setattr(image_builder, method, lambda *args, **kwargs: image_builder)
+
+        def builder_method(*args: object, **kwargs: object) -> SimpleNamespace:
+            return image_builder
+
+        def stub(method: str) -> None:
+            setattr(image_builder, method, builder_method)
 
         tuple(map(stub, ("apt_install", "pip_install", "run_commands", "add_local_file", "add_local_python_source")))
         fake_app = SimpleNamespace(function=lambda **kwargs: lambda fn: fn, cls=lambda **kwargs: lambda value: value)
@@ -41,28 +46,30 @@ class ExecutorDispatchTests(unittest.TestCase):
         cls.app = main
 
     @classmethod
-    def tearDownClass(cls):
+    def tearDownClass(cls) -> None:
         cls.modal_patch.stop()
         sys.path.pop(0)
         tuple(map(sys.modules.pop, [name for name in sys.modules if name == "app" or name.startswith("app.")]))
 
-    def test_comfy_output_dispatches_to_comfy_executor(self):
+    def test_comfy_output_dispatches_to_comfy_executor(self) -> None:
         expected = b"comfy image"
         with patch.object(self.app, "comfy_runner", return_value=expected) as runner:
             result = cast("Callable[..., bytes]", self.app.Executor.run)(object(), COMFY_WORKFLOW)
             self.assertEqual(result, expected)
             runner.assert_called_once_with(COMFY_WORKFLOW)
 
-    def test_text_output_keeps_diffusers_path(self):
+    def test_text_output_keeps_diffusers_path(self) -> None:
         class FakeImage:
-            format = None
+            format: str | None = None
 
-            def save(self, buffer, format):
+            def save(self, buffer: BytesIO, format: str) -> None:
                 self.format = format
                 buffer.write(b"text image")
 
         fake_image = FakeImage()
-        pipeline = lambda *args, **kwargs: type("Result", (), {"images": [fake_image]})()
+
+        def pipeline(*args: object, **kwargs: object) -> object:
+            return type("Result", (), {"images": [fake_image]})()
         torch = SimpleNamespace(Generator=lambda device: SimpleNamespace(manual_seed=lambda seed: seed))
         executor = SimpleNamespace(pipe=pipeline)
         with patch.dict("sys.modules", {"torch": torch}):

@@ -5,6 +5,8 @@ import binascii
 import copy
 import json
 import re
+from collections.abc import Mapping
+from typing import TypedDict
 
 MAX_IMAGE_BYTES = 8 * 1024 * 1024
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
@@ -13,11 +15,26 @@ CLOTHES_POSE_FILENAME = "daneel-clothes-pose.png"
 REQUEST_FIELDS = {"workflow", "prompt", "seed", "face", "clothes_pose"}
 
 
-def is_png(data):
+class ImageInfo(TypedDict, total=False):
+    filename: object
+    subfolder: object
+    type: object
+
+
+class OutputNode(TypedDict, total=False):
+    images: list[ImageInfo]
+
+
+class HistoryEntry(TypedDict):
+    status: dict[str, str]
+    outputs: dict[str, OutputNode]
+
+
+def is_png(data: bytes) -> bool:
     return bool(data) and len(data) <= MAX_IMAGE_BYTES and data.startswith(PNG_SIGNATURE)
 
 
-def decode_image(role, encoded):
+def decode_image(role: str, encoded: object) -> bytes:
     if not isinstance(encoded, str) or len(encoded) > ((MAX_IMAGE_BYTES + 2) // 3) * 4:
         raise ValueError(f"{role} image must be bounded base64 data")
     try:
@@ -29,7 +46,7 @@ def decode_image(role, encoded):
     return image
 
 
-def decode_request(raw):
+def decode_request(raw: str) -> tuple[str, int, dict[str, bytes]]:
     try:
         request = json.loads(raw)
     except (TypeError, json.JSONDecodeError) as exc:
@@ -47,7 +64,9 @@ def decode_request(raw):
     return prompt.strip(), seed, images
 
 
-def build_workflow(template, prompt, seed):
+def build_workflow(
+    template: dict[str, dict[str, dict[str, object]]], prompt: str, seed: int
+) -> dict[str, dict[str, dict[str, object]]]:
     graph = copy.deepcopy(template)
     graph["111"]["inputs"]["prompt"] = prompt
     graph["3"]["inputs"]["seed"] = seed
@@ -56,13 +75,13 @@ def build_workflow(template, prompt, seed):
     return graph
 
 
-def check_prompt_id(prompt_id):
+def check_prompt_id(prompt_id: object) -> str:
     if not isinstance(prompt_id, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,100}", prompt_id):
         raise RuntimeError("ComfyUI returned an invalid prompt identifier")
     return prompt_id
 
 
-def extract_image(history, prompt_id):
+def extract_image(history: Mapping[str, HistoryEntry], prompt_id: str) -> str:
     try:
         entry = history[prompt_id]
         if entry["status"]["status_str"] != "success":

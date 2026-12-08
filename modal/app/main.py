@@ -33,7 +33,7 @@ comfy_image = (
 
 
 @app.function(image=image, volumes={MODELS: models}, timeout=1800)
-def fetch_models():
+def fetch_models() -> None:
     from huggingface_hub import snapshot_download
 
     snapshot_download(
@@ -48,7 +48,7 @@ def fetch_models():
 @app.cls(image=image, gpu="A10", volumes={MODELS: models}, timeout=600, scaledown_window=60)
 class Executor:
     @modal.enter()
-    def load(self):
+    def load(self) -> None:
         import torch
         from diffusers import StableDiffusionXLPipeline
 
@@ -64,7 +64,7 @@ class Executor:
         return run_text_to_image(self.pipe, plan(workflow))
 
 
-def comfy_runner(workflow):
+def comfy_runner(workflow: dict[str, object]) -> bytes:
     return ComfyExecutor().run.remote(workflow)
 
 

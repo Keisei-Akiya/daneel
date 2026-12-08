@@ -10,7 +10,7 @@ MODELS = (
 )
 
 
-def _link(model, folder):
+def _link(model: str, folder: str) -> None:
     src = f"/models/hf/split_files/{folder}/{model}"
     dst_dir = f"{COMFY_ROOT}/models/{folder}"
     os.makedirs(dst_dir, exist_ok=True)
@@ -21,5 +21,5 @@ def _link(model, folder):
         os.symlink(src, dst)
 
 
-def ensure_comfy_models():
+def ensure_comfy_models() -> None:
     tuple(map(_link, *zip(*MODELS, strict=True)))

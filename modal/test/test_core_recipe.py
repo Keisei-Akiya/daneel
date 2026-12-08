@@ -2,23 +2,23 @@ import unittest
 
 from app.core.recipe import RecipeError, plan
 
-ok = {
+ok: dict[str, object] = {
     "nodes": [{"id": "a", "type": "text_to_image", "inputs": {"prompt": "cat"}}],
     "output": {"node": "a", "output": "image"},
 }
 
 
 class T(unittest.TestCase):
-    def test_ok(self):
+    def test_ok(self) -> None:
         self.assertEqual(plan(ok)["prompt"], "cat")
 
-    def test_disallowed(self):
+    def test_disallowed(self) -> None:
         bad = {**ok, "nodes": [{"id": "a", "type": "shell", "inputs": {}}]}
         with self.assertRaises(RecipeError):
             plan(bad)
 
-    def test_bad_numbers(self):
-        def check(kv):
+    def test_bad_numbers(self) -> None:
+        def check(kv: tuple[str, object]) -> None:
             node = {"id": "a", "type": "text_to_image", "inputs": {"prompt": "cat", kv[0]: kv[1]}}
             with self.assertRaises(RecipeError):
                 plan({**ok, "nodes": [node]})

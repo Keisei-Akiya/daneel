@@ -4,14 +4,15 @@ import itertools
 import subprocess
 import time
 import urllib.request
+from collections.abc import Callable
 
 from app.clients.volume import COMFY_ROOT
 
-_proc = None
+_proc: subprocess.Popen[bytes] | None = None
 
 
-def _probe(proc):
-    def probe(_):
+def _probe(proc: subprocess.Popen[bytes]) -> Callable[[int], subprocess.Popen[bytes] | None]:
+    def probe(_: int) -> subprocess.Popen[bytes] | None:
         if proc.poll() is not None:
             raise RuntimeError("ComfyUI exited during startup")
         try:
@@ -24,7 +25,7 @@ def _probe(proc):
     return probe
 
 
-def ensure_comfy():
+def ensure_comfy() -> subprocess.Popen[bytes]:
     global _proc
     if _proc is None or _proc.poll() is not None:
         _proc = subprocess.Popen(["python", "main.py", "--listen", "127.0.0.1", "--port", "8188"], cwd=COMFY_ROOT)
