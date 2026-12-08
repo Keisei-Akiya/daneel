@@ -37,14 +37,14 @@ class ExecutorDispatchTests(unittest.TestCase):
         cls.modal_patch = patch.dict(sys.modules, {"modal": modal})
         cls.modal_patch.start()
         sys.path.insert(0, str(Path(__file__).parent.parent))
-        import app
-        cls.app = app
+        from app import main
+        cls.app = main
 
     @classmethod
     def tearDownClass(cls):
         cls.modal_patch.stop()
         sys.path.pop(0)
-        sys.modules.pop("app", None)
+        tuple(map(sys.modules.pop, [name for name in sys.modules if name == "app" or name.startswith("app.")]))
 
     def test_comfy_output_dispatches_to_comfy_executor(self):
         expected = b"comfy image"

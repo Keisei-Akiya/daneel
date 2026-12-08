@@ -1,0 +1,63 @@
+"""Side effects against the local ComfyUI server and its working directories."""
+
+import contextlib
+import json
+import urllib.parse
+import urllib.request
+import uuid
+from pathlib import Path
+
+from app.core.comfy import MAX_IMAGE_BYTES
+
+BASE_URL = "http://127.0.0.1:8188"
+COMFY_INPUT = Path("/root/comfy/input")
+COMFY_OUTPUT = Path("/root/comfy/output")
+TEMPLATE_PATH = Path(__file__).parent.parent / "assets" / "workflow_api_2_images.json"
+
+
+def load_template():
+    return json.loads(TEMPLATE_PATH.read_text())
+
+
+def unlink(path):
+    if path is not None:
+        with contextlib.suppress(OSError):
+            path.unlink(missing_ok=True)
+
+
+def upload_image(image, filename, timeout):
+    boundary = uuid.uuid4().hex
+    body = (
+        f'--{boundary}\r\nContent-Disposition: form-data; name="image"; filename="{filename}"\r\nContent-Type: image/png\r\n\r\n'.encode()
+        + image
+        + f'\r\n--{boundary}\r\nContent-Disposition: form-data; name="overwrite"\r\n\r\ntrue\r\n--{boundary}--\r\n'.encode()
+    )
+    request = urllib.request.Request(BASE_URL + "/upload/image", body, {"Content-Type": f"multipart/form-data; boundary={boundary}"})
+    with urllib.request.urlopen(request, timeout=timeout) as response:
+        result = json.load(response)
+    if result.get("name") != filename:
+        raise RuntimeError("ComfyUI upload returned unexpected filename")
+
+
+def submit_prompt(graph, timeout):
+    body = json.dumps({"prompt": graph, "client_id": str(uuid.uuid4())}).encode()
+    request = urllib.request.Request(BASE_URL + "/prompt", body, {"Content-Type": "application/json"})
+    with urllib.request.urlopen(request, timeout=timeout) as response:
+        return json.load(response).get("prompt_id")
+
+
+def get_history(prompt_id, timeout):
+    with urllib.request.urlopen(BASE_URL + "/history/" + urllib.parse.quote(prompt_id), timeout=timeout) as response:
+        return json.load(response)
+
+
+def fetch_output(filename, timeout):
+    query = urllib.parse.urlencode({"filename": filename, "subfolder": "", "type": "output"})
+    with urllib.request.urlopen(BASE_URL + "/view?" + query, timeout=timeout) as response:
+        return response.read(MAX_IMAGE_BYTES + 1)
+
+
+def delete_history(prompt_id):
+    request = urllib.request.Request(BASE_URL + "/history/" + urllib.parse.quote(prompt_id), method="DELETE")
+    with contextlib.suppress(OSError), urllib.request.urlopen(request, timeout=2):
+        pass

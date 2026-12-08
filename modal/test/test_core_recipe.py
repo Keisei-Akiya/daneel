@@ -1,6 +1,6 @@
 import unittest
 
-from recipe_exec import RecipeError, plan
+from app.core.recipe import RecipeError, plan
 
 ok = {
     "nodes": [{"id": "a", "type": "text_to_image", "inputs": {"prompt": "cat"}}],

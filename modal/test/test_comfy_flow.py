@@ -3,7 +3,8 @@ import json
 import unittest
 from unittest.mock import patch
 
-from comfy_exec import build_workflow, decode_request, extract_image
+from app.clients.comfy import load_template
+from app.core.comfy import build_workflow, decode_request, extract_image
 
 PNG = b"\x89PNG\r\n\x1a\nmock"
 
@@ -21,7 +22,7 @@ class ComfyWorkflowTests(unittest.TestCase):
         tuple(map(check, ({**request, "workflow": {"nodes": []}}, {**request, "extra": "graph"})))
 
     def test_fixed_graph_substitutions(self):
-        graph = build_workflow("edit", 7)
+        graph = build_workflow(load_template(), "edit", 7)
         self.assertEqual(graph["111"]["inputs"]["prompt"], "edit")
         self.assertEqual(graph["3"]["inputs"]["seed"], 7)
         self.assertEqual(graph["78"]["inputs"]["image"], "daneel-face.png")
@@ -38,7 +39,7 @@ class ComfyWorkflowTests(unittest.TestCase):
         from pathlib import Path
         from tempfile import TemporaryDirectory
 
-        from comfy_exec import upload_and_generate
+        from app.services.generate import upload_and_generate
 
         output = b"\x89PNG\r\n\x1a\nresult"
         calls = []
@@ -62,7 +63,7 @@ class ComfyWorkflowTests(unittest.TestCase):
             input_dir, output_dir = root / "input", root / "output"
             input_dir.mkdir(); output_dir.mkdir()
             with patch("urllib.request.urlopen", side_effect=fake_open), \
-                 patch("comfy_exec.COMFY_INPUT", input_dir), patch("comfy_exec.COMFY_OUTPUT", output_dir):
+                 patch("app.clients.comfy.COMFY_INPUT", input_dir), patch("app.clients.comfy.COMFY_OUTPUT", output_dir):
                 self.assertEqual(upload_and_generate(json.dumps(request)), output)
         self.assertEqual(sum(getattr(call, "full_url", "").endswith("/upload/image") for call in calls), 2)
 

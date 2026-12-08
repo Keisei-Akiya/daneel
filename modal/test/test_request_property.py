@@ -5,7 +5,7 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from comfy_exec import MAX_IMAGE_BYTES, decode_request
+from app.core.comfy import MAX_IMAGE_BYTES, decode_request
 
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 
