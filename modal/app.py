@@ -6,6 +6,7 @@ from recipe_exec import comfy_request, plan, validate
 
 app = modal.App("daneel-exec")
 models = modal.Volume.from_name("daneel-models", create_if_missing=True)
+comfy_models = modal.Volume.from_name("hermes-models")
 MODELS = "/models"
 REPO = "stabilityai/stable-diffusion-xl-base-1.0"
 LOCAL_DIR = f"{MODELS}/sdxl-base-1.0"
@@ -76,7 +77,7 @@ def comfy_runner(workflow):
 _comfy_proc = None
 
 
-@app.cls(image=comfy_image, gpu="L40S", volumes={MODELS: models}, timeout=600, scaledown_window=30, max_containers=1)
+@app.cls(image=comfy_image, gpu="L40S", volumes={MODELS: comfy_models}, timeout=600, scaledown_window=30, max_containers=1)
 class ComfyExecutor:
     @modal.method()
     def run(self, workflow: dict) -> bytes:
