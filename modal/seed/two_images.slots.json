@@ -8,11 +8,11 @@
     "input": "seed"
   },
   "images": {
-    "face": {
+    "image_1": {
       "node": "78",
       "input": "image"
     },
-    "clothes_pose": {
+    "image_2": {
       "node": "79",
       "input": "image"
     }

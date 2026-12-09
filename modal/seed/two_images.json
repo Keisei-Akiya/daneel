@@ -43,7 +43,7 @@
   "78": {
     "class_type": "LoadImage",
     "inputs": {
-      "image": "daneel-face.png"
+      "image": "daneel-image_1.png"
     }
   },
   "88": {
@@ -156,7 +156,7 @@
   "79": {
     "class_type": "LoadImage",
     "inputs": {
-      "image": "daneel-clothes_pose.png"
+      "image": "daneel-image_2.png"
     }
   }
 }

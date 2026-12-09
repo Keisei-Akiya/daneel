@@ -17,8 +17,8 @@ class InvalidRequest(TypedDict, total=False):
     workflow: object
     prompt: str
     seed: int
-    face: str
-    clothes_pose: str
+    image_1: str
+    image_2: str
     extra: str
 
 
@@ -31,10 +31,10 @@ class UrlRequest(Protocol):
 
 class ComfyWorkflowTests(unittest.TestCase):
     def test_named_image_request_and_rejects_arbitrary_graph(self) -> None:
-        request = {"workflow": "face_clothes_pose", "prompt": "edit", "seed": 12,
-                   "images": {"face": base64.b64encode(PNG).decode(), "clothes_pose": base64.b64encode(PNG).decode()}}
+        request = {"workflow": "two_images", "prompt": "edit", "seed": 12,
+                   "images": {"image_1": base64.b64encode(PNG).decode(), "image_2": base64.b64encode(PNG).decode()}}
         prompt, seed, workflow_name, images = decode_request(json.dumps(request))
-        self.assertEqual((prompt, seed, workflow_name, set(images)), ("edit", 12, "face_clothes_pose", {"face", "clothes_pose"}))
+        self.assertEqual((prompt, seed, workflow_name, set(images)), ("edit", 12, "two_images", {"image_1", "image_2"}))
         def check(invalid: InvalidRequest) -> None:
             with self.subTest(invalid=invalid), self.assertRaises(ValueError):
                 decode_request(json.dumps(invalid))
@@ -52,14 +52,14 @@ class ComfyWorkflowTests(unittest.TestCase):
         seed = Path(__file__).parents[1] / "seed"
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
-            tuple(map(lambda path: (root / path.name).write_bytes(path.read_bytes()), seed.glob("face_clothes_pose*")))
-            data: WorkflowData = comfy.load_workflow("face_clothes_pose", root)
-        graph = build_workflow(data, "edit", 7, {"face": PNG, "clothes_pose": PNG})
+            tuple(map(lambda path: (root / path.name).write_bytes(path.read_bytes()), seed.glob("two_images*")))
+            data: WorkflowData = comfy.load_workflow("two_images", root)
+        graph = build_workflow(data, "edit", 7, {"image_1": PNG, "image_2": PNG})
         typed_graph = graph
         self.assertEqual(cast(dict[str, object], typed_graph["111"]["inputs"])["prompt"], "edit")
         self.assertEqual(cast(dict[str, object], typed_graph["3"]["inputs"])["seed"], 7)
-        self.assertEqual(cast(dict[str, object], typed_graph["78"]["inputs"])["image"], "daneel-face.png")
-        self.assertEqual(cast(dict[str, object], typed_graph["79"]["inputs"])["image"], "daneel-clothes_pose.png")
+        self.assertEqual(cast(dict[str, object], typed_graph["78"]["inputs"])["image"], "daneel-image_1.png")
+        self.assertEqual(cast(dict[str, object], typed_graph["79"]["inputs"])["image"], "daneel-image_2.png")
         self.assertNotIn("image3", cast(dict[str, object], typed_graph["110"]["inputs"]))
 
     def test_single_image_workflow_is_data_driven(self) -> None:
@@ -141,7 +141,7 @@ class ComfyWorkflowTests(unittest.TestCase):
             if url.endswith("/upload/image"):
                 if isinstance(request, str):
                     raise AssertionError("upload request must be an HTTP request")
-                name = "daneel-face.png" if b"daneel-face.png" in request.data else "daneel-clothes_pose.png"
+                name = "daneel-image_1.png" if b"daneel-image_1.png" in request.data else "daneel-image_2.png"
                 return BytesIO(json.dumps({"name": name}).encode())
             if url.endswith("/prompt"):
                 return BytesIO(b'{"prompt_id":"test-id"}')
@@ -150,8 +150,8 @@ class ComfyWorkflowTests(unittest.TestCase):
             if "/view?" in url:
                 return BytesIO(output)
             return BytesIO(b"{}")
-        request = {"workflow": "face_clothes_pose", "prompt": "edit", "seed": 2,
-                   "images": {"face": base64.b64encode(PNG).decode(), "clothes_pose": base64.b64encode(PNG).decode()}}
+        request = {"workflow": "two_images", "prompt": "edit", "seed": 2,
+                   "images": {"image_1": base64.b64encode(PNG).decode(), "image_2": base64.b64encode(PNG).decode()}}
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
             input_dir, output_dir = root / "input", root / "output"

@@ -40,7 +40,7 @@ def workflow(name: str, slots: dict[str, bytes]) -> dict[str, object]:
 
 def test_two_images_in_produce_a_decodable_png() -> None:
     executor = modal.Cls.from_name("daneel-exec", "ComfyExecutor")()
-    out = executor.run.remote(workflow("face_clothes_pose", {"face": solid_png(512, (200, 160, 140)), "clothes_pose": solid_png(512, (40, 60, 160))}))
+    out = executor.run.remote(workflow("two_images", {"image_1": solid_png(512, (200, 160, 140)), "image_2": solid_png(512, (40, 60, 160))}))
     assert out.startswith(PNG_SIGNATURE)
     width, height = struct.unpack(">II", out[16:24])
     assert width > 0 and height > 0
@@ -49,4 +49,4 @@ def test_two_images_in_produce_a_decodable_png() -> None:
 def test_invalid_image_is_rejected_without_generation() -> None:
     executor = modal.Cls.from_name("daneel-exec", "ComfyExecutor")()
     with pytest.raises(Exception, match="PNG|base64"):
-        executor.run.remote(workflow("face_clothes_pose", {"face": b"not a png", "clothes_pose": solid_png(64, (0, 0, 0))}))
+        executor.run.remote(workflow("two_images", {"image_1": b"not a png", "image_2": solid_png(64, (0, 0, 0))}))
