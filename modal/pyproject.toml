@@ -36,6 +36,11 @@ select = ["E4", "E7", "E9", "F", "ANN", "TID"]
 "typing.TypedDict" = { msg = "Use Pydantic BaseModel in app/schemes/." }
 "typing.NamedTuple" = { msg = "Use Pydantic BaseModel in app/schemes/." }
 "dataclasses.dataclass" = { msg = "Use Pydantic BaseModel in app/schemes/." }
+"json.loads" = { msg = "json.loads の直後に schemes/ のモデルで model_validate する。" }
+
+[tool.ruff.lint.per-file-ignores]
+"app/clients/*.py" = ["TID251"]
+"app/main.py" = ["TID251"]
 
 [tool.importlinter]
 root_package = "app"

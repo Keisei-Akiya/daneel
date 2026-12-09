@@ -2,7 +2,6 @@
 
 import io
 import itertools
-import json
 import time
 from collections.abc import Callable
 from pathlib import Path
@@ -14,7 +13,7 @@ from app.clients.process import ensure_comfy
 from app.clients.volume import ensure_comfy_models
 from app.core.comfy import build_workflow, check_prompt_id, decode_request, extract_image, is_png
 from app.core.recipe import comfy_request
-from app.schemes.comfy_api import HistoryEntry
+from app.schemes.comfy_api import HistoryResponse
 
 
 class ImagePipeline(Protocol):
@@ -63,11 +62,9 @@ def upload_and_generate(
         if active_prompt_id is None:
             raise RuntimeError("ComfyUI prompt was not submitted")
         history = comfy.get_history(active_prompt_id, remaining())
-        if not isinstance(history, dict):
-            raise RuntimeError("ComfyUI returned invalid history")
         try:
-            typed_history = {key: HistoryEntry.model_validate(value) for key, value in history.items()}
-        except (TypeError, ValueError):
+            typed_history = HistoryResponse.model_validate(history).root
+        except ValueError:
             raise RuntimeError("ComfyUI returned invalid history") from None
         if active_prompt_id not in typed_history:
             time.sleep(min(1, remaining()))
@@ -93,11 +90,11 @@ def upload_and_generate(
             comfy.delete_history(prompt_id)
 
 
-def run_comfy(workflow: dict[str, object]) -> bytes:
+def run_comfy(workflow: JsonValue) -> bytes:
     request = comfy_request(workflow)
     ensure_comfy_models()
     proc = ensure_comfy()
-    return upload_and_generate(json.dumps(request), process_alive=lambda: proc.poll() is None)
+    return upload_and_generate(request.model_dump_json(), process_alive=lambda: proc.poll() is None)
 
 
 def run_text_to_image(pipe: ImagePipeline, plan: dict[str, str | int]) -> bytes:

@@ -5,8 +5,9 @@ Volume at /models/daneel/workflows/<name>.json and <name>.slots.json.
 """
 
 import modal
+from pydantic import JsonValue
 
-from app.core.recipe import plan, validate
+from app.core.recipe import output_node, plan
 from app.services.generate import run_comfy, run_text_to_image
 
 app = modal.App("daneel-exec")
@@ -60,13 +61,12 @@ class Executor:
 
     @modal.method()
     def run(self, workflow: dict) -> bytes:
-        node = validate(workflow)[workflow["output"]["node"]]
-        if node["type"] == "comfy_workflow":
+        if output_node(workflow).type == "comfy_workflow":
             return comfy_runner(workflow)
         return run_text_to_image(self.pipe, plan(workflow))
 
 
-def comfy_runner(workflow: dict[str, object]) -> bytes:
+def comfy_runner(workflow: dict[str, JsonValue]) -> bytes:
     return ComfyExecutor().run.remote(workflow)
 
 

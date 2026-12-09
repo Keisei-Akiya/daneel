@@ -20,6 +20,20 @@ class SlotTarget(BaseModel):
     input: str
 
 
+class GraphInputs(BaseModel):
+    model_config = ConfigDict(extra="allow")
+
+
+class GraphNode(BaseModel):
+    model_config = ConfigDict(extra="allow")
+
+    inputs: GraphInputs
+
+
+class WorkflowGraph(BaseModel):
+    model_config = ConfigDict(extra="allow")
+
+
 class WorkflowSlots(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -36,25 +50,30 @@ class WorkflowSlots(BaseModel):
 
 
 class WorkflowData(BaseModel):
-    graph: dict[str, dict[str, object]]
+    graph: WorkflowGraph
     slots: WorkflowSlots
 
     @field_validator("graph")
     @classmethod
-    def validate_graph(cls, graph: dict[str, dict[str, object]]) -> dict[str, dict[str, object]]:
-        if not graph:
+    def validate_graph(cls, graph: WorkflowGraph) -> WorkflowGraph:
+        graph_values = graph.model_extra or {}
+        if not graph_values:
             raise ValueError("ComfyUI workflow graph is invalid")
-        if any(node.get("class_type") not in ALLOWED_CLASS_TYPES for node in graph.values()):
+        nodes = tuple(GraphNode.model_validate(value) for value in graph_values.values())
+        if any(node.model_extra is None or node.model_extra.get("class_type") not in ALLOWED_CLASS_TYPES for node in nodes):
             raise ValueError("ComfyUI workflow contains a disallowed class_type")
         return graph
 
     @model_validator(mode="after")
     def validate_slot_references(self) -> "WorkflowData":
-        targets = (self.slots.prompt, self.slots.seed, *self.slots.images.values())
-        for target in targets:
-            node = self.graph.get(target.node)
-            inputs = node.get("inputs") if node is not None else None
-            if not isinstance(inputs, dict) or target.input not in inputs:
+        graph_values = self.graph.model_extra or {}
+        for target in (self.slots.prompt, self.slots.seed, *self.slots.images.values()):
+            try:
+                node = GraphNode.model_validate(graph_values[target.node])
+                inputs = node.inputs.model_extra or {}
+            except (KeyError, ValueError):
+                inputs = {}
+            if target.input not in inputs:
                 raise ValueError("workflow slot target is invalid")
         return self
 
@@ -62,14 +81,14 @@ class WorkflowData(BaseModel):
 class WorkflowDocument(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    graph: dict[str, dict[str, object]]
+    graph: WorkflowGraph
 
 
 def parse_workflow_data(graph: object, slots: object) -> WorkflowData:
     return WorkflowData.model_validate({"graph": graph, "slots": slots})
 
 
-def parse_workflow_document(payload: object) -> dict[str, dict[str, object]]:
+def parse_workflow_document(payload: object) -> WorkflowGraph:
     return WorkflowDocument.model_validate({"graph": payload}).graph
 
 

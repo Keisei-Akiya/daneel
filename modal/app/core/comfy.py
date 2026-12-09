@@ -3,26 +3,25 @@
 import base64
 import binascii
 import copy
-import json
 import re
 from collections.abc import Mapping
-from typing import cast
+
+from pydantic import JsonValue, ValidationError
 
 from app.schemes.comfy_api import HistoryEntry
-from app.schemes.workflow import MAX_IMAGE_SLOTS, WorkflowData
+from app.schemes.comfy_request import GenerateRequest
+from app.schemes.workflow import GraphInputs, GraphNode, SlotTarget, WORKFLOW_NAME_PATTERN, WorkflowData, WorkflowGraph
 
 MAX_IMAGE_BYTES = 8 * 1024 * 1024
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
-WORKFLOW_NAME = re.compile(r"^[a-z0-9_-]{1,64}$")
+WORKFLOW_NAME = re.compile(WORKFLOW_NAME_PATTERN)
 
 
 def is_png(data: bytes) -> bool:
     return bool(data) and len(data) <= MAX_IMAGE_BYTES and data.startswith(PNG_SIGNATURE)
 
 
-def decode_image(role: str, encoded: object) -> bytes:
-    if not isinstance(encoded, str) or len(encoded) > ((MAX_IMAGE_BYTES + 2) // 3) * 4:
-        raise ValueError(f"{role} image must be bounded base64 data")
+def decode_image(role: str, encoded: str) -> bytes:
     try:
         image = base64.b64decode(encoded, validate=True)
     except (ValueError, binascii.Error) as exc:
@@ -34,34 +33,34 @@ def decode_image(role: str, encoded: object) -> bytes:
 
 def decode_request(raw: str) -> tuple[str, int, str, dict[str, bytes]]:
     try:
-        request = json.loads(raw)
-    except (TypeError, json.JSONDecodeError) as exc:
-        raise ValueError("request must be a JSON object") from exc
-    if not isinstance(request, dict) or set(request) != {"workflow", "prompt", "seed", "images"}:
-        raise ValueError("request fields are invalid")
-    name = request["workflow"]
-    if not isinstance(name, str) or not WORKFLOW_NAME.fullmatch(name):
-        raise ValueError("unsupported workflow identifier")
-    prompt, seed, images = request["prompt"], request["seed"], request["images"]
-    if not isinstance(prompt, str) or not prompt.strip() or len(prompt) > 4000:
-        raise ValueError("prompt is empty or too long")
-    if isinstance(seed, bool) or not isinstance(seed, int) or not 0 <= seed <= 0xFFFFFFFFFFFFFFFF:
-        raise ValueError("seed must be an unsigned 64-bit integer")
-    if not isinstance(images, dict) or not 1 <= len(images) <= MAX_IMAGE_SLOTS or any(not isinstance(role, str) or not WORKFLOW_NAME.fullmatch(role) for role in images):
-        raise ValueError("image slots are invalid or exceed the maximum")
-    return prompt.strip(), seed, name, {role: decode_image(role, encoded) for role, encoded in images.items()}
+        request = GenerateRequest.model_validate_json(raw)
+    except ValidationError as exc:
+        errors = exc.errors()
+        if any(error["type"] == "json_invalid" for error in errors):
+            message = "request must be a JSON object"
+        elif any(error["type"] == "extra_forbidden" for error in errors):
+            message = "request fields are invalid"
+        else:
+            field = errors[0]["loc"][0] if errors and errors[0]["loc"] else None
+            message = {
+                "workflow": "unsupported workflow identifier",
+                "prompt": "prompt is empty or too long",
+                "seed": "seed must be an unsigned 64-bit integer",
+                "images": "image slots are invalid or exceed the maximum",
+            }.get(field, "request fields are invalid")
+        raise ValueError(message) from exc
+    images = {role: decode_image(role, encoded) for role, encoded in request.images.items()}
+    return request.prompt.strip(), request.seed, request.workflow, images
 
 
-def _target(graph: dict[str, dict[str, object]], target: object) -> tuple[dict[str, object], str]:
-    if not isinstance(target, dict) or set(target) != {"node", "input"}:
+def _target(graph: WorkflowGraph, target: SlotTarget) -> tuple[str, str]:
+    node = (graph.model_extra or {}).get(target.node)
+    if node is None:
         raise ValueError("workflow slot target is invalid")
-    node_id, input_name = target["node"], target["input"]
-    if not isinstance(node_id, str) or not isinstance(input_name, str) or node_id not in graph:
+    parsed = GraphNode.model_validate(node)
+    if target.input not in (parsed.inputs.model_extra or {}):
         raise ValueError("workflow slot target is invalid")
-    inputs = graph[node_id].get("inputs")
-    if not isinstance(inputs, dict) or input_name not in inputs:
-        raise ValueError("workflow slot target is invalid")
-    return cast(dict[str, object], inputs), input_name
+    return target.node, target.input
 
 
 def validate_workflow_data(graph: object, slots: object) -> WorkflowData:
@@ -82,22 +81,26 @@ def validate_workflow_data(graph: object, slots: object) -> WorkflowData:
         raise ValueError("workflow slots are invalid") from exc
 
 
-def build_workflow(data: WorkflowData, prompt: str, seed: int, images: dict[str, bytes]) -> dict[str, dict[str, object]]:
+def build_workflow(data: WorkflowData, prompt: str, seed: int, images: dict[str, bytes]) -> dict[str, dict[str, JsonValue]]:
     slots = data.slots
     if set(images) != set(slots.images):
         raise ValueError("image slots do not match workflow")
     graph = copy.deepcopy(data.graph)
-    prompt_inputs, prompt_key = _target(graph, slots.prompt.model_dump())
-    seed_inputs, seed_key = _target(graph, slots.seed.model_dump())
-    prompt_inputs[prompt_key] = prompt
-    seed_inputs[seed_key] = seed
-    tuple(map(lambda item: _set_image(graph, slots.images[item[0]].model_dump(), f"daneel-{item[0]}.png"), images.items()))
-    return graph
+    targets = ((slots.prompt, prompt), (slots.seed, seed), *((slots.images[name], f"daneel-{name}.png") for name in images))
+    updated_nodes = tuple(_updated_node(entry, targets) for entry in (graph.model_extra or {}).items())
+    return WorkflowGraph.model_validate(dict(updated_nodes)).model_dump()
 
 
-def _set_image(graph: dict[str, dict[str, object]], target: object, filename: str) -> None:
-    inputs, key = _target(graph, target)
-    inputs[key] = filename
+def _updated_node(entry: tuple[str, object], targets: tuple[tuple[SlotTarget, object], ...]) -> tuple[str, GraphNode]:
+    node_id, raw_node = entry
+    node = GraphNode.model_validate(raw_node)
+    values = node.inputs.model_extra or {}
+    node_targets = tuple((target.input, value) for target, value in targets if target.node == node_id)
+    if any(key not in values for key, _ in node_targets):
+        raise ValueError("workflow slot target is invalid")
+    updated_inputs = GraphInputs.model_validate({**values, **dict(node_targets)})
+    updated_node = GraphNode.model_validate({**(node.model_extra or {}), "inputs": updated_inputs})
+    return node_id, updated_node
 
 
 def check_prompt_id(prompt_id: object) -> str:

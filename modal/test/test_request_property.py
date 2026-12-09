@@ -7,6 +7,7 @@ from hypothesis import given
 from hypothesis import strategies as st
 
 from app.core.comfy import MAX_IMAGE_BYTES, decode_request
+from app.schemes.comfy_request import GenerateRequest
 
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 
@@ -76,7 +77,7 @@ def test_workflow_name_syntax_is_rejected() -> None:
 
 @pytest.mark.parametrize("field", ["images", "prompt", "seed", "workflow"])
 def test_missing_field_is_rejected(field: str) -> None:
-    body = json.loads(request())
+    body = GenerateRequest.model_validate_json(request()).model_dump()
     del body[field]
     assert not accepts(json.dumps(body))
 

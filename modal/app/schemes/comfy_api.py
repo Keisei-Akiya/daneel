@@ -2,7 +2,7 @@
 
 from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
+from pydantic import BaseModel, ConfigDict, Field, RootModel, StringConstraints, field_validator
 
 OutputFilename = Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9_.-]{1,180}$")]
 
@@ -42,3 +42,15 @@ class HistoryStatus(BaseModel):
 class HistoryEntry(BaseModel):
     status: HistoryStatus
     outputs: dict[str, OutputNode]
+
+
+class HistoryResponse(RootModel[dict[str, HistoryEntry]]):
+    pass
+
+
+class UploadResponse(BaseModel):
+    name: str
+
+
+class PromptResponse(BaseModel):
+    prompt_id: str

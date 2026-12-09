@@ -5,12 +5,12 @@ Slot names come from the workflow's slots file; fixtures are assigned to them in
 """
 
 import base64
-import json
 import sys
 import time
 from pathlib import Path
 
 from app.main import ComfyExecutor, app
+from app.schemes.workflow import WorkflowSlots
 
 ROOT = Path(__file__).resolve().parent.parent
 FIXTURES = sorted((ROOT / "test" / "fixtures").glob("image_*.png"))
@@ -19,7 +19,7 @@ PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 
 def slot_names(workflow: str) -> list[str]:
     return list(
-        json.loads((ROOT / "seed" / f"{workflow}.slots.json").read_text())["images"]
+        WorkflowSlots.model_validate_json((ROOT / "seed" / f"{workflow}.slots.json").read_text()).images
     )
 
 
