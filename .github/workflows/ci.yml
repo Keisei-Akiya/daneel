@@ -16,6 +16,9 @@ jobs:
       - uses: jdx/mise-action@v2
       - run: aube ci
       - run: uv sync --project modal --locked
+      - run: uv run --project modal --locked ruff check modal
+      - run: uv run --locked lint-imports
+        working-directory: modal
       - run: aube run lint
       - run: bun scripts/test-workers-compat.ts
       - run: aube run build

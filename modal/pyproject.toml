@@ -2,13 +2,14 @@
 name = "daneel-modal"
 version = "0.1.0"
 requires-python = ">=3.11"
-dependencies = []
+dependencies = ["pydantic>=2.12.0"]
 
 [dependency-groups]
 dev = [
     "diffusers>=0.43.0",
     "huggingface-hub>=2.6.0",
     "hypothesis>=6.170.33",
+    "import-linter>=2.10",
     "modal",
     "pytest>=9.2.0",
     "ruff>=0.17.6",
@@ -29,4 +30,38 @@ pythonpath = ["."]
 testpaths = ["test"]
 
 [tool.ruff.lint]
-select = ["E4", "E7", "E9", "F", "ANN"]
+select = ["E4", "E7", "E9", "F", "ANN", "TID"]
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"typing.TypedDict" = { msg = "Use Pydantic BaseModel in app/domains/*/schemes.py." }
+"typing.NamedTuple" = { msg = "Use Pydantic BaseModel in app/domains/*/schemes.py." }
+"dataclasses.dataclass" = { msg = "Use Pydantic BaseModel in app/domains/*/schemes.py." }
+"json.loads" = { msg = "json.loads の直後に schemes.py のモデルで model_validate する。" }
+
+[tool.ruff.lint.per-file-ignores]
+"app/domains/*/clients/*.py" = ["TID251"]
+"app/main.py" = ["TID251"]
+
+[tool.importlinter]
+root_package = "app"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Schemes do not depend on application layers"
+type = "forbidden"
+source_modules = ["app.domains.comfy.schemes", "app.domains.recipe.schemes", "app.domains.workflow.schemes"]
+forbidden_modules = [
+    "app.domains.comfy.core", "app.domains.comfy.services", "app.domains.comfy.clients",
+    "app.domains.recipe.core",
+]
+
+[[tool.importlinter.contracts]]
+name = "Domains depend one way: recipe -> comfy -> workflow"
+type = "layers"
+layers = ["app.domains.recipe", "app.domains.comfy", "app.domains.workflow"]
+
+[[tool.importlinter.contracts]]
+name = "Shared code does not depend on domains"
+type = "forbidden"
+source_modules = ["app.shared"]
+forbidden_modules = ["app.domains"]

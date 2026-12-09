@@ -1,33 +1,43 @@
-from pathlib import Path
+"""ComfyUI workflows.
+
+Copy a seeded workflow graph and its .slots.json mapping into the hermes-models
+Volume at /models/daneel/workflows/<name>.json and <name>.slots.json.
+"""
 
 import modal
+from pydantic import JsonValue
 
-from app.core.recipe import plan, validate
-from app.services.generate import run_comfy, run_text_to_image
+from app.domains.recipe.core.planning import output_node, plan
+from app.domains.recipe.services.run import run_comfy, run_text_to_image
 
 app = modal.App("daneel-exec")
 models = modal.Volume.from_name("daneel-models", create_if_missing=True)
 comfy_models = modal.Volume.from_name("hermes-models")
 MODELS = "/models"
-TEMPLATE = Path(__file__).parent / "assets" / "workflow_api_2_images.json"
 REPO = "stabilityai/stable-diffusion-xl-base-1.0"
 LOCAL_DIR = f"{MODELS}/sdxl-base-1.0"
 
 image = (
     modal.Image.debian_slim(python_version="3.12")
-    .pip_install("torch", "diffusers", "transformers", "accelerate", "safetensors", "huggingface_hub")
+    .pip_install(
+        "torch",
+        "diffusers",
+        "transformers",
+        "accelerate",
+        "safetensors",
+        "huggingface_hub",
+    )
     .add_local_python_source("app")
 )
 comfy_image = (
     modal.Image.debian_slim(python_version="3.12")
     .apt_install("git", "libgl1", "libglib2.0-0")
-    .pip_install("torch", "torchvision", "torchaudio")
+    .pip_install("torch", "torchvision", "torchaudio", "pydantic>=2.12.0")
     .run_commands(
         "git clone https://github.com/comfyanonymous/ComfyUI /root/comfy",
         "git -C /root/comfy checkout --detach 63e5bf594339f676b4b15e072529873e3448409e",
         "pip install -r /root/comfy/requirements.txt",
     )
-    .add_local_file(str(TEMPLATE), remote_path="/root/app/assets/workflow_api_2_images.json")
     .add_local_python_source("app")
 )
 
@@ -39,13 +49,21 @@ def fetch_models() -> None:
     snapshot_download(
         REPO,
         local_dir=LOCAL_DIR,
-        allow_patterns=["model_index.json", "*/config.json", "scheduler/*.json", "tokenizer*/*", "*.fp16.safetensors"],
+        allow_patterns=[
+            "model_index.json",
+            "*/config.json",
+            "scheduler/*.json",
+            "tokenizer*/*",
+            "*.fp16.safetensors",
+        ],
         ignore_patterns=["*.onnx*", "*.ckpt", "sd_xl_*"],
     )
     models.commit()
 
 
-@app.cls(image=image, gpu="A10", volumes={MODELS: models}, timeout=600, scaledown_window=60)
+@app.cls(
+    image=image, gpu="A10", volumes={MODELS: models}, timeout=600, scaledown_window=60
+)
 class Executor:
     @modal.enter()
     def load(self) -> None:
@@ -58,17 +76,23 @@ class Executor:
 
     @modal.method()
     def run(self, workflow: dict) -> bytes:
-        node = validate(workflow)[workflow["output"]["node"]]
-        if node["type"] == "comfy_workflow":
+        if output_node(workflow).type == "comfy_workflow":
             return comfy_runner(workflow)
         return run_text_to_image(self.pipe, plan(workflow))
 
 
-def comfy_runner(workflow: dict[str, object]) -> bytes:
+def comfy_runner(workflow: dict[str, JsonValue]) -> bytes:
     return ComfyExecutor().run.remote(workflow)
 
 
-@app.cls(image=comfy_image, gpu="L40S", volumes={MODELS: comfy_models}, timeout=600, scaledown_window=30, max_containers=1)
+@app.cls(
+    image=comfy_image,
+    gpu="L40S",
+    volumes={MODELS: comfy_models},
+    timeout=600,
+    scaledown_window=30,
+    max_containers=1,
+)
 class ComfyExecutor:
     @modal.method()
     def run(self, workflow: dict) -> bytes:
