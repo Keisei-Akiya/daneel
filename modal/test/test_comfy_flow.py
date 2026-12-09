@@ -4,22 +4,13 @@ import tempfile
 import unittest
 from pathlib import Path
 from typing import cast
-from typing import Protocol, TypedDict
+from typing import Protocol
 from unittest.mock import patch
 
 from app.clients import comfy
 from app.core.comfy import HistoryEntry, WorkflowData, build_workflow, decode_request, extract_image
 
 PNG = b"\x89PNG\r\n\x1a\nmock"
-
-
-class InvalidRequest(TypedDict, total=False):
-    workflow: object
-    prompt: str
-    seed: int
-    image_1: str
-    image_2: str
-    extra: str
 
 
 class UrlRequest(Protocol):
@@ -35,11 +26,11 @@ class ComfyWorkflowTests(unittest.TestCase):
                    "images": {"image_1": base64.b64encode(PNG).decode(), "image_2": base64.b64encode(PNG).decode()}}
         prompt, seed, workflow_name, images = decode_request(json.dumps(request))
         self.assertEqual((prompt, seed, workflow_name, set(images)), ("edit", 12, "two_images", {"image_1", "image_2"}))
-        def check(invalid: InvalidRequest) -> None:
+        def check(invalid: dict[str, object]) -> None:
             with self.subTest(invalid=invalid), self.assertRaises(ValueError):
                 decode_request(json.dumps(invalid))
 
-        invalid_requests: tuple[InvalidRequest, ...] = (
+        invalid_requests: tuple[dict[str, object], ...] = (
             {**request, "workflow": {"nodes": []}},
             {**request, "extra": "graph"},
         )
@@ -113,14 +104,12 @@ class ComfyWorkflowTests(unittest.TestCase):
             validate_workflow_data(graph, slots)
 
     def test_extract_image_rejects_unsafe_output(self) -> None:
-        history: dict[str, HistoryEntry] = {
-            "p": {
-                "status": {"status_str": "success"},
-                "outputs": {"469": {"images": [{"filename": "../secret.png"}]}},
-            }
+        raw = {
+            "status": {"status_str": "success"},
+            "outputs": {"469": {"images": [{"filename": "../secret.png"}]}},
         }
         with self.assertRaises(ValueError):
-            extract_image(history, "p")
+            extract_image({"p": HistoryEntry.model_validate(raw)}, "p")
 
     def test_mocked_http_upload_submit_history_and_output(self) -> None:
         from io import BytesIO

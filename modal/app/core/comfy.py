@@ -6,47 +6,14 @@ import copy
 import json
 import re
 from collections.abc import Mapping
-from typing import TypedDict, cast
+from typing import cast
+
+from app.schemes.comfy_api import HistoryEntry
+from app.schemes.workflow import MAX_IMAGE_SLOTS, WorkflowData
 
 MAX_IMAGE_BYTES = 8 * 1024 * 1024
-MAX_IMAGE_SLOTS = 4
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 WORKFLOW_NAME = re.compile(r"^[a-z0-9_-]{1,64}$")
-ALLOWED_CLASS_TYPES = frozenset({
-    "UNETLoader", "CLIPLoader", "VAELoader", "ModelSamplingAuraFlow", "CFGNorm",
-    "LoadImage", "VAEEncode", "TextEncodeQwenImageEditPlus", "KSampler", "VAEDecode", "SaveImage",
-})
-
-
-class SlotTarget(TypedDict):
-    node: str
-    input: str
-
-
-class WorkflowSlots(TypedDict):
-    prompt: SlotTarget
-    seed: SlotTarget
-    images: dict[str, SlotTarget]
-
-
-class WorkflowData(TypedDict):
-    graph: dict[str, dict[str, object]]
-    slots: WorkflowSlots
-
-
-class ImageInfo(TypedDict, total=False):
-    filename: object
-    subfolder: object
-    type: object
-
-
-class OutputNode(TypedDict, total=False):
-    images: list[ImageInfo]
-
-
-class HistoryEntry(TypedDict):
-    status: dict[str, str]
-    outputs: dict[str, OutputNode]
 
 
 def is_png(data: bytes) -> bool:
@@ -98,44 +65,33 @@ def _target(graph: dict[str, dict[str, object]], target: object) -> tuple[dict[s
 
 
 def validate_workflow_data(graph: object, slots: object) -> WorkflowData:
-    if not isinstance(graph, dict) or not graph or not all(isinstance(node_id, str) and isinstance(node, dict) for node_id, node in graph.items()):
-        raise ValueError("ComfyUI workflow graph is invalid")
-    typed_graph = cast(dict[str, dict[str, object]], graph)
-    if any(not isinstance(node.get("class_type"), str) or node.get("class_type") not in ALLOWED_CLASS_TYPES for node in typed_graph.values()):
-        raise ValueError("ComfyUI workflow contains a disallowed class_type")
-    if not isinstance(slots, dict) or set(slots) != {"prompt", "seed", "images"} or not isinstance(slots["images"], dict):
-        raise ValueError("workflow slots are invalid")
-    images = slots["images"]
-    if not 1 <= len(images) <= MAX_IMAGE_SLOTS or not all(isinstance(name, str) and WORKFLOW_NAME.fullmatch(name) for name in images):
-        raise ValueError("workflow image slot count is invalid")
-    targets = (slots["prompt"], slots["seed"], *images.values())
-    locations = tuple(map(_target_location, targets))
-    if len(set(locations)) != len(locations):
-        raise ValueError("workflow slot targets must be unique")
-    tuple(map(lambda key: _target(typed_graph, slots[key]), ("prompt", "seed")))
-    tuple(map(lambda target: _target(typed_graph, target), images.values()))
-    return {"graph": typed_graph, "slots": cast(WorkflowSlots, slots)}
+    from app.schemes.workflow import parse_workflow_data
 
-
-def _target_location(target: object) -> tuple[str, str]:
-    if not isinstance(target, dict):
-        raise ValueError("workflow slot target is invalid")
-    node_id, input_name = target.get("node"), target.get("input")
-    if not isinstance(node_id, str) or not isinstance(input_name, str):
-        raise ValueError("workflow slot target is invalid")
-    return node_id, input_name
+    try:
+        return parse_workflow_data(graph, slots)
+    except Exception as exc:
+        message = str(exc)
+        if "class_type" in message:
+            raise ValueError("ComfyUI workflow contains a disallowed class_type") from exc
+        if "unique" in message:
+            raise ValueError("workflow slot targets must be unique") from exc
+        if "workflow graph" in message or "graph" in message:
+            raise ValueError("ComfyUI workflow graph is invalid") from exc
+        if "slot target" in message:
+            raise ValueError("workflow slot target is invalid") from exc
+        raise ValueError("workflow slots are invalid") from exc
 
 
 def build_workflow(data: WorkflowData, prompt: str, seed: int, images: dict[str, bytes]) -> dict[str, dict[str, object]]:
-    slots = data["slots"]
-    if set(images) != set(slots["images"]):
+    slots = data.slots
+    if set(images) != set(slots.images):
         raise ValueError("image slots do not match workflow")
-    graph = copy.deepcopy(data["graph"])
-    prompt_inputs, prompt_key = _target(graph, slots["prompt"])
-    seed_inputs, seed_key = _target(graph, slots["seed"])
+    graph = copy.deepcopy(data.graph)
+    prompt_inputs, prompt_key = _target(graph, slots.prompt.model_dump())
+    seed_inputs, seed_key = _target(graph, slots.seed.model_dump())
     prompt_inputs[prompt_key] = prompt
     seed_inputs[seed_key] = seed
-    tuple(map(lambda item: _set_image(graph, slots["images"][item[0]], f"daneel-{item[0]}.png"), images.items()))
+    tuple(map(lambda item: _set_image(graph, slots.images[item[0]].model_dump(), f"daneel-{item[0]}.png"), images.items()))
     return graph
 
 
@@ -153,16 +109,14 @@ def check_prompt_id(prompt_id: object) -> str:
 def extract_image(history: Mapping[str, HistoryEntry], prompt_id: str) -> str:
     try:
         entry = history[prompt_id]
-        if entry["status"]["status_str"] != "success":
+        if entry.status.status_str != "success":
             raise ValueError("ComfyUI workflow did not succeed")
-        image = next(image for node in entry["outputs"].values() for image in node.get("images", []))
-        filename = image["filename"]
-        subfolder = image.get("subfolder", "")
-        kind = image.get("type", "output")
+        image = next(image for node in entry.outputs.values() for image in node.images)
+        filename = image.filename
+        subfolder = image.subfolder
+        kind = image.type
     except (KeyError, StopIteration, TypeError, AttributeError) as exc:
         raise ValueError("ComfyUI returned no image output") from exc
-    if not isinstance(filename, str) or not re.fullmatch(r"[A-Za-z0-9_.-]{1,180}", filename):
-        raise ValueError("ComfyUI returned an unsafe output filename")
     if subfolder != "" or kind != "output":
         raise ValueError("ComfyUI returned an unsupported image location")
     return filename

@@ -24,7 +24,7 @@ image = (
 comfy_image = (
     modal.Image.debian_slim(python_version="3.12")
     .apt_install("git", "libgl1", "libglib2.0-0")
-    .pip_install("torch", "torchvision", "torchaudio")
+    .pip_install("torch", "torchvision", "torchaudio", "pydantic>=2.12.0")
     .run_commands(
         "git clone https://github.com/comfyanonymous/ComfyUI /root/comfy",
         "git -C /root/comfy checkout --detach 63e5bf594339f676b4b15e072529873e3448409e",

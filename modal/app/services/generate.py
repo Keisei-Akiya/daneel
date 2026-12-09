@@ -4,7 +4,7 @@ import io
 import itertools
 import json
 import time
-from collections.abc import Callable, Mapping
+from collections.abc import Callable
 from pathlib import Path
 from typing import Protocol, TypeAlias, cast
 
@@ -12,8 +12,9 @@ from app.clients import comfy
 from app.clients.comfy import JsonValue
 from app.clients.process import ensure_comfy
 from app.clients.volume import ensure_comfy_models
-from app.core.comfy import HistoryEntry, build_workflow, check_prompt_id, decode_request, extract_image, is_png
+from app.core.comfy import build_workflow, check_prompt_id, decode_request, extract_image, is_png
 from app.core.recipe import comfy_request
+from app.schemes.comfy_api import HistoryEntry
 
 
 class ImagePipeline(Protocol):
@@ -61,10 +62,13 @@ def upload_and_generate(
         active_prompt_id = prompt_id
         if active_prompt_id is None:
             raise RuntimeError("ComfyUI prompt was not submitted")
-        history = cast(Mapping[str, HistoryEntry] | JsonValue, comfy.get_history(active_prompt_id, remaining()))
-        if not isinstance(history, dict) or not all(isinstance(entry, dict) for entry in history.values()):
+        history = comfy.get_history(active_prompt_id, remaining())
+        if not isinstance(history, dict):
             raise RuntimeError("ComfyUI returned invalid history")
-        typed_history = cast(Mapping[str, HistoryEntry], history)
+        try:
+            typed_history = {key: HistoryEntry.model_validate(value) for key, value in history.items()}
+        except (TypeError, ValueError):
+            raise RuntimeError("ComfyUI returned invalid history") from None
         if active_prompt_id not in typed_history:
             time.sleep(min(1, remaining()))
             return None

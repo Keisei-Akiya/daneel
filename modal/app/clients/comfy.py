@@ -2,13 +2,15 @@
 
 import contextlib
 import json
+import re
 import urllib.parse
 import urllib.request
 import uuid
 from pathlib import Path
 from typing import TypeAlias
 
-from app.core.comfy import MAX_IMAGE_BYTES, WORKFLOW_NAME, WorkflowData, validate_workflow_data
+from app.core.comfy import MAX_IMAGE_BYTES
+from app.schemes.workflow import WORKFLOW_NAME_PATTERN, WorkflowData, parse_slot_mapping, parse_workflow_document
 
 MODELS_ROOT = "/models"
 
@@ -21,12 +23,12 @@ WORKFLOW_ROOT = Path(MODELS_ROOT) / "daneel" / "workflows"
 
 
 def load_workflow(name: str, root: Path | None = None) -> WorkflowData:
-    if not WORKFLOW_NAME.fullmatch(name):
+    if not re.fullmatch(WORKFLOW_NAME_PATTERN, name):
         raise ValueError("unsupported workflow identifier")
     workflow_root = root or WORKFLOW_ROOT
-    graph = json.loads((workflow_root / f"{name}.json").read_text())
-    slots = json.loads((workflow_root / f"{name}.slots.json").read_text())
-    return validate_workflow_data(graph, slots)
+    graph = parse_workflow_document(json.loads((workflow_root / f"{name}.json").read_text()))
+    slots = parse_slot_mapping(json.loads((workflow_root / f"{name}.slots.json").read_text()))
+    return WorkflowData(graph=graph, slots=slots)
 
 
 def unlink(path: Path | None) -> None:
