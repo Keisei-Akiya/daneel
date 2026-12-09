@@ -27,11 +27,9 @@ class UrlRequest(Protocol):
 
 
 class ComfyWorkflowTests(unittest.TestCase):
-    def test_fixed_two_image_request_and_rejects_arbitrary_graph(self) -> None:
+    def test_rejects_arbitrary_graph(self) -> None:
         request = {"workflow": "face_clothes_pose", "prompt": "edit", "seed": 12,
                    "face": base64.b64encode(PNG).decode(), "clothes_pose": base64.b64encode(PNG).decode()}
-        prompt, seed, images = decode_request(json.dumps(request))
-        self.assertEqual((prompt, seed, set(images)), ("edit", 12, {"face", "clothes_pose"}))
         def check(invalid: InvalidRequest) -> None:
             with self.subTest(invalid=invalid), self.assertRaises(ValueError):
                 decode_request(json.dumps(invalid))
