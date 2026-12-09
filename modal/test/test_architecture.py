@@ -9,7 +9,7 @@ def test_pydantic_models_are_defined_in_schemes() -> None:
     violations = tuple(
         (path, node.name)
         for path in app_root.rglob("*.py")
-        if "schemes" not in path.relative_to(app_root).parts[:3]
+        if path.name != "schemes.py"
         for node in ast.walk(ast.parse(path.read_text()))
         if isinstance(node, ast.ClassDef)
         and any(
@@ -19,7 +19,7 @@ def test_pydantic_models_are_defined_in_schemes() -> None:
         )
     )
     assert not violations, (
-        f"Pydantic BaseModel classes must be in app/domains/*/schemes/: {violations}"
+        f"Pydantic BaseModel classes must be in app/domains/*/schemes.py: {violations}"
     )
 
 
@@ -28,7 +28,7 @@ def test_external_data_uses_scheme_models() -> None:
     violations = tuple(
         (path.relative_to(app_root), node.lineno)
         for path in app_root.rglob("*.py")
-        if "schemes" not in path.relative_to(app_root).parts[:3]
+        if path.name != "schemes.py"
         for node in ast.walk(ast.parse(path.read_text()))
         if (
             isinstance(node, ast.Call)
@@ -69,5 +69,5 @@ def test_external_data_uses_scheme_models() -> None:
         )
     )
     assert not violations, (
-        f"外部データは schemes/ のモデルで model_validate する: {violations}"
+        f"外部データは schemes.py のモデルで model_validate する: {violations}"
     )

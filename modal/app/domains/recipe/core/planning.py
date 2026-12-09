@@ -3,8 +3,8 @@ import binascii
 
 from pydantic import ValidationError
 
-from app.domains.comfy.schemes.request import GenerateRequest
-from app.domains.recipe.schemes.definition import (
+from app.domains.comfy.schemes import GenerateRequest
+from app.domains.recipe.schemes import (
     Recipe,
     RecipeNode,
     parse_recipe,

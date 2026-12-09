@@ -10,7 +10,7 @@ import time
 from pathlib import Path
 
 from app.main import ComfyExecutor, app
-from app.domains.workflow.schemes.document import WorkflowSlots
+from app.domains.workflow.schemes import WorkflowSlots
 
 ROOT = Path(__file__).resolve().parent.parent
 FIXTURES = sorted((ROOT / "test" / "fixtures").glob("image_*.png"))

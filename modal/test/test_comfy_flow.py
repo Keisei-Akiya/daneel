@@ -11,8 +11,8 @@ from app.domains.comfy.clients import api as comfy
 from app.domains.comfy.core.graph import build_workflow
 from app.domains.comfy.core.request import decode_request
 from app.domains.comfy.core.result import extract_image
-from app.domains.comfy.schemes.history import HistoryEntry
-from app.domains.workflow.schemes.document import WorkflowData
+from app.domains.comfy.schemes import HistoryEntry
+from app.domains.workflow.schemes import WorkflowData
 
 PNG = b"\x89PNG\r\n\x1a\nmock"
 

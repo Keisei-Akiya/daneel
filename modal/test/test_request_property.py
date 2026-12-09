@@ -7,7 +7,7 @@ from hypothesis import given
 from hypothesis import strategies as st
 
 from app.domains.comfy.core.request import MAX_IMAGE_BYTES, decode_request
-from app.domains.comfy.schemes.request import GenerateRequest
+from app.domains.comfy.schemes import GenerateRequest
 
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 

@@ -5,7 +5,7 @@ import re
 
 from pydantic import JsonValue
 
-from app.domains.workflow.schemes.document import (
+from app.domains.workflow.schemes import (
     GraphInputs,
     GraphNode,
     SlotTarget,
@@ -28,7 +28,7 @@ def _target(graph: WorkflowGraph, target: SlotTarget) -> tuple[str, str]:
 
 
 def validate_workflow_data(graph: object, slots: object) -> WorkflowData:
-    from app.domains.workflow.schemes.document import parse_workflow_data
+    from app.domains.workflow.schemes import parse_workflow_data
 
     try:
         return parse_workflow_data(graph, slots)

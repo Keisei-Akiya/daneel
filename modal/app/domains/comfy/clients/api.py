@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import TypeAlias
 
 from app.domains.comfy.core.request import MAX_IMAGE_BYTES
-from app.domains.workflow.schemes.document import (
+from app.domains.workflow.schemes import (
     WORKFLOW_NAME_PATTERN,
     WorkflowData,
     parse_slot_mapping,

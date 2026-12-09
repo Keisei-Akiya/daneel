@@ -5,7 +5,7 @@ import binascii
 
 from pydantic import ValidationError
 
-from app.domains.comfy.schemes.request import GenerateRequest
+from app.domains.comfy.schemes import GenerateRequest
 
 MAX_IMAGE_BYTES = 8 * 1024 * 1024
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"

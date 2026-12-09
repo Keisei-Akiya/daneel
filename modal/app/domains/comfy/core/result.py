@@ -3,7 +3,7 @@
 import re
 from collections.abc import Mapping
 
-from app.domains.comfy.schemes.history import HistoryEntry
+from app.domains.comfy.schemes import HistoryEntry
 
 
 def check_prompt_id(prompt_id: object) -> str:
