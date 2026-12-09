@@ -7,17 +7,19 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Protocol, TypeAlias, cast
 
-from app.clients import comfy
-from app.clients.comfy import JsonValue
-from app.clients.process import ensure_comfy
-from app.clients.volume import ensure_comfy_models
-from app.core.comfy import build_workflow, check_prompt_id, decode_request, extract_image, is_png
-from app.core.recipe import comfy_request
-from app.schemes.comfy_api import HistoryResponse
+from pydantic import JsonValue
+
+from app.domains.comfy.clients import api as comfy
+from app.domains.comfy.core.graph import build_workflow
+from app.domains.comfy.core.request import decode_request, is_png
+from app.domains.comfy.core.result import check_prompt_id, extract_image
+from app.domains.comfy.schemes.history import HistoryResponse
 
 
 class ImagePipeline(Protocol):
-    def __call__(self, prompt: str, *, num_inference_steps: int, generator: object) -> "ImageResult": ...
+    def __call__(
+        self, prompt: str, *, num_inference_steps: int, generator: object
+    ) -> "ImageResult": ...
 
 
 class ImageResult(Protocol):
@@ -77,9 +79,18 @@ def upload_and_generate(
         return result
 
     try:
-        tuple(map(lambda pair: comfy.upload_image(pair[1], pair[0], remaining()), zip(names, images.values(), strict=True)))
-        prompt_id = check_prompt_id(comfy.submit_prompt(cast(JsonValue, graph), remaining()))
-        ticks = itertools.takewhile(lambda _: time.monotonic() < deadline, itertools.count())
+        tuple(
+            map(
+                lambda pair: comfy.upload_image(pair[1], pair[0], remaining()),
+                zip(names, images.values(), strict=True),
+            )
+        )
+        prompt_id = check_prompt_id(
+            comfy.submit_prompt(cast(JsonValue, graph), remaining())
+        )
+        ticks = itertools.takewhile(
+            lambda _: time.monotonic() < deadline, itertools.count()
+        )
         found = next(filter(None, map(poll, ticks)), None)
         if found is None:
             raise TimeoutError("ComfyUI generation timed out")
@@ -88,25 +99,3 @@ def upload_and_generate(
         tuple(map(comfy.unlink, (*paths, *produced)))
         if prompt_id:
             comfy.delete_history(prompt_id)
-
-
-def run_comfy(workflow: JsonValue) -> bytes:
-    request = comfy_request(workflow)
-    ensure_comfy_models()
-    proc = ensure_comfy()
-    return upload_and_generate(request.model_dump_json(), process_alive=lambda: proc.poll() is None)
-
-
-def run_text_to_image(pipe: ImagePipeline, plan: dict[str, str | int]) -> bytes:
-    import torch
-
-    seed = plan["seed"]
-    prompt = plan["prompt"]
-    steps = plan["steps"]
-    if not isinstance(seed, int) or not isinstance(prompt, str) or not isinstance(steps, int):
-        raise TypeError("generation plan has invalid field types")
-    generator = torch.Generator("cuda").manual_seed(seed)
-    image = pipe(prompt, num_inference_steps=steps, generator=generator).images[0]
-    buffer = io.BytesIO()
-    image.save(buffer, format="PNG")
-    return buffer.getvalue()

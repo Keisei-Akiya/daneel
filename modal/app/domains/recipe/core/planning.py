@@ -3,8 +3,13 @@ import binascii
 
 from pydantic import ValidationError
 
-from app.schemes.comfy_request import GenerateRequest
-from app.schemes.recipe import Recipe, RecipeNode, parse_recipe, parse_text_to_image_inputs
+from app.domains.comfy.schemes.request import GenerateRequest
+from app.domains.recipe.schemes.definition import (
+    Recipe,
+    RecipeNode,
+    parse_recipe,
+    parse_text_to_image_inputs,
+)
 
 ALLOWED_NODE_TYPES = ("text_to_image", "comfy_workflow")
 MAX_IMAGE_BYTES = 8 * 1024 * 1024
@@ -62,7 +67,11 @@ def plan(payload: object) -> dict[str, str | int]:
         inputs = parse_text_to_image_inputs(node.inputs)
     except ValidationError as exc:
         raise RecipeError("text_to_image inputs are invalid") from exc
-    return {"prompt": inputs.prompt, "seed": inputs.seed, "steps": min(inputs.steps, 50)}
+    return {
+        "prompt": inputs.prompt,
+        "seed": inputs.seed,
+        "steps": min(inputs.steps, 50),
+    }
 
 
 def comfy_request(payload: object) -> GenerateRequest:

@@ -6,8 +6,8 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from app.core.comfy import MAX_IMAGE_BYTES, decode_request
-from app.schemes.comfy_request import GenerateRequest
+from app.domains.comfy.core.request import MAX_IMAGE_BYTES, decode_request
+from app.domains.comfy.schemes.request import GenerateRequest
 
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 
@@ -21,7 +21,10 @@ def request(**overrides: object) -> str:
         "workflow": "two_images",
         "prompt": "p",
         "seed": 1,
-        "images": {"image_1": encode(PNG_SIGNATURE + b"a"), "image_2": encode(PNG_SIGNATURE + b"b")},
+        "images": {
+            "image_1": encode(PNG_SIGNATURE + b"a"),
+            "image_2": encode(PNG_SIGNATURE + b"b"),
+        },
     }
     return json.dumps({**base, **overrides})
 
@@ -49,7 +52,11 @@ def test_valid_request_round_trips_to_the_original_images(
     prompt: str, seed: int, image_1: bytes, image_2: bytes
 ) -> None:
     got_prompt, got_seed, _, images = decode_request(
-        request(prompt=prompt, seed=seed, images={"image_1": encode(image_1), "image_2": encode(image_2)})
+        request(
+            prompt=prompt,
+            seed=seed,
+            images={"image_1": encode(image_1), "image_2": encode(image_2)},
+        )
     )
     assert (got_prompt, got_seed) == (prompt.strip(), seed)
     assert images == {"image_1": image_1, "image_2": image_2}
@@ -57,18 +64,26 @@ def test_valid_request_round_trips_to_the_original_images(
 
 @given(st.binary(max_size=64).filter(lambda data: not data.startswith(PNG_SIGNATURE)))
 def test_non_png_image_is_always_rejected(data: bytes) -> None:
-    assert not accepts(request(images={"image_1": encode(data), "image_2": encode(PNG_SIGNATURE)}))
-    assert not accepts(request(images={"image_1": encode(PNG_SIGNATURE), "image_2": encode(data)}))
+    assert not accepts(
+        request(images={"image_1": encode(data), "image_2": encode(PNG_SIGNATURE)})
+    )
+    assert not accepts(
+        request(images={"image_1": encode(PNG_SIGNATURE), "image_2": encode(data)})
+    )
 
 
-@given(st.one_of(st.integers(max_value=-1), st.integers(min_value=0x1_0000_0000_0000_0000)))
+@given(
+    st.one_of(st.integers(max_value=-1), st.integers(min_value=0x1_0000_0000_0000_0000))
+)
 def test_out_of_range_seed_is_always_rejected(seed: int) -> None:
     assert not accepts(request(seed=seed))
 
 
 def test_image_over_the_size_limit_is_rejected() -> None:
     oversized = PNG_SIGNATURE + b"\x00" * MAX_IMAGE_BYTES
-    assert not accepts(request(images={"image_1": encode(oversized), "image_2": encode(PNG_SIGNATURE)}))
+    assert not accepts(
+        request(images={"image_1": encode(oversized), "image_2": encode(PNG_SIGNATURE)})
+    )
 
 
 def test_workflow_name_syntax_is_rejected() -> None:

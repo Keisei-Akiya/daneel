@@ -7,8 +7,8 @@ Volume at /models/daneel/workflows/<name>.json and <name>.slots.json.
 import modal
 from pydantic import JsonValue
 
-from app.core.recipe import output_node, plan
-from app.services.generate import run_comfy, run_text_to_image
+from app.domains.recipe.core.planning import output_node, plan
+from app.domains.recipe.services.run import run_comfy, run_text_to_image
 
 app = modal.App("daneel-exec")
 models = modal.Volume.from_name("daneel-models", create_if_missing=True)
@@ -19,7 +19,14 @@ LOCAL_DIR = f"{MODELS}/sdxl-base-1.0"
 
 image = (
     modal.Image.debian_slim(python_version="3.12")
-    .pip_install("torch", "diffusers", "transformers", "accelerate", "safetensors", "huggingface_hub")
+    .pip_install(
+        "torch",
+        "diffusers",
+        "transformers",
+        "accelerate",
+        "safetensors",
+        "huggingface_hub",
+    )
     .add_local_python_source("app")
 )
 comfy_image = (
@@ -42,13 +49,21 @@ def fetch_models() -> None:
     snapshot_download(
         REPO,
         local_dir=LOCAL_DIR,
-        allow_patterns=["model_index.json", "*/config.json", "scheduler/*.json", "tokenizer*/*", "*.fp16.safetensors"],
+        allow_patterns=[
+            "model_index.json",
+            "*/config.json",
+            "scheduler/*.json",
+            "tokenizer*/*",
+            "*.fp16.safetensors",
+        ],
         ignore_patterns=["*.onnx*", "*.ckpt", "sd_xl_*"],
     )
     models.commit()
 
 
-@app.cls(image=image, gpu="A10", volumes={MODELS: models}, timeout=600, scaledown_window=60)
+@app.cls(
+    image=image, gpu="A10", volumes={MODELS: models}, timeout=600, scaledown_window=60
+)
 class Executor:
     @modal.enter()
     def load(self) -> None:
@@ -70,7 +85,14 @@ def comfy_runner(workflow: dict[str, JsonValue]) -> bytes:
     return ComfyExecutor().run.remote(workflow)
 
 
-@app.cls(image=comfy_image, gpu="L40S", volumes={MODELS: comfy_models}, timeout=600, scaledown_window=30, max_containers=1)
+@app.cls(
+    image=comfy_image,
+    gpu="L40S",
+    volumes={MODELS: comfy_models},
+    timeout=600,
+    scaledown_window=30,
+    max_containers=1,
+)
 class ComfyExecutor:
     @modal.method()
     def run(self, workflow: dict) -> bytes:

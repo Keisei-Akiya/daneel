@@ -4,11 +4,13 @@ from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
 
-from app.schemes.workflow import MAX_IMAGE_SLOTS, WORKFLOW_NAME_PATTERN
+from app.domains.workflow.schemes.document import MAX_IMAGE_SLOTS, WORKFLOW_NAME_PATTERN
 
 WorkflowIdentifier = Annotated[str, StringConstraints(pattern=WORKFLOW_NAME_PATTERN)]
 PromptText = Annotated[str, StringConstraints(min_length=1, max_length=4000)]
-ImageData = Annotated[str, StringConstraints(max_length=((8 * 1024 * 1024 + 2) // 3) * 4)]
+ImageData = Annotated[
+    str, StringConstraints(max_length=((8 * 1024 * 1024 + 2) // 3) * 4)
+]
 
 
 class GenerateRequest(BaseModel):
@@ -17,7 +19,10 @@ class GenerateRequest(BaseModel):
     workflow: WorkflowIdentifier
     prompt: PromptText
     seed: Annotated[int, Field(ge=0, le=0xFFFFFFFFFFFFFFFF)]
-    images: Annotated[dict[WorkflowIdentifier, ImageData], Field(min_length=1, max_length=MAX_IMAGE_SLOTS)]
+    images: Annotated[
+        dict[WorkflowIdentifier, ImageData],
+        Field(min_length=1, max_length=MAX_IMAGE_SLOTS),
+    ]
 
     @field_validator("prompt")
     @classmethod

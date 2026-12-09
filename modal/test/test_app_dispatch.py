@@ -12,7 +12,18 @@ TEXT_WORKFLOW = {
     "output": {"node": "generate", "output": "image"},
 }
 COMFY_WORKFLOW = {
-    "nodes": [{"id": "edit", "type": "comfy_workflow", "inputs": {"workflow": "two_images", "prompt": "edit", "seed": 0, "images": {"image_1": "", "image_2": ""}}}],
+    "nodes": [
+        {
+            "id": "edit",
+            "type": "comfy_workflow",
+            "inputs": {
+                "workflow": "two_images",
+                "prompt": "edit",
+                "seed": 0,
+                "images": {"image_1": "", "image_2": ""},
+            },
+        }
+    ],
     "output": {"node": "edit", "output": "image"},
 }
 
@@ -28,8 +39,22 @@ class ExecutorDispatchTests(unittest.TestCase):
         def stub(method: str) -> None:
             setattr(image_builder, method, builder_method)
 
-        tuple(map(stub, ("apt_install", "pip_install", "run_commands", "add_local_file", "add_local_python_source")))
-        fake_app = SimpleNamespace(function=lambda **kwargs: lambda fn: fn, cls=lambda **kwargs: lambda value: value)
+        tuple(
+            map(
+                stub,
+                (
+                    "apt_install",
+                    "pip_install",
+                    "run_commands",
+                    "add_local_file",
+                    "add_local_python_source",
+                ),
+            )
+        )
+        fake_app = SimpleNamespace(
+            function=lambda **kwargs: lambda fn: fn,
+            cls=lambda **kwargs: lambda value: value,
+        )
         modal = SimpleNamespace(
             App=lambda *args, **kwargs: fake_app,
             Volume=SimpleNamespace(from_name=lambda *args, **kwargs: object()),
@@ -43,18 +68,30 @@ class ExecutorDispatchTests(unittest.TestCase):
         cls.modal_patch.start()
         sys.path.insert(0, str(Path(__file__).parent.parent))
         from app import main
+
         cls.app = main
 
     @classmethod
     def tearDownClass(cls) -> None:
         cls.modal_patch.stop()
         sys.path.pop(0)
-        tuple(map(sys.modules.pop, [name for name in sys.modules if name == "app" or name.startswith("app.")]))
+        tuple(
+            map(
+                sys.modules.pop,
+                [
+                    name
+                    for name in sys.modules
+                    if name == "app" or name.startswith("app.")
+                ],
+            )
+        )
 
     def test_comfy_output_dispatches_to_comfy_executor(self) -> None:
         expected = b"comfy image"
         with patch.object(self.app, "comfy_runner", return_value=expected) as runner:
-            result = cast("Callable[..., bytes]", self.app.Executor.run)(object(), COMFY_WORKFLOW)
+            result = cast("Callable[..., bytes]", self.app.Executor.run)(
+                object(), COMFY_WORKFLOW
+            )
             self.assertEqual(result, expected)
             runner.assert_called_once_with(COMFY_WORKFLOW)
 
@@ -70,10 +107,15 @@ class ExecutorDispatchTests(unittest.TestCase):
 
         def pipeline(*args: object, **kwargs: object) -> object:
             return type("Result", (), {"images": [fake_image]})()
-        torch = SimpleNamespace(Generator=lambda device: SimpleNamespace(manual_seed=lambda seed: seed))
+
+        torch = SimpleNamespace(
+            Generator=lambda device: SimpleNamespace(manual_seed=lambda seed: seed)
+        )
         executor = SimpleNamespace(pipe=pipeline)
         with patch.dict("sys.modules", {"torch": torch}):
-            result = cast("Callable[..., bytes]", self.app.Executor.run)(executor, TEXT_WORKFLOW)
+            result = cast("Callable[..., bytes]", self.app.Executor.run)(
+                executor, TEXT_WORKFLOW
+            )
         self.assertEqual(result, b"text image")
         self.assertEqual(fake_image.format, "PNG")
 

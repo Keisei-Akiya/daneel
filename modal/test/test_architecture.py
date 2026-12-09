@@ -9,7 +9,7 @@ def test_pydantic_models_are_defined_in_schemes() -> None:
     violations = tuple(
         (path, node.name)
         for path in app_root.rglob("*.py")
-        if "schemes" not in path.relative_to(app_root).parts
+        if "schemes" not in path.relative_to(app_root).parts[:3]
         for node in ast.walk(ast.parse(path.read_text()))
         if isinstance(node, ast.ClassDef)
         and any(
@@ -18,7 +18,9 @@ def test_pydantic_models_are_defined_in_schemes() -> None:
             for base in node.bases
         )
     )
-    assert not violations, f"Pydantic BaseModel classes must be in app/schemes/: {violations}"
+    assert not violations, (
+        f"Pydantic BaseModel classes must be in app/domains/*/schemes/: {violations}"
+    )
 
 
 def test_external_data_uses_scheme_models() -> None:
@@ -26,7 +28,7 @@ def test_external_data_uses_scheme_models() -> None:
     violations = tuple(
         (path.relative_to(app_root), node.lineno)
         for path in app_root.rglob("*.py")
-        if "schemes" not in path.relative_to(app_root).parts
+        if "schemes" not in path.relative_to(app_root).parts[:3]
         for node in ast.walk(ast.parse(path.read_text()))
         if (
             isinstance(node, ast.Call)
@@ -34,7 +36,10 @@ def test_external_data_uses_scheme_models() -> None:
             and node.func.id == "isinstance"
             and len(node.args) > 1
             and (
-                (isinstance(node.args[1], ast.Name) and node.args[1].id in {"dict", "list"})
+                (
+                    isinstance(node.args[1], ast.Name)
+                    and node.args[1].id in {"dict", "list"}
+                )
                 or (
                     isinstance(node.args[1], ast.Tuple)
                     and any(
@@ -56,7 +61,13 @@ def test_external_data_uses_scheme_models() -> None:
             and node.slice.elts[1].id == "object"
         )
         or (isinstance(node, ast.Name) and node.id == "Any")
-        or (isinstance(node, ast.Attribute) and node.attr == "Any" and isinstance(node.value, ast.Name) and node.value.id == "typing")
+        or (
+            isinstance(node, ast.Attribute)
+            and node.attr == "Any"
+            and isinstance(node.value, ast.Name)
+            and node.value.id == "typing"
+        )
     )
-    assert not violations, f"外部データは schemes/ のモデルで model_validate する: {violations}"
-
+    assert not violations, (
+        f"外部データは schemes/ のモデルで model_validate する: {violations}"
+    )

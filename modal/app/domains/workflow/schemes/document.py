@@ -2,14 +2,32 @@
 
 from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    StringConstraints,
+    field_validator,
+    model_validator,
+)
 
 MAX_IMAGE_SLOTS = 4
 WORKFLOW_NAME_PATTERN = r"^[a-z0-9_-]{1,64}$"
-ALLOWED_CLASS_TYPES = frozenset({
-    "UNETLoader", "CLIPLoader", "VAELoader", "ModelSamplingAuraFlow", "CFGNorm",
-    "LoadImage", "VAEEncode", "TextEncodeQwenImageEditPlus", "KSampler", "VAEDecode", "SaveImage",
-})
+ALLOWED_CLASS_TYPES = frozenset(
+    {
+        "UNETLoader",
+        "CLIPLoader",
+        "VAELoader",
+        "ModelSamplingAuraFlow",
+        "CFGNorm",
+        "LoadImage",
+        "VAEEncode",
+        "TextEncodeQwenImageEditPlus",
+        "KSampler",
+        "VAEDecode",
+        "SaveImage",
+    }
+)
 WorkflowName = Annotated[str, StringConstraints(pattern=WORKFLOW_NAME_PATTERN)]
 
 
@@ -39,7 +57,9 @@ class WorkflowSlots(BaseModel):
 
     prompt: SlotTarget
     seed: SlotTarget
-    images: Annotated[dict[WorkflowName, SlotTarget], Field(min_length=1, max_length=MAX_IMAGE_SLOTS)]
+    images: Annotated[
+        dict[WorkflowName, SlotTarget], Field(min_length=1, max_length=MAX_IMAGE_SLOTS)
+    ]
 
     @model_validator(mode="after")
     def targets_are_unique(self) -> "WorkflowSlots":
@@ -59,8 +79,14 @@ class WorkflowData(BaseModel):
         graph_values = graph.model_extra or {}
         if not graph_values:
             raise ValueError("ComfyUI workflow graph is invalid")
-        nodes = tuple(GraphNode.model_validate(value) for value in graph_values.values())
-        if any(node.model_extra is None or node.model_extra.get("class_type") not in ALLOWED_CLASS_TYPES for node in nodes):
+        nodes = tuple(
+            GraphNode.model_validate(value) for value in graph_values.values()
+        )
+        if any(
+            node.model_extra is None
+            or node.model_extra.get("class_type") not in ALLOWED_CLASS_TYPES
+            for node in nodes
+        ):
             raise ValueError("ComfyUI workflow contains a disallowed class_type")
         return graph
 
