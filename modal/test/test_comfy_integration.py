@@ -1,0 +1,53 @@
+import base64
+import os
+import struct
+import zlib
+
+import modal
+import pytest
+
+pytestmark = pytest.mark.skipif(
+    os.environ.get("DANEEL_MODAL_INTEGRATION") != "1",
+    reason="set DANEEL_MODAL_INTEGRATION=1 to run against deployed Modal (GPU cost)",
+)
+
+PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
+
+
+def chunk(kind: bytes, data: bytes) -> bytes:
+    return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
+
+
+def solid_png(size: int, rgb: tuple[int, int, int]) -> bytes:
+    row = b"\x00" + bytes(rgb) * size
+    header = struct.pack(">IIBBBBB", size, size, 8, 2, 0, 0, 0)
+    return PNG_SIGNATURE + chunk(b"IHDR", header) + chunk(b"IDAT", zlib.compress(row * size)) + chunk(b"IEND", b"")
+
+
+def encode(data: bytes) -> str:
+    return base64.b64encode(data).decode()
+
+
+def workflow(face: bytes, clothes_pose: bytes) -> dict[str, object]:
+    inputs = {
+        "workflow": "face_clothes_pose",
+        "prompt": "test",
+        "seed": 1,
+        "face": encode(face),
+        "clothes_pose": encode(clothes_pose),
+    }
+    return {"nodes": [{"id": "n1", "type": "comfy_workflow", "inputs": inputs}], "output": {"node": "n1"}}
+
+
+def test_two_images_in_produce_a_decodable_png() -> None:
+    executor = modal.Cls.from_name("daneel-exec", "ComfyExecutor")()
+    out = executor.run.remote(workflow(solid_png(512, (200, 160, 140)), solid_png(512, (40, 60, 160))))
+    assert out.startswith(PNG_SIGNATURE)
+    width, height = struct.unpack(">II", out[16:24])
+    assert width > 0 and height > 0
+
+
+def test_invalid_image_is_rejected_without_generation() -> None:
+    executor = modal.Cls.from_name("daneel-exec", "ComfyExecutor")()
+    with pytest.raises(Exception, match="PNG|base64"):
+        executor.run.remote(workflow(b"not a png", solid_png(64, (0, 0, 0))))
