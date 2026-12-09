@@ -1,3 +1,5 @@
+import re
+
 ALLOWED_NODE_TYPES = ("text_to_image", "comfy_workflow")
 
 
@@ -70,17 +72,19 @@ def comfy_request(workflow: dict[str, object]) -> dict[str, object]:
     if node.get("type") != "comfy_workflow":
         raise RecipeError("output node must be comfy_workflow")
     inputs = node.get("inputs")
-    expected = {"workflow", "prompt", "seed", "face", "clothes_pose"}
-    if not isinstance(inputs, dict) or set(inputs) != expected:
-        raise RecipeError("comfy_workflow inputs must be workflow, prompt, seed, face, clothes_pose")
-    if inputs["workflow"] != "face_clothes_pose":
+    if not isinstance(inputs, dict) or set(inputs) != {"workflow", "prompt", "seed", "images"}:
+        raise RecipeError("comfy_workflow inputs must be workflow, prompt, seed, images")
+
+    if not isinstance(inputs["workflow"], str) or not re.fullmatch(r"[a-z0-9_-]{1,64}", inputs["workflow"]):
         raise RecipeError("unsupported comfy_workflow identifier")
-    if not isinstance(inputs["prompt"], str) or not inputs["prompt"].strip():
+    if not isinstance(inputs["prompt"], str) or not inputs["prompt"].strip() or len(inputs["prompt"]) > 4000:
         raise RecipeError("prompt is required")
     if isinstance(inputs["seed"], bool) or not isinstance(inputs["seed"], int) or not 0 <= inputs["seed"] <= 0xFFFFFFFFFFFFFFFF:
         raise RecipeError("seed must be an unsigned 64-bit integer")
-    def check(role: str) -> None:
-        _check_image(role, inputs[role])
-
-    tuple(map(check, ("face", "clothes_pose")))
-    return {"workflow": inputs["workflow"], "prompt": inputs["prompt"].strip(), "seed": inputs["seed"], "face": inputs["face"], "clothes_pose": inputs["clothes_pose"]}
+    images = inputs["images"]
+    if not isinstance(images, dict) or not 1 <= len(images) <= 4:
+        raise RecipeError("image slots are invalid")
+    if any(not isinstance(slot, str) or not re.fullmatch(r"[a-z0-9_-]{1,64}", slot) for slot in images):
+        raise RecipeError("image slot name is invalid")
+    tuple(map(lambda item: _check_image(item[0], item[1]), images.items()))
+    return {"workflow": inputs["workflow"], "prompt": inputs["prompt"].strip(), "seed": inputs["seed"], "images": images}

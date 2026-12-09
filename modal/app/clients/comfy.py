@@ -8,18 +8,25 @@ import uuid
 from pathlib import Path
 from typing import TypeAlias
 
-from app.core.comfy import MAX_IMAGE_BYTES
+from app.core.comfy import MAX_IMAGE_BYTES, WORKFLOW_NAME, WorkflowData, validate_workflow_data
+
+MODELS_ROOT = "/models"
 
 JsonValue: TypeAlias = None | bool | int | float | str | list["JsonValue"] | dict[str, "JsonValue"]
 
 BASE_URL = "http://127.0.0.1:8188"
 COMFY_INPUT = Path("/root/comfy/input")
 COMFY_OUTPUT = Path("/root/comfy/output")
-TEMPLATE_PATH = Path(__file__).parent.parent / "assets" / "workflow_api_2_images.json"
+WORKFLOW_ROOT = Path(MODELS_ROOT) / "daneel" / "workflows"
 
 
-def load_template() -> JsonValue:
-    return json.loads(TEMPLATE_PATH.read_text())
+def load_workflow(name: str, root: Path | None = None) -> WorkflowData:
+    if not WORKFLOW_NAME.fullmatch(name):
+        raise ValueError("unsupported workflow identifier")
+    workflow_root = root or WORKFLOW_ROOT
+    graph = json.loads((workflow_root / f"{name}.json").read_text())
+    slots = json.loads((workflow_root / f"{name}.slots.json").read_text())
+    return validate_workflow_data(graph, slots)
 
 
 def unlink(path: Path | None) -> None:

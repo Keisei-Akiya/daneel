@@ -12,22 +12,12 @@ from app.clients import comfy
 from app.clients.comfy import JsonValue
 from app.clients.process import ensure_comfy
 from app.clients.volume import ensure_comfy_models
-from app.core.comfy import (
-    CLOTHES_POSE_FILENAME,
-    FACE_FILENAME,
-    HistoryEntry,
-    build_workflow,
-    check_prompt_id,
-    decode_request,
-    extract_image,
-    is_png,
-)
+from app.core.comfy import HistoryEntry, build_workflow, check_prompt_id, decode_request, extract_image, is_png
 from app.core.recipe import comfy_request
 
+
 class ImagePipeline(Protocol):
-    def __call__(
-        self, prompt: str, *, num_inference_steps: int, generator: object
-    ) -> "ImageResult": ...
+    def __call__(self, prompt: str, *, num_inference_steps: int, generator: object) -> "ImageResult": ...
 
 
 class ImageResult(Protocol):
@@ -39,8 +29,6 @@ class Image(Protocol):
 
 
 ProcessAlive: TypeAlias = Callable[[], bool]
-Workflow: TypeAlias = dict[str, dict[str, dict[str, object]]]
-
 TOTAL_SECONDS = 540
 CALL_CAP_SECONDS = 30
 
@@ -51,8 +39,11 @@ def upload_and_generate(
     deadline: float | None = None,
     process_alive: ProcessAlive = lambda: True,
 ) -> bytes:
-    prompt, seed, images = decode_request(raw)
-    graph = build_workflow(cast(Workflow, comfy.load_template()), prompt, seed)
+    prompt, seed, workflow_name, images = decode_request(raw)
+    data = comfy.load_workflow(workflow_name)
+    graph = build_workflow(data, prompt, seed, images)
+    names = tuple(f"daneel-{slot}.png" for slot in images)
+    paths = tuple(comfy.COMFY_INPUT / name for name in names)
     deadline = deadline or time.monotonic() + TOTAL_SECONDS
 
     def remaining(cap: float = CALL_CAP_SECONDS) -> float:
@@ -61,8 +52,6 @@ def upload_and_generate(
             raise TimeoutError("ComfyUI invocation deadline exceeded")
         return seconds
 
-    names = (FACE_FILENAME, CLOTHES_POSE_FILENAME)
-    paths = tuple(comfy.COMFY_INPUT / name for name in names)
     produced: list[Path] = []
     prompt_id: str | None = None
 
@@ -87,7 +76,7 @@ def upload_and_generate(
         return result
 
     try:
-        tuple(map(lambda image, name: comfy.upload_image(image, name, remaining()), images.values(), names))
+        tuple(map(lambda pair: comfy.upload_image(pair[1], pair[0], remaining()), zip(names, images.values(), strict=True)))
         prompt_id = check_prompt_id(comfy.submit_prompt(cast(JsonValue, graph), remaining()))
         ticks = itertools.takewhile(lambda _: time.monotonic() < deadline, itertools.count())
         found = next(filter(None, map(poll, ticks)), None)

@@ -12,7 +12,7 @@ TEXT_WORKFLOW = {
     "output": {"node": "generate", "output": "image"},
 }
 COMFY_WORKFLOW = {
-    "nodes": [{"id": "edit", "type": "comfy_workflow", "inputs": {"workflow": "face_clothes_pose", "prompt": "edit", "seed": 0, "face": "", "clothes_pose": ""}}],
+    "nodes": [{"id": "edit", "type": "comfy_workflow", "inputs": {"workflow": "face_clothes_pose", "prompt": "edit", "seed": 0, "images": {"face": "", "clothes_pose": ""}}}],
     "output": {"node": "edit", "output": "image"},
 }
 

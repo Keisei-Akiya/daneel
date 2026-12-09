@@ -1,4 +1,8 @@
-from pathlib import Path
+"""ComfyUI workflows.
+
+Copy a seeded workflow graph and its .slots.json mapping into the hermes-models
+Volume at /models/daneel/workflows/<name>.json and <name>.slots.json.
+"""
 
 import modal
 
@@ -9,7 +13,6 @@ app = modal.App("daneel-exec")
 models = modal.Volume.from_name("daneel-models", create_if_missing=True)
 comfy_models = modal.Volume.from_name("hermes-models")
 MODELS = "/models"
-TEMPLATE = Path(__file__).parent / "assets" / "workflow_api_2_images.json"
 REPO = "stabilityai/stable-diffusion-xl-base-1.0"
 LOCAL_DIR = f"{MODELS}/sdxl-base-1.0"
 
@@ -27,7 +30,6 @@ comfy_image = (
         "git -C /root/comfy checkout --detach 63e5bf594339f676b4b15e072529873e3448409e",
         "pip install -r /root/comfy/requirements.txt",
     )
-    .add_local_file(str(TEMPLATE), remote_path="/root/app/assets/workflow_api_2_images.json")
     .add_local_python_source("app")
 )
 

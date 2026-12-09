@@ -1,0 +1,20 @@
+{
+  "prompt": {
+    "node": "111",
+    "input": "prompt"
+  },
+  "seed": {
+    "node": "3",
+    "input": "seed"
+  },
+  "images": {
+    "face": {
+      "node": "78",
+      "input": "image"
+    },
+    "clothes_pose": {
+      "node": "79",
+      "input": "image"
+    }
+  }
+}

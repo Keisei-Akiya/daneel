@@ -28,20 +28,19 @@ def encode(data: bytes) -> str:
     return base64.b64encode(data).decode()
 
 
-def workflow(face: bytes, clothes_pose: bytes) -> dict[str, object]:
+def workflow(name: str, slots: dict[str, bytes]) -> dict[str, object]:
     inputs = {
-        "workflow": "face_clothes_pose",
+        "workflow": name,
         "prompt": "test",
         "seed": 1,
-        "face": encode(face),
-        "clothes_pose": encode(clothes_pose),
+        "images": {name: encode(image) for name, image in slots.items()},
     }
     return {"nodes": [{"id": "n1", "type": "comfy_workflow", "inputs": inputs}], "output": {"node": "n1"}}
 
 
 def test_two_images_in_produce_a_decodable_png() -> None:
     executor = modal.Cls.from_name("daneel-exec", "ComfyExecutor")()
-    out = executor.run.remote(workflow(solid_png(512, (200, 160, 140)), solid_png(512, (40, 60, 160))))
+    out = executor.run.remote(workflow("face_clothes_pose", {"face": solid_png(512, (200, 160, 140)), "clothes_pose": solid_png(512, (40, 60, 160))}))
     assert out.startswith(PNG_SIGNATURE)
     width, height = struct.unpack(">II", out[16:24])
     assert width > 0 and height > 0
@@ -50,4 +49,4 @@ def test_two_images_in_produce_a_decodable_png() -> None:
 def test_invalid_image_is_rejected_without_generation() -> None:
     executor = modal.Cls.from_name("daneel-exec", "ComfyExecutor")()
     with pytest.raises(Exception, match="PNG|base64"):
-        executor.run.remote(workflow(b"not a png", solid_png(64, (0, 0, 0))))
+        executor.run.remote(workflow("face_clothes_pose", {"face": b"not a png", "clothes_pose": solid_png(64, (0, 0, 0))}))
