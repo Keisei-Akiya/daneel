@@ -31,4 +31,8 @@ jobs:
       - uses: jdx/mise-action@v2
       - run: aube ci
       - run: bunx --bun playwright install --with-deps chromium
+      - run: |
+          find node_modules/.aube -maxdepth 4 -name workerd -path "*bin*" | head
+          npx workerd --version || true
+          timeout 40 node node_modules/vite/bin/vite.js dev --port 3000 --debug 2>&1 | tail -60 || true
       - run: bunx --bun playwright test
