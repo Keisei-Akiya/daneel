@@ -22,3 +22,13 @@ jobs:
       - run: aube run lint
       - run: bun src/scripts/test-workers-compat.ts
       - run: aube run build
+
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jdx/mise-action@v2
+      - run: aube ci
+      - run: bunx --bun playwright install --with-deps chromium
+      - run: bunx --bun playwright test
