@@ -19,13 +19,10 @@ export const defineTable = <N extends string, T extends Record<string, any>>(
   name: N,
   columns: Own<T>,
   extra?: (table: any) => any[],
-) =>
-  sqliteTable(name, { ...baseColumns, ...columns } as typeof baseColumns & T, extra);
+) => sqliteTable(name, { ...baseColumns, ...columns } as typeof baseColumns & T, extra);
 
 export const oneOf = (name: string, column: unknown, values: readonly string[]) =>
   check(
     name,
-    sql`${column} IN (${sql.raw(
-      values.map((v) => `'${v.replaceAll("'", "''")}'`).join(", "),
-    )})`,
+    sql`${column} IN (${sql.raw(values.map((v) => `'${v.replaceAll("'", "''")}'`).join(", "))})`,
   );
