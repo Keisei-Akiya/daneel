@@ -504,7 +504,9 @@ export default function IndexPage(props: Props & { view?: View; threadId?: strin
                       headers: { "content-type": "application/json" },
                       body: await file.text(),
                     }).catch(() => null);
-                    const json = res ? await res.json().catch(() => ({})) : {};
+                    const json: { name?: string; issues?: string[]; error?: string } = res
+                      ? await res.json().catch(() => ({}))
+                      : {};
                     setRecipeStatus(
                       res?.ok
                         ? `登録しました: ${json.name}`
