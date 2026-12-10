@@ -1,0 +1,1 @@
+ALTER TABLE `recipes` ADD `validation` integer DEFAULT 1 NOT NULL;

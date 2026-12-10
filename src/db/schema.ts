@@ -1,5 +1,7 @@
-import { text } from "void/schema-d1";
+import { sql } from "void/db";
+import { check, integer, text } from "void/schema-d1";
 import { JOB_KINDS, JOB_STATUSES } from "@/api/domains/job/cores/job";
+import { INVALID, VALID } from "@/api/domains/imagine/cores/recipe-store";
 import { defineTable, oneOf } from "./columns";
 
 export const jobs = defineTable(
@@ -23,7 +25,12 @@ export const artifacts = defineTable("artifacts", {
   storageKey: text("storage_key").notNull(),
 });
 
-export const recipes = defineTable("recipes", {
-  name: text("name").notNull().unique(),
-  body: text("body").notNull(),
-});
+export const recipes = defineTable(
+  "recipes",
+  {
+    name: text("name").notNull().unique(),
+    body: text("body").notNull(),
+    validation: integer("validation").notNull().default(VALID),
+  },
+  () => [check("recipes_validation_check", sql.raw(`"validation" IN (${INVALID}, ${VALID})`))],
+);
