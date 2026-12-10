@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { fromStored, toStored } from "../src/api/domains/imagine/cores/recipe-store";
+import { fromStored, toStored } from "../../../../../src/api/domains/imagine/cores/recipe-store";
 
 const valid = {
   name: "r",

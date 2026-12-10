@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { MAX_ARTIFACT_BYTES, checkUpload } from "../src/api/domains/artifact/cores/upload-policy";
+import { MAX_ARTIFACT_BYTES, checkUpload } from "../../../../../src/api/domains/artifact/cores/upload-policy";
 
 test("許可した型と上限内だけ通す", () => {
   expect(checkUpload("10", "image/png")).toBe("ok");

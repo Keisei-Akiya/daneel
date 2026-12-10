@@ -40,6 +40,7 @@ export default function IndexPage(props: Props & { view?: View; threadId?: strin
   };
   const view = () => props.view ?? "chat";
   const [backdrop, setBackdrop] = createSignal(false);
+  const [recipeStatus, setRecipeStatus] = createSignal("");
   let menu!: HTMLButtonElement;
   let newChat!: HTMLButtonElement;
   let side!: HTMLElement;
@@ -488,6 +489,34 @@ export default function IndexPage(props: Props & { view?: View; threadId?: strin
                     )}
                   </For>
                 </fieldset>
+                <p class="settings-intro">Recipe</p>
+                <input
+                  type="file"
+                  accept="application/json,.json"
+                  aria-label="Recipe JSON"
+                  onChange={async (e) => {
+                    const input = e.currentTarget;
+                    const file = input.files?.[0];
+                    if (!file) return;
+                    setRecipeStatus("送信中");
+                    const res = await fetch("/api/recipes", {
+                      method: "PUT",
+                      headers: { "content-type": "application/json" },
+                      body: await file.text(),
+                    }).catch(() => null);
+                    type RecipePutResponse = { name?: string; issues?: string[]; error?: string };
+                    const json = (
+                      res ? await res.json().catch(() => ({})) : {}
+                    ) as RecipePutResponse;
+                    setRecipeStatus(
+                      res?.ok
+                        ? `登録しました: ${json.name}`
+                        : `失敗: ${(json.issues ?? [json.error ?? "通信エラー"]).join(" / ")}`,
+                    );
+                    input.value = "";
+                  }}
+                />
+                <p role="status">{recipeStatus()}</p>
               </div>
             </div>
           </section>

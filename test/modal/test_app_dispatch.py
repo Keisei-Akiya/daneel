@@ -66,7 +66,7 @@ class ExecutorDispatchTests(unittest.TestCase):
         )
         cls.modal_patch = patch.dict(sys.modules, {"modal": modal})
         cls.modal_patch.start()
-        sys.path.insert(0, str(Path(__file__).parent.parent))
+        sys.path.insert(0, str(Path(__file__).parents[2] / "src" / "modal"))
         from app import main
 
         cls.app = main

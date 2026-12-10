@@ -7,6 +7,11 @@ import { checkUpload } from "@/api/domains/artifact/cores/upload-policy";
 import { isAuthorized } from "@/api/domains/artifact/cores/authorize";
 import { getArtifact, hasArtifact, putArtifact } from "@/api/domains/artifact/repositories";
 
+import { saveRecipe } from "@/api/domains/imagine/repositories";
+import { parseRecipe } from "@/shared/contracts/recipe";
+
+const MAX_RECIPE_BYTES = 256 * 1024;
+
 export const app = new Hono()
   .basePath("/api")
   .get("/ping", (c) => c.json({ ok: true }))
@@ -44,6 +49,25 @@ export const app = new Hono()
           "content-disposition": "attachment",
         })
       : c.json({ error: "not found" }, 404);
+  })
+  .put("/recipes", async (c) => {
+    const declared = Number(c.req.header("content-length") ?? 0);
+    if (declared > MAX_RECIPE_BYTES) return c.json({ error: "too-large" }, 413);
+    const bytes = new Uint8Array(await c.req.arrayBuffer());
+    if (bytes.length > MAX_RECIPE_BYTES) return c.json({ error: "too-large" }, 413);
+    const text = new TextDecoder().decode(bytes);
+    const parsed = parseRecipe(
+      (() => {
+        try {
+          return JSON.parse(text);
+        } catch {
+          return undefined;
+        }
+      })(),
+    );
+    if (!parsed.success)
+      return c.json({ error: "invalid", issues: parsed.issues.map((i) => i.message) }, 400);
+    return c.json({ name: await saveRecipe(parsed.output) });
   })
   .get("/chat", (c) =>
     streamSSE(c, async (stream) => {
