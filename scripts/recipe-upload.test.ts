@@ -1,7 +1,6 @@
 import { beforeEach, expect, mock, test } from "bun:test";
 import { fromStored, toStored } from "../src/api/domains/imagine/cores/recipe-store";
 
-// 保存層だけを Map に差し替える。検証と保存形は本物を使う。
 const rows = new Map<string, ReturnType<typeof toStored>>();
 let saveCalls = 0;
 mock.module("@/api/domains/imagine/repositories", () => ({
@@ -46,7 +45,6 @@ beforeEach(() => {
   saveCalls = 0;
 });
 
-// S1 / S2: 登録と上書き
 test("正しい Recipe を登録すると、名前が返り、読み戻すと同じ内容になる", async () => {
   const res = await putRecipe(recipe("r1"));
   expect(res.status).toBe(200);
@@ -62,7 +60,6 @@ test("同名で入れ直すと1件のまま、内容が新しい方になる", a
   expect(fromStored(rows.get("r1")!).promptTemplate).toBe("新しい");
 });
 
-// S3: 間違った JSON は保存されず、既存は無傷
 const bad: [string, () => Promise<Response>][] = [
   ["壊れた JSON", () => put("{ not json")],
   ["空の本文", () => put("")],
@@ -103,9 +100,7 @@ test("S3 スキーマ違反の 400 には、何が悪いかの issues が付く"
   expect(body.issues!.length).toBeGreaterThan(0);
 });
 
-// S3: 巨大ファイル（上限 256KB）
 const LIMIT = 256 * 1024;
-// 有効なまま巨大にするため、長さ無制限の inputs の文字列値を詰める。
 const padded = (bytes: number) => {
   const make = (fill: string) => ({
     ...recipe("big"),
@@ -153,7 +148,6 @@ test("S3 content-length が無くても、上限内なら受け付ける", async
   expect(res.status).toBe(200);
 });
 
-// S5: 同時操作
 test("S5 別名を同時に登録すると、両方残る", async () => {
   const results = await Promise.all([putRecipe(recipe("a")), putRecipe(recipe("b"))]);
   expect(results.map((r) => r.status)).toEqual([200, 200]);
