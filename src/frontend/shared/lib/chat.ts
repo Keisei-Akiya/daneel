@@ -29,6 +29,14 @@ export type Message =
       text: string;
       fields: Record<string, FieldValue>;
     };
+export type RecipeOption =
+  | {
+      name: string;
+      validation: 1;
+      slots: readonly { name: string; label: string; min: number; max: number }[];
+      ui: { fields: readonly { kind: string; name: string; label: string; options?: string[] }[] };
+    }
+  | { name: string; validation: 0; error: string };
 export type Drafts = Record<string, Message[]>;
 export type State = {
   view: View;
@@ -36,6 +44,8 @@ export type State = {
   activeId: string | null;
   drafts: Drafts;
   pluginId: Plugin["id"] | null;
+  recipes: readonly RecipeOption[];
+  recipeName: string | null;
   fieldValues: Record<string, FieldValue>;
   query: string;
   suggestOpen: boolean;
@@ -49,6 +59,9 @@ export type Event =
   | { type: "close-menu" }
   | { type: "select-plugin"; id: string }
   | { type: "deselect-plugin" }
+  | { type: "recipes-loaded"; recipes: readonly RecipeOption[] }
+  | { type: "select-recipe"; name: string }
+  | { type: "deselect-recipe" }
   | { type: "field"; id: string; value: FieldValue }
   | { type: "query"; value: string; suggestOpen: boolean }
   | { type: "suggestions"; open: boolean }
@@ -86,6 +99,8 @@ export const initialState = (): State => ({
   activeId: null,
   drafts: {},
   pluginId: null,
+  recipes: [],
+  recipeName: null,
   fieldValues: {},
   query: "",
   suggestOpen: false,
@@ -114,13 +129,14 @@ const withThread = (state: State, id: string, messages: Message[]): State => ({
 export const transition = (state: State, event: Event): State => {
   switch (event.type) {
     case "new-chat":
-      return { ...initialState(), drafts: state.drafts };
+      return { ...initialState(), drafts: state.drafts, recipes: state.recipes };
     case "open-chat":
       return {
         ...state,
         view: "chat",
         activeId: event.id,
         pluginId: null,
+        recipeName: null,
         fieldValues: {},
         query: "",
         suggestOpen: false,
@@ -137,12 +153,32 @@ export const transition = (state: State, event: Event): State => {
       return {
         ...state,
         pluginId: plugin?.id ?? null,
+        recipeName: null,
         fieldValues: plugin ? fieldDefaults(plugin) : {},
         suggestOpen: false,
       };
     }
     case "deselect-plugin":
       return { ...state, pluginId: null, fieldValues: {}, suggestOpen: false };
+    case "recipes-loaded": {
+      const stillOk = event.recipes.some(
+        (recipe) => recipe.name === state.recipeName && recipe.validation === 1,
+      );
+      return { ...state, recipes: event.recipes, recipeName: stillOk ? state.recipeName : null };
+    }
+    case "select-recipe": {
+      const recipe = state.recipes.find((item) => item.name === event.name);
+      if (!recipe || recipe.validation !== 1) return state;
+      return {
+        ...state,
+        recipeName: recipe.name,
+        pluginId: null,
+        fieldValues: {},
+        suggestOpen: false,
+      };
+    }
+    case "deselect-recipe":
+      return { ...state, recipeName: null };
     case "field":
       return { ...state, fieldValues: { ...state.fieldValues, [event.id]: event.value } };
     case "query":
@@ -177,6 +213,7 @@ export const transition = (state: State, event: Event): State => {
         ...withThread(state, id, [...(state.drafts[id] ?? []), user, response]),
         activeId: id,
         pluginId: null,
+        recipeName: null,
         fieldValues: {},
         query: "",
         suggestOpen: false,
