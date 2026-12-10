@@ -51,10 +51,20 @@ export const app = new Hono()
       : c.json({ error: "not found" }, 404);
   })
   .put("/recipes", async (c) => {
-    const length = Number(c.req.header("content-length"));
-    if (!Number.isFinite(length) || length > MAX_RECIPE_BYTES)
-      return c.json({ error: "too-large" }, 413);
-    const parsed = parseRecipe(await c.req.json().catch(() => undefined));
+    const declared = Number(c.req.header("content-length") ?? 0);
+    if (declared > MAX_RECIPE_BYTES) return c.json({ error: "too-large" }, 413);
+    const bytes = new Uint8Array(await c.req.arrayBuffer());
+    if (bytes.length > MAX_RECIPE_BYTES) return c.json({ error: "too-large" }, 413);
+    const text = new TextDecoder().decode(bytes);
+    const parsed = parseRecipe(
+      (() => {
+        try {
+          return JSON.parse(text);
+        } catch {
+          return undefined;
+        }
+      })(),
+    );
     if (!parsed.success)
       return c.json({ error: "invalid", issues: parsed.issues.map((i) => i.message) }, 400);
     return c.json({ name: await saveRecipe(parsed.output) });
