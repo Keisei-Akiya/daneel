@@ -1,5 +1,5 @@
 import { beforeEach, expect, mock, test } from "bun:test";
-import { fromStored, toStored } from "../../../src/api/domains/imagine/cores/recipe-store";
+import { fromStored, toStored } from "../../src/api/domains/imagine/cores/recipe-store";
 
 const rows = new Map<string, ReturnType<typeof toStored>>();
 let saveCalls = 0;
@@ -18,7 +18,7 @@ mock.module("@/api/domains/imagine/repositories", () => ({
 mock.module("void/env", () => ({ env: {} }));
 mock.module("void/kv", () => ({ kv: {} }));
 
-const { app } = await import("../../../src/bff/index");
+const { app } = await import("../../src/bff/index");
 
 const recipe = (name: string, template = "x") => ({
   name,

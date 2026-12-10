@@ -1243,6 +1243,15 @@
           }
         ]
       }
+    },
+    {
+      "files": [
+        "src/scripts/**"
+      ],
+      "rules": {
+        "no-restricted-imports": "off",
+        "no-restricted-globals": "off"
+      }
     }
   ]
 }

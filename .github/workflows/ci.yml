@@ -15,10 +15,10 @@ jobs:
       - uses: actions/checkout@v4
       - uses: jdx/mise-action@v2
       - run: aube ci
-      - run: uv sync --project modal --locked
-      - run: uv run --project modal --locked ruff check modal
+      - run: uv sync --project src/modal --locked
+      - run: uv run --project src/modal --locked ruff check src/modal
       - run: uv run --locked lint-imports
-        working-directory: modal
+        working-directory: src/modal
       - run: aube run lint
-      - run: bun scripts/test-workers-compat.ts
+      - run: bun src/scripts/test-workers-compat.ts
       - run: aube run build

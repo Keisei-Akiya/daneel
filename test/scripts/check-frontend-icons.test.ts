@@ -5,7 +5,7 @@ import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
-import { checkSource } from "../../scripts/check-frontend-icons.ts";
+import { checkSource } from "../../src/scripts/check-frontend-icons.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const frontend = path.join(root, "src");
@@ -92,7 +92,7 @@ for (const item of cases) {
 test("CLI lint accepts clean source and rejects icon glyph controls", () => {
   const temporaryDirectory = mkdtempSync(path.join(os.tmpdir(), "daneel-icon-policy-"));
   const sourceFile = path.join(temporaryDirectory, "fixture.tsx");
-  const checker = path.join(root, "scripts/check-frontend-icons.ts");
+  const checker = path.join(root, "src/scripts/check-frontend-icons.ts");
   try {
     writeFileSync(sourceFile, 'export const View = () => <a href="/guide">ガイド</a>;');
     const clean = spawnSync(process.execPath, [checker, "--check-file", sourceFile], {

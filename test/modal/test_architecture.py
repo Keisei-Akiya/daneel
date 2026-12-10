@@ -5,7 +5,7 @@ from pathlib import Path
 
 
 def test_pydantic_models_are_defined_in_schemes() -> None:
-    app_root = Path(__file__).parents[2] / "modal" / "app"
+    app_root = Path(__file__).parents[2] / "src" / "modal" / "app"
     violations = tuple(
         (path, node.name)
         for path in app_root.rglob("*.py")
@@ -24,7 +24,7 @@ def test_pydantic_models_are_defined_in_schemes() -> None:
 
 
 def test_external_data_uses_scheme_models() -> None:
-    app_root = Path(__file__).parents[2] / "modal" / "app"
+    app_root = Path(__file__).parents[2] / "src" / "modal" / "app"
     violations = tuple(
         (path.relative_to(app_root), node.lineno)
         for path in app_root.rglob("*.py")

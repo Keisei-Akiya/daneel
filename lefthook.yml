@@ -1,5 +1,5 @@
 pre-commit:
   commands:
     modal-check:
-      glob: "modal/**/*.{py,toml}"
-      run: cd modal && uv run ruff check . && uv run ty check . && uv run pytest -q
+      glob: "src/modal/**/*.{py,toml}"
+      run: cd src/modal && uv run ruff check . && uv run ty check . && uv run pytest -q

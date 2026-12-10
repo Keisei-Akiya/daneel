@@ -14,7 +14,7 @@ Multi-context (単一パッケージ。src/frontend, src/bff, src/api, src/share
 
 ### Package manager
 
-依存の導入と管理は aube のみ（lockfile は `aube-lock.yaml`）。`bun install` / `npm` / `pnpm` / `yarn` は使わない。ツールは `aube exec <tool>`、スクリプトは `aube run <name>` で実行する。bun は `.ts` スクリプトとテストの実行にだけ使う。他の lockfile は `.gitignore` で除外し、`scripts/check-conventions.ts` が追跡を検出して lint で落とす。
+依存の導入と管理は aube のみ（lockfile は `aube-lock.yaml`）。`bun install` / `npm` / `pnpm` / `yarn` は使わない。ツールは `aube exec <tool>`、スクリプトは `aube run <name>` で実行する。bun は `.ts` スクリプトとテストの実行にだけ使う。他の lockfile は `.gitignore` で除外し、`src/scripts/check-conventions.ts` が追跡を検出して lint で落とす。
 
 ### Deploy
 

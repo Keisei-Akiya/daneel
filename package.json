@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite dev --port 3000",
     "build": "vite build",
-    "lint": "oxlint && bun test test && bun scripts/check-frontend-icons.ts && bun scripts/check-db-tables.ts && bun scripts/check-conventions.ts && cd modal && uv run ruff check . && uv run ty check . && uv run pytest -q",
+    "lint": "oxlint && bun test test && bun src/scripts/check-frontend-icons.ts && bun src/scripts/check-db-tables.ts && bun src/scripts/check-conventions.ts && cd src/modal && uv run ruff check . && uv run ty check . && uv run pytest -q",
     "test:icon-policy": "bun test test/scripts",
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check"

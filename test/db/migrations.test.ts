@@ -3,7 +3,7 @@ import { expect, test } from "bun:test";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
-const dir = join(import.meta.dir, "../../../src/db/migrations");
+const dir = join(import.meta.dir, "../../src/db/migrations");
 
 const migrate = (db: Database) =>
   readdirSync(dir)

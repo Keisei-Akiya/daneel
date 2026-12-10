@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { isAuthorized } from "../../../../../../src/api/domains/artifact/cores/authorize";
+import { isAuthorized } from "../../../../../src/api/domains/artifact/cores/authorize";
 
 test("正しい Bearer トークンだけ通す", () => {
   expect(isAuthorized("Bearer s3cret", "s3cret")).toBe(true);
