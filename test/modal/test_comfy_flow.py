@@ -55,7 +55,7 @@ class ComfyWorkflowTests(unittest.TestCase):
         from pathlib import Path
         from tempfile import TemporaryDirectory
 
-        seed = Path(__file__).parents[1] / "seed"
+        seed = Path(__file__).parents[2] / "modal" / "seed"
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
             tuple(
@@ -133,7 +133,7 @@ class ComfyWorkflowTests(unittest.TestCase):
     def test_volume_data_rejects_unknown_class_and_missing_name(self) -> None:
         from app.domains.comfy.core.graph import validate_workflow_data
 
-        seed = Path(__file__).parents[1] / "seed"
+        seed = Path(__file__).parents[2] / "modal" / "seed"
         with self.assertRaises(FileNotFoundError):
             comfy.load_workflow("absent_workflow", seed)
         graph = {"n": {"class_type": "DangerousNode", "inputs": {}}}
@@ -245,7 +245,7 @@ class ComfyWorkflowTests(unittest.TestCase):
                 patch("app.domains.comfy.clients.api.COMFY_OUTPUT", output_dir),
                 patch(
                     "app.domains.comfy.clients.api.WORKFLOW_ROOT",
-                    Path(__file__).parents[1] / "seed",
+                    Path(__file__).parents[2] / "modal" / "seed",
                 ),
             ):
                 self.assertEqual(upload_and_generate(json.dumps(request)), output)
