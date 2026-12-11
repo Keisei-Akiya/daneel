@@ -1,0 +1,24 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": [
+    "void.config.ts",
+    "env.ts",
+    "src/pages/**/*.{ts,tsx}",
+    "src/routes/**/*.ts",
+    "src/db/schema.ts",
+    "src/scripts/*.ts",
+    "src/api/workflows/smoke.ts",
+    "test/**/*.test.ts"
+  ],
+  "project": ["src/**/*.{ts,tsx}"],
+  "ignore": [
+    "src/{api,bff,frontend}/domains/*/{clients,repositories,routes}.ts",
+    "src/components/**"
+  ],
+  "ignoreBinaries": ["uv", "aube"],
+  "ignoreDependencies": ["tailwindcss", "solidui-cli", "tailwind-variants"],
+  "rules": {
+    "exports": "warn",
+    "types": "warn"
+  }
+}
