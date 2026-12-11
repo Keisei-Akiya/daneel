@@ -7,8 +7,7 @@ const tracked = (
   .split("\n")
   .filter(Boolean);
 
-const exempt = new Set<string>();
-const forbiddenScript = tracked.filter((f) => /\.(m?js|cjs|sh)$/.test(f) && !exempt.has(f));
+const forbiddenScript = tracked.filter((f) => /\.(m?js|cjs|sh)$/.test(f));
 
 const forbiddenRunner = Object.entries(
   (JSON.parse(readFileSync("package.json", "utf8")).scripts ?? {}) as Record<string, string>,
