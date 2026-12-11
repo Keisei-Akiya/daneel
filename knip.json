@@ -18,7 +18,7 @@
   "ignoreBinaries": ["uv", "aube"],
   "ignoreDependencies": ["tailwindcss", "solidui-cli", "tailwind-variants"],
   "rules": {
-    "exports": "off",
-    "types": "off"
+    "exports": "warn",
+    "types": "warn"
   }
 }
