@@ -62,3 +62,10 @@ export type Recipe = v.InferOutput<typeof Recipe>;
 
 export const parseRecipe = (input: unknown) => v.safeParse(Recipe, input);
 export const parseUi = (input: unknown) => v.safeParse(RecipeUi, input);
+
+export const VALID = 1;
+export const INVALID = 0;
+
+export type RecipeListItem =
+  | { name: string; validation: typeof VALID; slots: Recipe["slots"]; ui: Recipe["ui"] }
+  | { name: string; validation: typeof INVALID; error: string };

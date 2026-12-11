@@ -1,7 +1,7 @@
 import { sql } from "void/db";
 import { check, integer, text } from "void/schema-d1";
 import { JOB_KINDS, JOB_STATUSES } from "@/api/domains/job/cores/job";
-import { INVALID, VALID } from "@/api/domains/imagine/cores/recipe-store";
+import { INVALID, VALID } from "@/shared/contracts/recipe";
 import { defineTable, oneOf } from "./columns";
 
 export const jobs = defineTable(

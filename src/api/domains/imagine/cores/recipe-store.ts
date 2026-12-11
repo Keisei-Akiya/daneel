@@ -1,15 +1,14 @@
 import * as v from "valibot";
-import { Recipe, parseRecipe, type Recipe as RecipeT } from "@/shared/contracts/recipe";
-
-export const VALID = 1;
-export const INVALID = 0;
+import {
+  INVALID,
+  Recipe,
+  VALID,
+  parseRecipe,
+  type RecipeListItem,
+} from "@/shared/contracts/recipe";
 
 export type StoredRecipe = { name: string; body: string };
 export type StoredRow = StoredRecipe & { validation: number };
-
-export type RecipeListItem =
-  | { name: string; validation: typeof VALID; slots: RecipeT["slots"]; ui: RecipeT["ui"] }
-  | { name: string; validation: typeof INVALID; error: string };
 
 export const toStored = (input: unknown): StoredRecipe => {
   const recipe = v.parse(Recipe, input);
