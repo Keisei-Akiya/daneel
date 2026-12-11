@@ -1,10 +1,16 @@
+import type { RecipeListItem } from "@/shared/contracts/recipe";
 import { expect, test } from "bun:test";
-import { initialState, transition, type RecipeOption } from "@/frontend/domains/chat/cores/chat";
+import { initialState, transition } from "@/frontend/domains/chat/cores/chat";
 
-const ok = (name: string): RecipeOption => ({ name, validation: 1, slots: [], ui: { fields: [] } });
-const ng = (name: string): RecipeOption => ({ name, validation: 0, error: "壊れている" });
+const ok = (name: string): RecipeListItem => ({
+  name,
+  validation: 1,
+  slots: [],
+  ui: { fields: [] },
+});
+const ng = (name: string): RecipeListItem => ({ name, validation: 0, error: "壊れている" });
 
-const loaded = (...options: RecipeOption[]) =>
+const loaded = (...options: RecipeListItem[]) =>
   transition(initialState(), { type: "recipes-loaded", recipes: options });
 
 test("初期状態では Recipe が未選択で一覧も空", () => {

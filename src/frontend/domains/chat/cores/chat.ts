@@ -1,50 +1,16 @@
+import type { RecipeListItem } from "@/shared/contracts/recipe";
+import type { FieldValue, Plugin } from "@/frontend/domains/plugin/cores/plugin";
+import type { Drafts, Message } from "@/frontend/domains/thread/cores/message";
+
 export type View = "chat" | "history" | "settings";
 export type Theme = "light" | "dark";
-export type FieldValue = string | number;
-export type Field =
-  | { id: "name"; label: string; type: "text"; value: string; placeholder: string }
-  | { id: "depth"; label: string; type: "select"; options: readonly string[]; value: string }
-  | { id: "sources"; label: string; type: "number"; min: number; max: number; value: number };
-export type Plugin = {
-  id: "image" | "research";
-  name: string;
-  slash: string;
-  fields: readonly Field[];
-};
-export type Message =
-  | { role: "user"; text: string; pluginId: Plugin["id"] | null }
-  | { role: "assistant"; kind: "text"; text: string }
-  | {
-      role: "assistant";
-      kind: "image-input";
-      pluginId: "image";
-      name: string;
-      fileName?: string;
-      previewUrl?: string;
-    }
-  | {
-      role: "assistant";
-      kind: "research";
-      pluginId: "research";
-      text: string;
-      fields: Record<string, FieldValue>;
-    };
-export type RecipeOption =
-  | {
-      name: string;
-      validation: 1;
-      slots: readonly { name: string; label: string; min: number; max: number }[];
-      ui: { fields: readonly { kind: string; name: string; label: string; options?: string[] }[] };
-    }
-  | { name: string; validation: 0; error: string };
-export type Drafts = Record<string, Message[]>;
 export type State = {
   view: View;
   theme: Theme;
   activeId: string | null;
   drafts: Drafts;
   pluginId: Plugin["id"] | null;
-  recipes: readonly RecipeOption[];
+  recipes: readonly RecipeListItem[];
   recipeName: string | null;
   fieldValues: Record<string, FieldValue>;
   query: string;
@@ -59,7 +25,7 @@ export type Event =
   | { type: "close-menu" }
   | { type: "select-plugin"; id: string }
   | { type: "deselect-plugin" }
-  | { type: "recipes-loaded"; recipes: readonly RecipeOption[] }
+  | { type: "recipes-loaded"; recipes: readonly RecipeListItem[] }
   | { type: "select-recipe"; name: string }
   | { type: "deselect-recipe" }
   | { type: "field"; id: string; value: FieldValue }

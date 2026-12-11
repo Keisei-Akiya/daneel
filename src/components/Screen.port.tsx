@@ -1,3 +1,5 @@
+import type { Field } from "@/frontend/domains/plugin/cores/plugin";
+import type { Message } from "@/frontend/domains/thread/cores/message";
 import { Link, useNavigate } from "@tanstack/solid-router";
 import { ChevronRight, Menu as MenuIcon, Plus, Send, Settings, X } from "lucide-solid";
 import { createSignal, For, onCleanup, onSettled, Show, createStore } from "solid-js";
@@ -9,8 +11,6 @@ import {
   pluginById,
   titleFor,
   transition,
-  type Field,
-  type Message,
   type State,
   type View,
 } from "@/frontend/domains/chat/cores/chat";

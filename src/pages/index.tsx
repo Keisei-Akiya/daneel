@@ -1,3 +1,5 @@
+import type { Message } from "@/frontend/domains/thread/cores/message";
+import type { RecipeListItem } from "@/shared/contracts/recipe";
 import { Link, useRouter } from "@void/solid";
 import {
   ChevronRight,
@@ -17,8 +19,6 @@ import {
   pluginById,
   titleFor,
   transition,
-  type Message,
-  type RecipeOption,
   type State,
   type View,
 } from "@/frontend/domains/chat/cores/chat";
@@ -136,7 +136,7 @@ export default function IndexPage(props: Props & { view?: View; threadId?: strin
     if (prompt) prompt.value = state.query;
     void fetch("/api/recipes")
       .then((res) => (res.ok ? res.json() : { recipes: [] }))
-      .then((json: { recipes: RecipeOption[] }) =>
+      .then((json: { recipes: RecipeListItem[] }) =>
         dispatch({ type: "recipes-loaded", recipes: json.recipes }),
       )
       .catch(() => {});
