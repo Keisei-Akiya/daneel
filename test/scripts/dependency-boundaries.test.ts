@@ -3,7 +3,7 @@ import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { cruise } from "dependency-cruiser";
-import config from "../../.dependency-cruiser.cjs";
+import config from "../../.dependency-cruiser.ts";
 
 type Edge = readonly [string, string];
 
