@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { initialState, transition, type RecipeOption } from "@/frontend/shared/lib/chat";
+import { initialState, transition, type RecipeOption } from "@/frontend/domains/chat/cores/chat";
 
 const ok = (name: string): RecipeOption => ({ name, validation: 1, slots: [], ui: { fields: [] } });
 const ng = (name: string): RecipeOption => ({ name, validation: 0, error: "壊れている" });

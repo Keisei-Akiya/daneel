@@ -21,7 +21,7 @@ import {
   type RecipeOption,
   type State,
   type View,
-} from "@/frontend/shared/lib/chat";
+} from "@/frontend/domains/chat/cores/chat";
 import type { Props } from "./index.server";
 import "@/styles.css";
 

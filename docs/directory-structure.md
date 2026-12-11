@@ -66,7 +66,7 @@ Workers 互換性検査は同じ CI 内の別ステップ `bun src/scripts/test-
 
 - `src/pages`: 画面。ファイルパスがそのまま URL になる。
 - `src/routes`: サーバールート。`src/routes/api/[...path].ts` は全リクエストを BFF に転送し、GET、POST、PUT、PATCH、DELETE を export する。
-- `src/db`: スキーマとマイグレーション。`@schema` は `src/db/schema.ts` から解決される。
+- `src/db`: マイグレーションと共通カラム。テーブル定義は各ドメインの `schema.ts` に置き、`src/db/schema.ts` が再エクスポートする。`@schema` は `src/db/schema.ts` から解決される。
 - `src/shared`: 全体の共有コード。
 - `@/` は `src/` を指す alias で、`tsconfig.json` と `vite.config.ts` に設定する。
 

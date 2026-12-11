@@ -13,7 +13,7 @@ import {
   type Message,
   type State,
   type View,
-} from "@/frontend/shared/lib/chat";
+} from "@/frontend/domains/chat/cores/chat";
 
 const [state, setState] = createStore<State>(initialState());
 let sequence = 0;
