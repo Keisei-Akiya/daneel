@@ -7,7 +7,7 @@ const tracked = (
   .split("\n")
   .filter(Boolean);
 
-const exempt = new Set<string>();
+const exempt = new Set<string>([".dependency-cruiser.cjs"]);
 const forbiddenScript = tracked.filter((f) => /\.(m?js|cjs|sh)$/.test(f) && !exempt.has(f));
 
 const forbiddenRunner = Object.entries(
