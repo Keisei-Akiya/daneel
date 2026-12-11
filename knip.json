@@ -15,7 +15,7 @@
     "src/{api,bff,frontend}/domains/*/{clients,repositories,routes}.ts",
     "src/components/**"
   ],
-  "ignoreBinaries": ["uv"],
+  "ignoreBinaries": ["uv", "aube"],
   "ignoreDependencies": ["tailwindcss", "solidui-cli", "tailwind-variants"],
   "rules": {
     "exports": "off",
