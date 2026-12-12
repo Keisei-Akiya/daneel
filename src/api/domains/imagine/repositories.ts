@@ -1,7 +1,7 @@
 import { db, eq } from "void/db";
 import { recipes } from "@schema";
 import { INVALID, VALID } from "@/shared/contracts/recipe";
-import { fromStored, toStored } from "./cores/recipe-store";
+import { toStored } from "./cores/recipe-store";
 
 export const saveRecipe = async (input: unknown) => {
   const row = toStored(input);
@@ -10,11 +10,6 @@ export const saveRecipe = async (input: unknown) => {
     .values({ ...row, validation: VALID })
     .onConflictDoUpdate({ target: recipes.name, set: { body: row.body, validation: VALID } });
   return row.name;
-};
-
-export const getRecipe = async (name: string) => {
-  const [row] = await db.select().from(recipes).where(eq(recipes.name, name));
-  return row ? fromStored(row) : null;
 };
 
 export const listRecipeRows = () =>

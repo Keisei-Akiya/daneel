@@ -10,7 +10,6 @@ mock.module("@/api/domains/imagine/repositories", () => ({
     rows.set(input.name, { name: input.name, body: JSON.stringify(input), validation: 1 });
     return input.name;
   },
-  getRecipe: async () => null,
   listRecipeRows: async () => [...rows.values()],
   markRecipeInvalid: async (name: string) => {
     invalidated.push(name);

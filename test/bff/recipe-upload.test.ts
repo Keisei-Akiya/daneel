@@ -12,10 +12,6 @@ mock.module("@/api/domains/imagine/repositories", () => ({
     rows.set(row.name, row);
     return row.name;
   },
-  getRecipe: async (name: string) => {
-    const row = rows.get(name);
-    return row ? fromStored(row) : null;
-  },
 }));
 mock.module("void/env", () => ({ env: {} }));
 mock.module("void/kv", () => ({ kv: {} }));

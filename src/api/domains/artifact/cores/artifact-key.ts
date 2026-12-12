@@ -8,8 +8,6 @@ const Segment = v.pipe(
 
 const ArtifactRef = v.strictObject({ jobId: Segment, name: Segment });
 
-export type ArtifactRef = v.InferOutput<typeof ArtifactRef>;
-
 export const toKey = (input: unknown): string => {
   const { jobId, name } = v.parse(ArtifactRef, input);
   return `artifacts/${jobId}/${name}`;

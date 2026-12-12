@@ -8,7 +8,7 @@ import {
 import { normalResponse, type Drafts, type Message } from "@/frontend/domains/thread/cores/message";
 
 export type View = "chat" | "history" | "settings";
-export type Theme = "light" | "dark";
+type Theme = "light" | "dark";
 export type State = {
   view: View;
   theme: Theme;

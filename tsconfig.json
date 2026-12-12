@@ -11,7 +11,7 @@
     "skipLibCheck": true,
     "noEmit": true,
     "baseUrl": ".",
-    "paths": { "@/*": ["./src/*"] },
+    "paths": { "@/*": ["./src/*"], "@schema": ["./src/db/schema.ts"] },
     "types": ["vite/client", "void/env"]
   },
   "include": ["src", "void.config.ts", "vite.config.ts"]

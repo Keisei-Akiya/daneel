@@ -11,10 +11,6 @@
     "test/**/*.test.ts"
   ],
   "project": ["src/**/*.{ts,tsx}"],
-  "ignore": [
-    "src/{api,bff,frontend}/domains/*/{clients,repositories,routes}.ts",
-    "src/components/**"
-  ],
   "ignoreBinaries": ["uv", "aube"],
   "ignoreDependencies": ["tailwindcss", "solidui-cli", "tailwind-variants"],
   "rules": {
