@@ -1,20 +1,19 @@
 import * as v from "valibot";
 
 export const NODE_TYPES = ["text_to_image", "comfy_workflow"] as const;
-export type NodeType = (typeof NODE_TYPES)[number];
 
 const Name = v.pipe(v.string(), v.regex(/^[a-z][a-z0-9_]*$/), v.maxLength(64));
 
 const NodeRef = v.object({ node: Name, output: Name });
 const NodeInput = v.union([v.string(), v.number(), v.boolean(), NodeRef]);
 
-export const RecipeNode = v.strictObject({
+const RecipeNode = v.strictObject({
   id: Name,
   type: v.picklist(NODE_TYPES),
   inputs: v.record(Name, NodeInput),
 });
 
-export const RecipeWorkflow = v.pipe(
+const RecipeWorkflow = v.pipe(
   v.strictObject({
     nodes: v.pipe(v.array(RecipeNode), v.minLength(1), v.maxLength(64)),
     output: NodeRef,
@@ -29,7 +28,7 @@ export const RecipeWorkflow = v.pipe(
   ),
 );
 
-export const RecipeSlot = v.pipe(
+const RecipeSlot = v.pipe(
   v.strictObject({
     name: Name,
     label: v.pipe(v.string(), v.maxLength(120)),
@@ -39,14 +38,14 @@ export const RecipeSlot = v.pipe(
   v.check(({ min, max }) => min <= max, "min が max を超えている"),
 );
 
-export const UiField = v.strictObject({
+const UiField = v.strictObject({
   kind: v.picklist(["text", "number", "toggle", "select"]),
   name: Name,
   label: v.pipe(v.string(), v.maxLength(120)),
   options: v.optional(v.pipe(v.array(v.string()), v.maxLength(64))),
 });
 
-export const RecipeUi = v.strictObject({
+const RecipeUi = v.strictObject({
   fields: v.pipe(v.array(UiField), v.maxLength(32)),
 });
 
@@ -62,3 +61,10 @@ export type Recipe = v.InferOutput<typeof Recipe>;
 
 export const parseRecipe = (input: unknown) => v.safeParse(Recipe, input);
 export const parseUi = (input: unknown) => v.safeParse(RecipeUi, input);
+
+export const VALID = 1;
+export const INVALID = 0;
+
+export type RecipeListItem =
+  | { name: string; validation: typeof VALID; slots: Recipe["slots"]; ui: Recipe["ui"] }
+  | { name: string; validation: typeof INVALID; error: string };

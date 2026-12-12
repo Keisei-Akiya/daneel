@@ -22,3 +22,14 @@ jobs:
       - run: aube run lint
       - run: bun src/scripts/test-workers-compat.ts
       - run: aube run build
+
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jdx/mise-action@v2
+      - run: aube ci
+      - run: sudo grep -rl packages.microsoft.com /etc/apt/sources.list.d | xargs -r sudo rm -f || true
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test

@@ -3,7 +3,15 @@ import { isAuthorized } from "../../../../../src/api/domains/artifact/cores/auth
 
 test("正しい Bearer トークンだけ通す", () => {
   expect(isAuthorized("Bearer s3cret", "s3cret")).toBe(true);
-  for (const bad of [undefined, "", "s3cret", "Bearer ", "Bearer wrong", "Bearer s3cret2", "Basic s3cret"]) {
+  for (const bad of [
+    undefined,
+    "",
+    "s3cret",
+    "Bearer ",
+    "Bearer wrong",
+    "Bearer s3cret2",
+    "Basic s3cret",
+  ]) {
     expect(isAuthorized(bad, "s3cret")).toBe(false);
   }
 });

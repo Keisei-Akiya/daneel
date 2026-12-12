@@ -10,8 +10,7 @@ const layerRanks: Record<string, string[][]> = {
 const layerPattern = (layer: string): string =>
   layer.endsWith("/") ? escapeRegExp(layer) : `${escapeRegExp(layer)}$`;
 
-const layerAlternation = (layers: string[]): string =>
-  `(?:${layers.map(layerPattern).join("|")})`;
+const layerAlternation = (layers: string[]): string => `(?:${layers.map(layerPattern).join("|")})`;
 
 const layerName = (layer: string): string => layer.replace(/(?:\.ts|\/)$/, "");
 

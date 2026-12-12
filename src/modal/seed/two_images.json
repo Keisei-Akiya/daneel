@@ -23,20 +23,14 @@
   "66": {
     "class_type": "ModelSamplingAuraFlow",
     "inputs": {
-      "model": [
-        "37",
-        0
-      ],
+      "model": ["37", 0],
       "shift": 3
     }
   },
   "75": {
     "class_type": "CFGNorm",
     "inputs": {
-      "model": [
-        "66",
-        0
-      ],
+      "model": ["66", 0],
       "strength": 1
     }
   },
@@ -49,79 +43,37 @@
   "88": {
     "class_type": "VAEEncode",
     "inputs": {
-      "pixels": [
-        "78",
-        0
-      ],
-      "vae": [
-        "39",
-        0
-      ]
+      "pixels": ["78", 0],
+      "vae": ["39", 0]
     }
   },
   "110": {
     "class_type": "TextEncodeQwenImageEditPlus",
     "inputs": {
-      "clip": [
-        "38",
-        0
-      ],
-      "vae": [
-        "39",
-        0
-      ],
+      "clip": ["38", 0],
+      "vae": ["39", 0],
       "prompt": "",
-      "image1": [
-        "78",
-        0
-      ],
-      "image2": [
-        "79",
-        0
-      ]
+      "image1": ["78", 0],
+      "image2": ["79", 0]
     }
   },
   "111": {
     "class_type": "TextEncodeQwenImageEditPlus",
     "inputs": {
-      "clip": [
-        "38",
-        0
-      ],
-      "vae": [
-        "39",
-        0
-      ],
+      "clip": ["38", 0],
+      "vae": ["39", 0],
       "prompt": "",
-      "image1": [
-        "78",
-        0
-      ],
-      "image2": [
-        "79",
-        0
-      ]
+      "image1": ["78", 0],
+      "image2": ["79", 0]
     }
   },
   "3": {
     "class_type": "KSampler",
     "inputs": {
-      "model": [
-        "75",
-        0
-      ],
-      "positive": [
-        "111",
-        0
-      ],
-      "negative": [
-        "110",
-        0
-      ],
-      "latent_image": [
-        "88",
-        0
-      ],
+      "model": ["75", 0],
+      "positive": ["111", 0],
+      "negative": ["110", 0],
+      "latent_image": ["88", 0],
       "seed": 0,
       "steps": 20,
       "cfg": 2.5,
@@ -133,23 +85,14 @@
   "8": {
     "class_type": "VAEDecode",
     "inputs": {
-      "samples": [
-        "3",
-        0
-      ],
-      "vae": [
-        "39",
-        0
-      ]
+      "samples": ["3", 0],
+      "vae": ["39", 0]
     }
   },
   "469": {
     "class_type": "SaveImage",
     "inputs": {
-      "images": [
-        "8",
-        0
-      ],
+      "images": ["8", 0],
       "filename_prefix": "daneel-qwen-edit"
     }
   },

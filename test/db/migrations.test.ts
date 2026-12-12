@@ -38,3 +38,32 @@ test("定義域外の status は拒否される", () => {
   migrate(db);
   expect(() => insert(db, "reply", "x")).toThrow(/CHECK/);
 });
+
+const insertRecipe = (db: Database, validation: unknown) =>
+  db.run("INSERT INTO recipes (id, name, body, validation) VALUES (?, ?, ?, ?)", [
+    crypto.randomUUID(),
+    crypto.randomUUID(),
+    "{}",
+    validation as number,
+  ]);
+
+test("recipes.validation は 0 と 1 を受理する", () => {
+  const db = new Database(":memory:");
+  migrate(db);
+  expect(() => insertRecipe(db, 0)).not.toThrow();
+  expect(() => insertRecipe(db, 1)).not.toThrow();
+});
+
+test("recipes.validation は 0 と 1 以外を拒否する", () => {
+  const db = new Database(":memory:");
+  migrate(db);
+  expect(() => insertRecipe(db, 2)).toThrow(/CHECK/);
+  expect(() => insertRecipe(db, "ok")).toThrow(/CHECK/);
+});
+
+test("recipes.validation を省略した行は 1 になる", () => {
+  const db = new Database(":memory:");
+  migrate(db);
+  db.run("INSERT INTO recipes (id, name, body) VALUES ('i', 'n', '{}')");
+  expect(db.query("SELECT validation FROM recipes").get()).toEqual({ validation: 1 });
+});

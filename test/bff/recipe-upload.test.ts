@@ -4,15 +4,13 @@ import { fromStored, toStored } from "../../src/api/domains/imagine/cores/recipe
 const rows = new Map<string, ReturnType<typeof toStored>>();
 let saveCalls = 0;
 mock.module("@/api/domains/imagine/repositories", () => ({
+  listRecipeRows: async () => [...rows.values()],
+  markRecipeInvalid: async () => {},
   saveRecipe: async (input: unknown) => {
     saveCalls += 1;
     const row = toStored(input);
     rows.set(row.name, row);
     return row.name;
-  },
-  getRecipe: async (name: string) => {
-    const row = rows.get(name);
-    return row ? fromStored(row) : null;
   },
 }));
 mock.module("void/env", () => ({ env: {} }));

@@ -26,10 +26,7 @@ const layerFiles: Record<string, Record<string, string>> = {
   },
 };
 
-const sameDomain: Record<
-  string,
-  Record<"allowed" | "forbidden", Record<string, string[]>>
-> = {
+const sameDomain: Record<string, Record<"allowed" | "forbidden", Record<string, string[]>>> = {
   api: {
     allowed: {
       routes: ["services", "repositories", "clients", "cores"],
@@ -72,9 +69,10 @@ const sameDomainEdges = (kind: "allowed" | "forbidden"): Edge[] =>
 
 const crossDomainEdges: Edge[] = Object.entries(layerFiles).flatMap(([context, layers]) =>
   Object.keys(layers).flatMap((from) =>
-    Object.keys(layers).map(
-      (to): Edge => [pathOf(context, "alpha", from), pathOf(context, "beta", to)],
-    ),
+    Object.keys(layers).map((to): Edge => [
+      pathOf(context, "alpha", from),
+      pathOf(context, "beta", to),
+    ]),
   ),
 );
 
@@ -145,9 +143,7 @@ afterAll(async () => {
 
 test("the real repository has no dependency boundary violation", async () => {
   const result = await cruiseIn(repoRoot, config);
-  expect(
-    result.summary.violations.filter((v) => v.rule.severity === "error"),
-  ).toEqual([]);
+  expect(result.summary.violations.filter((v) => v.rule.severity === "error")).toEqual([]);
 });
 
 test("only upward imports inside the same domain are reported", async () => {

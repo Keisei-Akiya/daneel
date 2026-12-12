@@ -14,7 +14,10 @@ type Dir = keyof typeof dirs;
 type Lint = { ok: boolean; output: string };
 
 const lint = (...args: string[]): Lint => {
-  const r = Bun.spawnSync(["node_modules/.bin/oxlint", ...args], { stdout: "pipe", stderr: "pipe" });
+  const r = Bun.spawnSync(["node_modules/.bin/oxlint", ...args], {
+    stdout: "pipe",
+    stderr: "pipe",
+  });
   return { ok: r.exitCode === 0, output: `${r.stdout}${r.stderr}` };
 };
 
@@ -29,7 +32,8 @@ const rejects = (label: string, dir: Dir, rule: string, source: string): void =>
   writeFileSync(file, `${source}\n`);
   const r = lint(file);
   if (r.ok) fail(`${label} unexpectedly passed`, r.output);
-  if (!r.output.includes(rule)) fail(`${label} failed without expected ${rule} diagnostic`, r.output);
+  if (!r.output.includes(rule))
+    fail(`${label} failed without expected ${rule} diagnostic`, r.output);
   console.log(`PASS: ${label} rejected by ${rule}`);
 };
 
@@ -52,23 +56,37 @@ const run = (): void => {
   rejects("node:fs import", "frontend", "no-restricted-imports", 'import "node:fs";');
   rejects("bare fs subpath import", "bff", "no-restricted-imports", 'import "fs/promises";');
   rejects("child_process import", "api", "no-restricted-imports", 'import "node:child_process";');
-  rejects("literal dynamic Node import", "contracts", "no-restricted-imports", 'void import("node:fs/promises");');
+  rejects(
+    "literal dynamic Node import",
+    "contracts",
+    "no-restricted-imports",
+    'void import("node:fs/promises");',
+  );
   rejects("Bun module import", "frontend", "no-restricted-imports", 'import "bun:test";');
   rejects("Bun global", "frontend", "no-restricted-globals", 'Bun.file("x");');
   rejects("Node process global", "api", "no-restricted-globals", "process.cwd();");
   rejects("Node Buffer global", "contracts", "no-restricted-globals", 'Buffer.from("x");');
 
+  rejects("fetch in api", "api", "no-restricted-globals", 'void fetch("/x");');
+  rejects("fetch in frontend", "frontend", "no-restricted-globals", 'void fetch("/x");');
   accepts(
-    "Workers fetch, Web Crypto, console, and URL APIs",
+    "Web Crypto, console, and URL APIs",
     `${dirs.frontend}/positive.ts`,
-    'void fetch(new Request("https://example.test")); void crypto.subtle; console.log(new URL("https://example.test"));',
+    'void crypto.subtle; console.log(new URL("https://example.test"));',
   );
-  accepts("Node-based Vite tooling outside source scope", toolingFile, 'import "node:fs"; process.cwd();');
+  accepts(
+    "Node-based Vite tooling outside source scope",
+    toolingFile,
+    'import "node:fs"; process.cwd();',
+  );
 
   writeFileSync(defaultFixture, 'import "node:fs";\n');
   const d = lint();
   if (d.ok) fail("default lint unexpectedly passed visible source fixture", d.output);
-  if (!d.output.includes(`workers-compat-default-test-${id}.ts`) || !d.output.includes("no-restricted-imports")) {
+  if (
+    !d.output.includes(`workers-compat-default-test-${id}.ts`) ||
+    !d.output.includes("no-restricted-imports")
+  ) {
     fail("default lint did not report the visible source fixture", d.output);
   }
   console.log("PASS: default lint catches non-hidden source files");

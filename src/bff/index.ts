@@ -7,7 +7,8 @@ import { checkUpload } from "@/api/domains/artifact/cores/upload-policy";
 import { isAuthorized } from "@/api/domains/artifact/cores/authorize";
 import { getArtifact, hasArtifact, putArtifact } from "@/api/domains/artifact/repositories";
 
-import { saveRecipe } from "@/api/domains/imagine/repositories";
+import { listRecipeRows, markRecipeInvalid, saveRecipe } from "@/api/domains/imagine/repositories";
+import { newlyInvalid, toListItems } from "@/api/domains/imagine/cores/recipe-store";
 import { parseRecipe } from "@/shared/contracts/recipe";
 
 const MAX_RECIPE_BYTES = 256 * 1024;
@@ -68,6 +69,11 @@ export const app = new Hono()
     if (!parsed.success)
       return c.json({ error: "invalid", issues: parsed.issues.map((i) => i.message) }, 400);
     return c.json({ name: await saveRecipe(parsed.output) });
+  })
+  .get("/recipes", async (c) => {
+    const rows = await listRecipeRows();
+    await Promise.all(newlyInvalid(rows).map(markRecipeInvalid));
+    return c.json({ recipes: toListItems(rows) });
   })
   .get("/chat", (c) =>
     streamSSE(c, async (stream) => {

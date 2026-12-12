@@ -1,3 +1,4 @@
+import type { Message } from "@/frontend/domains/thread/cores/message";
 import { Link, useRouter } from "@void/solid";
 import {
   ChevronRight,
@@ -13,14 +14,13 @@ import { createStore } from "solid-js/store";
 import {
   currentMessages,
   initialState,
-  PLUGINS,
-  pluginById,
-  titleFor,
   transition,
-  type Message,
   type State,
   type View,
-} from "@/frontend/shared/lib/chat";
+} from "@/frontend/domains/chat/cores/chat";
+import { PLUGINS, pluginById } from "@/frontend/domains/plugin/cores/plugin";
+import { titleFor } from "@/frontend/domains/thread/cores/message";
+import { listRecipes, putRecipe } from "@/frontend/domains/imagine/clients";
 import type { Props } from "./index.server";
 import "@/styles.css";
 
@@ -133,6 +133,7 @@ export default function IndexPage(props: Props & { view?: View; threadId?: strin
       if (query) setState("query", query);
     } catch {}
     if (prompt) prompt.value = state.query;
+    void listRecipes().then((recipes) => dispatch({ type: "recipes-loaded", recipes }));
     dispatch({ type: "view", view: view() });
     if (props.threadId) dispatch({ type: "open-chat", id: props.threadId });
     try {
@@ -403,6 +404,29 @@ export default function IndexPage(props: Props & { view?: View; threadId?: strin
                     >
                       <Plus size={18} aria-hidden="true" />
                     </button>
+                    <select
+                      class="recipe-select"
+                      aria-label="Recipe"
+                      value={state.recipeName ?? ""}
+                      onChange={(e) =>
+                        e.currentTarget.value
+                          ? dispatch({ type: "select-recipe", name: e.currentTarget.value })
+                          : dispatch({ type: "deselect-recipe" })
+                      }
+                    >
+                      <option value="">Recipe なし</option>
+                      <For each={state.recipes}>
+                        {(recipe) => (
+                          <option
+                            value={recipe.name}
+                            disabled={recipe.validation === 0}
+                            title={recipe.validation === 0 ? recipe.error : undefined}
+                          >
+                            {recipe.validation === 0 ? `${recipe.name}（使用不可）` : recipe.name}
+                          </option>
+                        )}
+                      </For>
+                    </select>
                     <Show when={pluginById(state.pluginId)}>
                       {(plugin) => (
                         <span class="plugin-pill">
@@ -499,19 +523,11 @@ export default function IndexPage(props: Props & { view?: View; threadId?: strin
                     const file = input.files?.[0];
                     if (!file) return;
                     setRecipeStatus("送信中");
-                    const res = await fetch("/api/recipes", {
-                      method: "PUT",
-                      headers: { "content-type": "application/json" },
-                      body: await file.text(),
-                    }).catch(() => null);
-                    type RecipePutResponse = { name?: string; issues?: string[]; error?: string };
-                    const json = (
-                      res ? await res.json().catch(() => ({})) : {}
-                    ) as RecipePutResponse;
+                    const result = await putRecipe(await file.text());
                     setRecipeStatus(
-                      res?.ok
-                        ? `登録しました: ${json.name}`
-                        : `失敗: ${(json.issues ?? [json.error ?? "通信エラー"]).join(" / ")}`,
+                      result.ok
+                        ? `登録しました: ${result.name}`
+                        : `失敗: ${result.messages.join(" / ")}`,
                     );
                     input.value = "";
                   }}
