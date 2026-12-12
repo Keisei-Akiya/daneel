@@ -17,6 +17,18 @@ test.beforeAll(async ({ request }) => {
   expect(res.status()).toBe(200);
 });
 
+test("ARTIFACT_TOKEN 未設定時は artifact の GET/HEAD/PUT を拒否する", async ({ request }) => {
+  const headers = { authorization: "Bearer any-token" };
+  const responses = await Promise.all([
+    request.get("/api/artifacts/e2e/nonexistent", { headers }),
+    request.head("/api/artifacts/e2e/nonexistent", { headers }),
+    request.put("/api/artifacts/e2e/upload", {
+      headers: { ...headers, "content-type": "image/png" },
+      data: "x",
+    }),
+  ]);
+  expect(responses.map((response) => response.status())).toEqual([401, 401, 401]);
+});
 test("登録した Recipe が入力窓のセレクタに出て、選べる", async ({ page }) => {
   await page.goto("/");
   const select = page.getByLabel("Recipe");
