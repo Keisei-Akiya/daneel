@@ -17,6 +17,14 @@ export const listRecipeRows = () =>
     .select({ name: recipes.name, body: recipes.body, validation: recipes.validation })
     .from(recipes);
 
+export const findRecipeRow = async (name: string) => {
+  const [row] = await db
+    .select({ name: recipes.name, body: recipes.body, validation: recipes.validation })
+    .from(recipes)
+    .where(eq(recipes.name, name));
+  return row;
+};
+
 export const markRecipeInvalid = async (name: string) => {
   await db.update(recipes).set({ validation: INVALID }).where(eq(recipes.name, name));
 };

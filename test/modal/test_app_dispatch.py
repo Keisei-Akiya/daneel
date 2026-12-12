@@ -63,6 +63,7 @@ class ExecutorDispatchTests(unittest.TestCase):
             cls=lambda **kwargs: lambda value: value,
             enter=lambda: lambda fn: fn,
             method=lambda: lambda fn: fn,
+            fastapi_endpoint=lambda **kwargs: lambda fn: fn,
         )
         cls.modal_patch = patch.dict(sys.modules, {"modal": modal})
         cls.modal_patch.start()
@@ -94,6 +95,10 @@ class ExecutorDispatchTests(unittest.TestCase):
             )
             self.assertEqual(result, expected)
             runner.assert_called_once_with(COMFY_WORKFLOW)
+
+    def test_error_status_classifies_validation_and_infrastructure(self) -> None:
+        self.assertEqual(self.app.error_status(ValueError("bad workflow")), 400)
+        self.assertEqual(self.app.error_status(RuntimeError("infra")), 503)
 
     def test_text_output_keeps_diffusers_path(self) -> None:
         class FakeImage:

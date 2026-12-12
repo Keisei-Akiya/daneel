@@ -10,12 +10,48 @@ import { getArtifact, hasArtifact, putArtifact } from "@/api/domains/artifact/re
 import { listRecipeRows, markRecipeInvalid, saveRecipe } from "@/api/domains/imagine/repositories";
 import { newlyInvalid, toListItems } from "@/api/domains/imagine/cores/recipe-store";
 import { parseRecipe } from "@/shared/contracts/recipe";
+import { createJob } from "@/api/domains/job/services/job";
+import { insertJob } from "@/api/domains/job/repositories";
+import { findRecipeRow } from "@/api/domains/imagine/repositories";
+import { queues } from "void/queues";
 
 const MAX_RECIPE_BYTES = 256 * 1024;
 
 export const app = new Hono()
   .basePath("/api")
   .get("/ping", (c) => c.json({ ok: true }))
+  .post("/jobs", async (c) => {
+    let body: unknown;
+    try {
+      body = await c.req.json();
+    } catch {
+      return c.json({ error: "invalid-request" }, 400);
+    }
+    if (
+      !body ||
+      typeof body !== "object" ||
+      !("recipeName" in body) ||
+      typeof body.recipeName !== "string" ||
+      !("input" in body) ||
+      !body.input ||
+      typeof body.input !== "object" ||
+      Array.isArray(body.input)
+    )
+      return c.json({ error: "invalid-request" }, 400);
+    const result = await createJob(
+      {
+        loadRecipe: findRecipeRow,
+        insertJob,
+        enqueue: async (jobId) => {
+          await queues.jobs.send({ jobId });
+        },
+      },
+      { recipeName: body.recipeName, input: body.input as Record<string, unknown> },
+    );
+    if (!result.ok)
+      return c.json({ error: result.reason }, result.reason === "recipe-not-found" ? 404 : 400);
+    return c.json({ jobId: result.jobId }, 202);
+  })
   .get("/session/:id", async (c) => c.json(await kv.get(`session:${c.req.param("id")}`)))
   .use("/artifacts/*", async (c, next) =>
     isAuthorized(c.req.header("authorization"), String(env.ARTIFACT_TOKEN ?? ""))

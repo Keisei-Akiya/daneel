@@ -2,12 +2,13 @@
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "entry": [
     "void.config.ts",
-    "env.ts",
+    "src/env.ts",
     "src/pages/**/*.{ts,tsx}",
     "src/routes/**/*.ts",
     "src/db/schema.ts",
     "src/scripts/*.ts",
     "src/api/workflows/smoke.ts",
+    "src/queues/*.ts",
     "test/**/*.test.ts"
   ],
   "project": ["src/**/*.{ts,tsx}"],
