@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { createJob, processJob, type ProcessJobPorts } from "@/api/domains/job/services/job";
+import { createJob, processJob, processJobQueue, type ProcessJobPorts } from "@/api/domains/job/services/job";
 import type { Job } from "@/api/domains/job/cores/job";
 
 const recipe = {
@@ -74,6 +74,24 @@ test("exhausted retry becomes failed", async () => {
   expect(await processJob(h.ports, "job-1", 6, 6)).toBe("failed");
   expect(h.getJob().status).toBe("failed");
   expect(h.getJob().error).toBe("offline");
+});
+
+test("queue batch retries transient delivery and acknowledges completed delivery", async () => {
+  const h = harness(async () => ({ ok: false, classification: "transient", error: "offline" }));
+  const retried: number[] = [];
+  const acknowledgements: number[] = [];
+  await processJobQueue(
+    { ...h.ports, retryDelay: 15 },
+    [{
+      body: { jobId: "job-1" },
+      attempts: 1,
+      ack: () => acknowledgements.push(1),
+      retry: ({ delaySeconds }) => retried.push(delaySeconds),
+    }],
+  );
+  expect(retried).toEqual([15]);
+  expect(acknowledgements).toEqual([]);
+  expect(h.getJob().status).toBe("running");
 });
 
 test("duplicate delivery of done job skips Modal", async () => {

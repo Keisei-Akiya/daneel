@@ -5,7 +5,7 @@ Volume at /models/daneel/workflows/<name>.json and <name>.slots.json.
 """
 
 import modal
-from fastapi import HTTPException, Response
+from fastapi import HTTPException, Response, status
 from pydantic import JsonValue, ValidationError
 
 from app.domains.recipe.core.planning import output_node, plan
@@ -46,7 +46,9 @@ web_image = modal.Image.debian_slim(python_version="3.12").pip_install("fastapi"
 
 
 def error_status(error: Exception) -> int:
-    return 400 if isinstance(error, (ValidationError, ValueError, TypeError, KeyError)) else 503
+    return status.HTTP_400_BAD_REQUEST if isinstance(
+        error, (ValidationError, ValueError, TypeError, KeyError)
+    ) else status.HTTP_503_SERVICE_UNAVAILABLE
 
 
 @app.function(image=image, volumes={MODELS: models}, timeout=1800)
