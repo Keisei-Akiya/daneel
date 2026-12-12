@@ -7,13 +7,12 @@ import { tv } from "tailwind-variants";
 import {
   currentMessages,
   initialState,
-  PLUGINS,
-  pluginById,
-  titleFor,
   transition,
   type State,
   type View,
 } from "@/frontend/domains/chat/cores/chat";
+import { PLUGINS, pluginById } from "@/frontend/domains/plugin/cores/plugin";
+import { titleFor } from "@/frontend/domains/thread/cores/message";
 
 const [state, setState] = createStore<State>(initialState());
 let sequence = 0;

@@ -1,6 +1,11 @@
 import type { RecipeListItem } from "@/shared/contracts/recipe";
-import type { FieldValue, Plugin } from "@/frontend/domains/plugin/cores/plugin";
-import type { Drafts, Message } from "@/frontend/domains/thread/cores/message";
+import {
+  fieldDefaults,
+  pluginById,
+  type FieldValue,
+  type Plugin,
+} from "@/frontend/domains/plugin/cores/plugin";
+import { normalResponse, type Drafts, type Message } from "@/frontend/domains/thread/cores/message";
 
 export type View = "chat" | "history" | "settings";
 export type Theme = "light" | "dark";
@@ -35,30 +40,6 @@ export type Event =
   | { type: "image-file"; index: number; fileName: string; previewUrl: string }
   | { type: "theme"; theme: Theme };
 
-export const PLUGINS: readonly Plugin[] = [
-  {
-    id: "image",
-    name: "画像",
-    slash: "/image",
-    fields: [{ id: "name", label: "画像名", type: "text", value: "", placeholder: "画像名" }],
-  },
-  {
-    id: "research",
-    name: "Web検索",
-    slash: "/research",
-    fields: [
-      {
-        id: "depth",
-        label: "範囲",
-        type: "select",
-        options: ["概要", "標準", "詳しく"],
-        value: "標準",
-      },
-      { id: "sources", label: "最大件数", type: "number", min: 1, max: 10, value: 5 },
-    ],
-  },
-];
-
 export const initialState = (): State => ({
   view: "chat",
   theme: "light",
@@ -74,19 +55,6 @@ export const initialState = (): State => ({
 });
 export const currentMessages = (state: State): Message[] =>
   state.activeId ? (state.drafts[state.activeId] ?? []) : [];
-export const pluginById = (id: string | null): Plugin | null =>
-  PLUGINS.find((plugin) => plugin.id === id) ?? null;
-export const titleFor = (messages: Message[]): string => {
-  const text = messages.find((message) => message.role === "user")?.text ?? "新しい会話";
-  return text.length > 34 ? `${text.slice(0, 34)}…` : text;
-};
-const fieldDefaults = (plugin: Plugin): Record<string, FieldValue> =>
-  Object.fromEntries(plugin.fields.map((field) => [field.id, field.value]));
-const normalResponse = (text: string): Message => ({
-  role: "assistant",
-  kind: "text",
-  text: `「${text}」についてですね。`,
-});
 const withThread = (state: State, id: string, messages: Message[]): State => ({
   ...state,
   drafts: { ...state.drafts, [id]: messages },

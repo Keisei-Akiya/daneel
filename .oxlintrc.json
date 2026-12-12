@@ -51,6 +51,26 @@
       }
     },
     {
+      "files": ["src/pages/**", "src/components/**", "src/frontend/**"],
+      "excludeFiles": ["src/frontend/**/clients.ts"],
+      "rules": {
+        "no-restricted-globals": [
+          "error",
+          "Bun",
+          "Buffer",
+          "process",
+          "global",
+          "require",
+          "__dirname",
+          "__filename",
+          {
+            "name": "fetch",
+            "message": "Use the hono RPC client in the domain clients.ts."
+          }
+        ]
+      }
+    },
+    {
       "files": ["src/scripts/**"],
       "rules": {
         "no-restricted-imports": "off",

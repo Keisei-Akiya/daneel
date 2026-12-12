@@ -1,5 +1,4 @@
 import type { Message } from "@/frontend/domains/thread/cores/message";
-import type { RecipeListItem } from "@/shared/contracts/recipe";
 import { Link, useRouter } from "@void/solid";
 import {
   ChevronRight,
@@ -15,13 +14,13 @@ import { createStore } from "solid-js/store";
 import {
   currentMessages,
   initialState,
-  PLUGINS,
-  pluginById,
-  titleFor,
   transition,
   type State,
   type View,
 } from "@/frontend/domains/chat/cores/chat";
+import { PLUGINS, pluginById } from "@/frontend/domains/plugin/cores/plugin";
+import { titleFor } from "@/frontend/domains/thread/cores/message";
+import { listRecipes, putRecipe } from "@/frontend/domains/imagine/clients";
 import type { Props } from "./index.server";
 import "@/styles.css";
 
@@ -134,12 +133,7 @@ export default function IndexPage(props: Props & { view?: View; threadId?: strin
       if (query) setState("query", query);
     } catch {}
     if (prompt) prompt.value = state.query;
-    void fetch("/api/recipes")
-      .then((res) => (res.ok ? res.json() : { recipes: [] }))
-      .then((json: { recipes: RecipeListItem[] }) =>
-        dispatch({ type: "recipes-loaded", recipes: json.recipes }),
-      )
-      .catch(() => {});
+    void listRecipes().then((recipes) => dispatch({ type: "recipes-loaded", recipes }));
     dispatch({ type: "view", view: view() });
     if (props.threadId) dispatch({ type: "open-chat", id: props.threadId });
     try {
@@ -529,19 +523,11 @@ export default function IndexPage(props: Props & { view?: View; threadId?: strin
                     const file = input.files?.[0];
                     if (!file) return;
                     setRecipeStatus("送信中");
-                    const res = await fetch("/api/recipes", {
-                      method: "PUT",
-                      headers: { "content-type": "application/json" },
-                      body: await file.text(),
-                    }).catch(() => null);
-                    type RecipePutResponse = { name?: string; issues?: string[]; error?: string };
-                    const json = (
-                      res ? await res.json().catch(() => ({})) : {}
-                    ) as RecipePutResponse;
+                    const result = await putRecipe(await file.text());
                     setRecipeStatus(
-                      res?.ok
-                        ? `登録しました: ${json.name}`
-                        : `失敗: ${(json.issues ?? [json.error ?? "通信エラー"]).join(" / ")}`,
+                      result.ok
+                        ? `登録しました: ${result.name}`
+                        : `失敗: ${result.messages.join(" / ")}`,
                     );
                     input.value = "";
                   }}
