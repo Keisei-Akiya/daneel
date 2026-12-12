@@ -21,7 +21,13 @@
     },
     {
       "files": ["src/**"],
-      "excludeFiles": ["src/api/workflows/smoke.ts"],
+      "excludeFiles": [
+        "src/api/workflows/smoke.ts",
+        "src/scripts/check-conventions.ts",
+        "src/scripts/check-db-tables.ts",
+        "src/scripts/check-frontend-icons.ts",
+        "src/scripts/test-workers-compat.ts"
+      ],
       "rules": {
         "no-restricted-imports": [
           "error",
@@ -52,13 +58,6 @@
             "message": "Use the hono RPC client in a whitelisted clients.ts."
           }
         ]
-      }
-    },
-    {
-      "files": ["src/scripts/**"],
-      "rules": {
-        "no-restricted-imports": "off",
-        "no-restricted-globals": "off"
       }
     }
   ]
