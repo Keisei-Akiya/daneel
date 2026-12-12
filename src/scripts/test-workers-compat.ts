@@ -67,10 +67,16 @@ const run = (): void => {
   rejects("Node process global", "api", "no-restricted-globals", "process.cwd();");
   rejects("Node Buffer global", "contracts", "no-restricted-globals", 'Buffer.from("x");');
 
+  rejects("fetch in frontend", "frontend", "no-restricted-globals", 'void fetch("/x");');
   accepts(
-    "Workers fetch, Web Crypto, console, and URL APIs",
+    "Workers fetch in the frontend clients module",
+    `${dirs.frontend}/clients.ts`,
+    'void fetch(new Request("https://example.test"));',
+  );
+  accepts(
+    "Web Crypto, console, and URL APIs",
     `${dirs.frontend}/positive.ts`,
-    'void fetch(new Request("https://example.test")); void crypto.subtle; console.log(new URL("https://example.test"));',
+    'void crypto.subtle; console.log(new URL("https://example.test"));',
   );
   accepts(
     "Node-based Vite tooling outside source scope",
