@@ -11,6 +11,7 @@ mock.module("@/api/domains/imagine/repositories", () => ({
     return input.name;
   },
   listRecipeRows: async () => [...rows.values()],
+  findRecipeRow: async (name: string) => rows.get(name),
   markRecipeInvalid: async (name: string) => {
     invalidated.push(name);
     const row = rows.get(name);

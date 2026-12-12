@@ -1,4 +1,4 @@
-import { text } from "void/schema-d1";
+import { integer, text } from "void/schema-d1";
 import { defineTable, oneOf } from "@/db/columns";
 import { JOB_KINDS, JOB_STATUSES } from "./cores/job";
 
@@ -8,6 +8,9 @@ export const jobs = defineTable(
     kind: text("kind", { enum: JOB_KINDS }).notNull(),
     status: text("status", { enum: JOB_STATUSES }).notNull().default("pending"),
     error: text("error"),
+    recipeSnapshot: text("recipe_snapshot").notNull(),
+    input: text("input").notNull(),
+    attempts: integer("attempts").notNull().default(0),
   },
   (t) => [
     oneOf("jobs_kind_check", t.kind, JOB_KINDS),

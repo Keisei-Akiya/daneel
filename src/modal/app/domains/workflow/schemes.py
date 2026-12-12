@@ -6,6 +6,7 @@ from pydantic import (
     BaseModel,
     ConfigDict,
     Field,
+    JsonValue,
     StringConstraints,
     field_validator,
     model_validator,
@@ -102,6 +103,10 @@ class WorkflowData(BaseModel):
             if target.input not in inputs:
                 raise ValueError("workflow slot target is invalid")
         return self
+
+
+class ExecuteWorkflowRequest(BaseModel):
+    workflow: dict[str, JsonValue]
 
 
 class WorkflowDocument(BaseModel):

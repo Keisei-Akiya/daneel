@@ -5,10 +5,12 @@ Volume at /models/daneel/workflows/<name>.json and <name>.slots.json.
 """
 
 import modal
-from pydantic import JsonValue
+from fastapi import HTTPException, Response
+from pydantic import JsonValue, ValidationError
 
 from app.domains.recipe.core.planning import output_node, plan
 from app.domains.recipe.services.run import run_comfy, run_text_to_image
+from app.domains.workflow.schemes import ExecuteWorkflowRequest
 
 app = modal.App("daneel-exec")
 models = modal.Volume.from_name("daneel-models", create_if_missing=True)
@@ -40,6 +42,11 @@ comfy_image = (
     )
     .add_local_python_source("app")
 )
+web_image = modal.Image.debian_slim(python_version="3.12").pip_install("fastapi")
+
+
+def error_status(error: Exception) -> int:
+    return 400 if isinstance(error, (ValidationError, ValueError, TypeError, KeyError)) else 503
 
 
 @app.function(image=image, volumes={MODELS: models}, timeout=1800)
@@ -97,3 +104,14 @@ class ComfyExecutor:
     @modal.method()
     def run(self, workflow: dict) -> bytes:
         return run_comfy(workflow)
+
+
+@app.function(image=web_image, timeout=1800)
+@modal.fastapi_endpoint(method="POST", requires_proxy_auth=True)
+def execute_workflow(item: JsonValue) -> Response:
+    try:
+        workflow = ExecuteWorkflowRequest.model_validate(item).workflow
+        result = Executor().run.remote(workflow)
+    except Exception as error:
+        raise HTTPException(status_code=error_status(error), detail="Workflow execution failed") from error
+    return Response(content=result, media_type="image/png")
