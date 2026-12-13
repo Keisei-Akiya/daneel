@@ -33,7 +33,7 @@ const forbiddenComment = tracked
   .flatMap((f) => commentsIn(f).map((line) => `${f}:${line}`));
 
 const forbiddenLockfile = tracked.filter((f) =>
-  /(^|\/)(bun\.lockb?|package-lock\.json|npm-shrinkwrap\.json|pnpm-lock\.yaml|yarn\.lock)$/.test(f),
+  /(^|\/)(bun\.lockb?|package-lock\.json|npm-shrinkwrap\.json|yarn\.lock)$/.test(f),
 );
 
 const forbiddenInstall = Object.entries(
@@ -43,7 +43,7 @@ const forbiddenInstall = Object.entries(
   .map(([name]) => `package.json scripts.${name}`);
 
 const problems = [
-  ...forbiddenLockfile.map((f) => `lockfile は aube-lock.yaml のみ: ${f}`),
+  ...forbiddenLockfile.map((f) => `lockfile は pnpm-lock.yaml のみ: ${f}`),
   ...forbiddenInstall.map((f) => `依存管理は aube: ${f}`),
   ...forbiddenScript.map((f) => `ts と bun 以外の script: ${f}`),
   ...forbiddenRunner.map((f) => `bun 以外の実行: ${f}`),
