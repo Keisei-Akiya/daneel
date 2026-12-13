@@ -9,6 +9,7 @@ export default defineConfig({
     compatibility_date: "2026-02-24",
   },
   cloudflare: {
+    routes: [],
     workers_dev: true,
     preview_urls: false,
   },
