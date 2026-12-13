@@ -1,7 +1,10 @@
 name: deploy
 
-# デプロイ先とシークレットが整うまでは、手動実行のみとする。
+# main へのマージ後に本番へデプロイする。
+# 検証（verify / e2e）は PR の CI で済ませる（ADR 0013）。
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 concurrency:
@@ -11,14 +14,17 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     permissions:
       contents: read
     steps:
       - uses: actions/checkout@v4
       - uses: jdx/mise-action@v2
       - run: aube ci
-      # E2E（Flashwright）は導入後にここへ追加する（ADR 0013: デプロイ前に実行）
       - run: aube run void deploy
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          # Cloudflare Access 配下の /__void/ready を検査するための Service Token
+          CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
+          CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
