@@ -10,8 +10,9 @@ import { getArtifact, hasArtifact, putArtifact } from "@/api/domains/artifact/re
 import { listRecipeRows, markRecipeInvalid, saveRecipe } from "@/api/domains/imagine/repositories";
 import { newlyInvalid, toListItems } from "@/api/domains/imagine/cores/recipe-store";
 import { parseRecipe } from "@/shared/contracts/recipe";
+import { toJobView } from "@/api/domains/job/cores/job-view";
 import { createJob } from "@/api/domains/job/services/job";
-import { insertJob } from "@/api/domains/job/repositories";
+import { insertJob, loadJob } from "@/api/domains/job/repositories";
 import { findRecipeRow } from "@/api/domains/imagine/repositories";
 import { queues } from "void/queues";
 
@@ -51,6 +52,10 @@ export const app = new Hono()
     if (!result.ok)
       return c.json({ error: result.reason }, result.reason === "recipe-not-found" ? 404 : 400);
     return c.json({ jobId: result.jobId }, 202);
+  })
+  .get("/jobs/:id", async (c) => {
+    const job = await loadJob(c.req.param("id"));
+    return job ? c.json(toJobView(job)) : c.json({ error: "job-not-found" }, 404);
   })
   .get("/session/:id", async (c) => c.json(await kv.get(`session:${c.req.param("id")}`)))
   .use("/artifacts/*", async (c, next) =>
