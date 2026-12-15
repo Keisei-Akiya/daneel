@@ -22,6 +22,17 @@ jobs:
       - run: bun src/scripts/test-workers-compat.ts
       - run: aube run build
 
+  ontology:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: abhishekkundu25/turtle-lsp@v0.26.0
+      - run: turtle-lsp check --format github
+      - run: turtle-lsp format --check
+
   e2e:
     runs-on: ubuntu-latest
     timeout-minutes: 15
