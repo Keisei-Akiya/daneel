@@ -1,6 +1,6 @@
 namespace Daneel
 
-/-- ジョブ状態：待ち／実行中／完了／失敗（ontology.ttl の :ジョブ状態） -/
+/-- ジョブ状態：待ち／実行中／完了／失敗（ontology/owl.ttl の :ジョブ状態） -/
 inductive Status where
   | pending
   | running

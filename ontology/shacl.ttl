@@ -1,0 +1,25 @@
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix :   <https://daneel.example/ontology#> .
+
+:ProfileOnlyImageShape a sh:NodeShape ;
+    sh:targetSubjectsOf :プロファイルになる ;
+    sh:class :画像の成果物 ;
+    sh:message "プロファイルになれるのは画像の成果物だけ" .
+
+:ImportNeedsLinkShape a sh:NodeShape ;
+    sh:targetSubjectsOf :連携サービスから取り込む ;
+    sh:property [ sh:path :連携する ; sh:minCount 1 ; sh:message "連携していない利用者は取り込めない" ] .
+
+:OwnerOnlyViewShape a sh:NodeShape ;
+    sh:targetSubjectsOf :プロファイルを見る ;
+    sh:sparql [
+        sh:message "持ち主以外はプロファイルを見られない" ;
+        sh:select """
+            PREFIX : <https://daneel.example/ontology#>
+            SELECT $this ?value
+            WHERE {
+                $this :プロファイルを見る ?value .
+                FILTER NOT EXISTS { ?value :持ち主 $this }
+            }
+        """
+    ] .
