@@ -1,25 +1,246 @@
-@prefix :     <https://daneel.example/ontology#> .
-@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
-@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix :        <https://daneel.example/ontology#> .
+@prefix owl:     <http://www.w3.org/2002/07/owl#> .
+@prefix sh:      <http://www.w3.org/ns/shacl#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
 
-:StyleTermShape a sh:NodeShape ;
-    sh:targetSubjectsOf rdfs:label ;
-    sh:property [ sh:path rdfs:label ; sh:minCount 1 ; sh:maxCount 1 ; sh:message "ラベルは必ず1つ" ] , [
-        sh:path rdfs:label ;
-        sh:pattern "^\\S(.*\\S)?$" ;
-        sh:message "ラベルの前後に空白を入れない"
-    ] , [
-        sh:path rdfs:comment ;
-        sh:minCount 1 ;
-        sh:severity sh:Warning ;
-        sh:message "定義（rdfs:comment）を書く"
-    ] ;
+:StyleMissingLabel a sh:NodeShape ;
+    sh:targetClass owl:Class , owl:ObjectProperty , owl:DatatypeProperty , owl:AnnotationProperty ;
+    sh:severity sh:Violation ;
     sh:sparql [
-        sh:select """
-            SELECT $this ?value WHERE {
-                $this <http://www.w3.org/2000/01/rdf-schema#label> ?value .
-                ?other <http://www.w3.org/2000/01/rdf-schema#label> ?value .
-                FILTER (?other != $this)
-            }""" ;
-        sh:message "ラベルは他の語と重複しない"
+        sh:message "ラベルが無い" ;
+        sh:select """SELECT $this WHERE { FILTER(isIRI($this)) FILTER NOT EXISTS { $this <http://www.w3.org/2000/01/rdf-schema#label> ?x } }"""
     ] .
+
+:StyleMultipleLabels a sh:NodeShape ;
+    sh:targetClass owl:Class , owl:ObjectProperty , owl:DatatypeProperty , owl:AnnotationProperty ;
+    sh:severity sh:Violation ;
+    sh:sparql [
+        sh:message "ラベルが複数ある" ;
+        sh:select """SELECT $this WHERE { FILTER(isIRI($this)) $this <http://www.w3.org/2000/01/rdf-schema#label> ?a . $this <http://www.w3.org/2000/01/rdf-schema#label> ?b . FILTER(?a != ?b) }"""
+    ] .
+
+:StyleDuplicateLabel a sh:NodeShape ;
+    sh:targetClass owl:Class , owl:ObjectProperty , owl:DatatypeProperty , owl:AnnotationProperty ;
+    sh:severity sh:Violation ;
+    sh:sparql [
+        sh:message "ラベルが他の語と重複している" ;
+        sh:select """SELECT $this WHERE { FILTER(isIRI($this)) $this <http://www.w3.org/2000/01/rdf-schema#label> ?v . ?o <http://www.w3.org/2000/01/rdf-schema#label> ?v . FILTER(?o != $this) }"""
+    ] .
+
+:StyleLabelWhitespace a sh:NodeShape ;
+    sh:targetClass owl:Class , owl:ObjectProperty , owl:DatatypeProperty , owl:AnnotationProperty ;
+    sh:severity sh:Violation ;
+    sh:sparql [
+        sh:message "ラベルの前後に空白がある" ;
+        sh:select """SELECT $this WHERE { FILTER(isIRI($this)) $this <http://www.w3.org/2000/01/rdf-schema#label> ?v . FILTER(REGEX(STR(?v), "^[ \\t\\n\\r]|[ \\t\\n\\r]$")) }"""
+    ] .
+
+:StyleLabelFormatting a sh:NodeShape ;
+    sh:targetClass owl:Class , owl:ObjectProperty , owl:DatatypeProperty , owl:AnnotationProperty ;
+    sh:severity sh:Violation ;
+    sh:sparql [
+        sh:message "ラベルに改行やタブがある" ;
+        sh:select """SELECT $this WHERE { FILTER(isIRI($this)) $this <http://www.w3.org/2000/01/rdf-schema#label> ?v . FILTER(REGEX(STR(?v), "[\\t\\n\\r]")) }"""
+    ] .
+
+:StyleAnnotationWhitespace a sh:NodeShape ;
+    sh:targetClass owl:Class , owl:ObjectProperty , owl:DatatypeProperty , owl:AnnotationProperty ;
+    sh:severity sh:Warning ;
+    sh:sparql [
+        sh:message "注釈の前後に空白がある" ;
+        sh:select """SELECT $this WHERE { FILTER(isIRI($this)) $this <http://www.w3.org/2000/01/rdf-schema#comment> ?v . FILTER(REGEX(STR(?v), "^[ \\t\\n\\r]|[ \\t\\n\\r]$")) }"""
+    ] .
+
+:StyleMissingDefinition a sh:NodeShape ;
+    sh:targetClass owl:Class , owl:ObjectProperty , owl:DatatypeProperty , owl:AnnotationProperty ;
+    sh:severity sh:Warning ;
+    sh:sparql [
+        sh:message "定義（rdfs:comment）が無い" ;
+        sh:select """SELECT $this WHERE { FILTER(isIRI($this)) FILTER NOT EXISTS { $this <http://www.w3.org/2000/01/rdf-schema#comment> ?x } }"""
+    ] .
+
+:StyleMultipleDefinitions a sh:NodeShape ;
+    sh:targetClass owl:Class , owl:ObjectProperty , owl:DatatypeProperty , owl:AnnotationProperty ;
+    sh:severity sh:Violation ;
+    sh:sparql [
+        sh:message "定義が複数ある" ;
+        sh:select """SELECT $this WHERE { FILTER(isIRI($this)) $this <http://www.w3.org/2000/01/rdf-schema#comment> ?a . $this <http://www.w3.org/2000/01/rdf-schema#comment> ?b . FILTER(?a != ?b) }"""
+    ] .
+
+:StyleDuplicateDefinition a sh:NodeShape ;
+    sh:targetClass owl:Class , owl:ObjectProperty , owl:DatatypeProperty , owl:AnnotationProperty ;
+    sh:severity sh:Violation ;
+    sh:sparql [
+        sh:message "定義が他の語と重複している" ;
+        sh:select """SELECT $this WHERE { FILTER(isIRI($this)) $this <http://www.w3.org/2000/01/rdf-schema#comment> ?v . ?o <http://www.w3.org/2000/01/rdf-schema#comment> ?v . FILTER(?o != $this) }"""
+    ] .
+
+:StyleLowercaseDefinition a sh:NodeShape ;
+    sh:targetClass owl:Class , owl:ObjectProperty , owl:DatatypeProperty , owl:AnnotationProperty ;
+    sh:severity sh:Info ;
+    sh:sparql [
+        sh:message "定義が小文字で始まる" ;
+        sh:select """SELECT $this WHERE { FILTER(isIRI($this)) $this <http://www.w3.org/2000/01/rdf-schema#comment> ?v . FILTER(REGEX(STR(?v), "^[a-z]")) }"""
+    ] .
+
+:StyleMissingSuperclass a sh:NodeShape ;
+    sh:targetClass owl:Class , owl:ObjectProperty , owl:DatatypeProperty , owl:AnnotationProperty ;
+    sh:severity sh:Info ;
+    sh:sparql [
+        sh:message "親クラスが無い" ;
+        sh:select """SELECT $this WHERE { FILTER(isIRI($this)) $this a <http://www.w3.org/2002/07/owl#Class> . FILTER NOT EXISTS { $this <http://www.w3.org/2000/01/rdf-schema#subClassOf> ?x } }"""
+    ] .
+
+:StyleDeprecatedClassReference a sh:NodeShape ;
+    sh:targetClass owl:Class , owl:ObjectProperty , owl:DatatypeProperty , owl:AnnotationProperty ;
+    sh:severity sh:Violation ;
+    sh:sparql [
+        sh:message "廃止済みクラスを参照している" ;
+        sh:select """SELECT $this WHERE { FILTER(isIRI($this)) $this ?p ?o . ?o a <http://www.w3.org/2002/07/owl#Class> ; <http://www.w3.org/2002/07/owl#deprecated> true . FILTER(?p != <http://www.w3.org/2002/07/owl#deprecated>) }"""
+    ] .
+
+:StyleDeprecatedPropertyReference a sh:NodeShape ;
+    sh:targetClass owl:Class , owl:ObjectProperty , owl:DatatypeProperty , owl:AnnotationProperty ;
+    sh:severity sh:Violation ;
+    sh:sparql [
+        sh:message "廃止済みプロパティを使っている" ;
+        sh:select """SELECT $this WHERE { FILTER(isIRI($this)) $this ?p ?o . ?p <http://www.w3.org/2002/07/owl#deprecated> true }"""
+    ] .
+
+:StyleDeprecatedBooleanDatatype a sh:NodeShape ;
+    sh:targetClass owl:Class , owl:ObjectProperty , owl:DatatypeProperty , owl:AnnotationProperty ;
+    sh:severity sh:Violation ;
+    sh:sparql [
+        sh:message "owl:deprecated が真偽値型でない" ;
+        sh:select """SELECT $this WHERE { FILTER(isIRI($this)) $this <http://www.w3.org/2002/07/owl#deprecated> ?v . FILTER(DATATYPE(?v) != <http://www.w3.org/2001/XMLSchema#boolean>) }"""
+    ] .
+
+:StyleMissingObsoleteLabel a sh:NodeShape ;
+    sh:targetClass owl:Class , owl:ObjectProperty , owl:DatatypeProperty , owl:AnnotationProperty ;
+    sh:severity sh:Warning ;
+    sh:sparql [
+        sh:message "廃止済みなのにラベルが obsolete で始まらない" ;
+        sh:select """SELECT $this WHERE { FILTER(isIRI($this)) $this <http://www.w3.org/2002/07/owl#deprecated> true ; <http://www.w3.org/2000/01/rdf-schema#label> ?v . FILTER(!STRSTARTS(STR(?v), "obsolete ")) }"""
+    ] .
+
+:StyleMisusedObsoleteLabel a sh:NodeShape ;
+    sh:targetClass owl:Class , owl:ObjectProperty , owl:DatatypeProperty , owl:AnnotationProperty ;
+    sh:severity sh:Violation ;
+    sh:sparql [
+        sh:message "廃止済みでないのにラベルが obsolete で始まる" ;
+        sh:select """SELECT $this WHERE { FILTER(isIRI($this)) $this <http://www.w3.org/2000/01/rdf-schema#label> ?v . FILTER(STRSTARTS(STR(?v), "obsolete ")) FILTER NOT EXISTS { $this <http://www.w3.org/2002/07/owl#deprecated> true } }"""
+    ] .
+
+:StyleMisusedReplacedBy a sh:NodeShape ;
+    sh:targetClass owl:Class , owl:ObjectProperty , owl:DatatypeProperty , owl:AnnotationProperty ;
+    sh:severity sh:Violation ;
+    sh:sparql [
+        sh:message "廃止済みでないのに置換先（IAO:0100001）がある" ;
+        sh:select """SELECT $this WHERE { FILTER(isIRI($this)) $this <http://purl.obolibrary.org/obo/IAO_0100001> ?x . FILTER NOT EXISTS { $this <http://www.w3.org/2002/07/owl#deprecated> true } }"""
+    ] .
+
+:StyleEquivalentPair a sh:NodeShape ;
+    sh:targetClass owl:Class , owl:ObjectProperty , owl:DatatypeProperty , owl:AnnotationProperty ;
+    sh:severity sh:Warning ;
+    sh:sparql [
+        sh:message "同値クラスが名前付きクラス同士" ;
+        sh:select """SELECT $this WHERE { FILTER(isIRI($this)) $this <http://www.w3.org/2002/07/owl#equivalentClass> ?o . FILTER(isIRI(?o)) }"""
+    ] .
+
+:StyleEquivalentClassAxiomNoGenus a sh:NodeShape ;
+    sh:targetClass owl:Class , owl:ObjectProperty , owl:DatatypeProperty , owl:AnnotationProperty ;
+    sh:severity sh:Warning ;
+    sh:sparql [
+        sh:message "同値クラスの定義に親（交わり）が無い" ;
+        sh:select """SELECT $this WHERE { FILTER(isIRI($this)) $this <http://www.w3.org/2002/07/owl#equivalentClass> ?o . FILTER(isBlank(?o)) FILTER NOT EXISTS { ?o <http://www.w3.org/2002/07/owl#intersectionOf> ?l } }"""
+    ] .
+
+:StyleMultipleEquivalentClasses a sh:NodeShape ;
+    sh:targetClass owl:Class , owl:ObjectProperty , owl:DatatypeProperty , owl:AnnotationProperty ;
+    sh:severity sh:Warning ;
+    sh:sparql [
+        sh:message "名前付きの同値クラスが複数ある" ;
+        sh:select """SELECT $this WHERE { FILTER(isIRI($this)) $this <http://www.w3.org/2002/07/owl#equivalentClass> ?a . $this <http://www.w3.org/2002/07/owl#equivalentClass> ?b . FILTER(isIRI(?a) && isIRI(?b) && ?a != ?b) }"""
+    ] .
+
+:StyleMultipleEquivalentClassDefinitions a sh:NodeShape ;
+    sh:targetClass owl:Class , owl:ObjectProperty , owl:DatatypeProperty , owl:AnnotationProperty ;
+    sh:severity sh:Violation ;
+    sh:sparql [
+        sh:message "同値クラスの定義が複数ある" ;
+        sh:select """SELECT $this WHERE { FILTER(isIRI($this)) $this <http://www.w3.org/2002/07/owl#equivalentClass> ?a . $this <http://www.w3.org/2002/07/owl#equivalentClass> ?b . FILTER(isBlank(?a) && isBlank(?b) && ?a != ?b) }"""
+    ] .
+
+:StyleDuplicateExactSynonym a sh:NodeShape ;
+    sh:targetClass owl:Class , owl:ObjectProperty , owl:DatatypeProperty , owl:AnnotationProperty ;
+    sh:severity sh:Warning ;
+    sh:sparql [
+        sh:message "同義語（exact）が他の語と重複している" ;
+        sh:select """SELECT $this WHERE { FILTER(isIRI($this)) $this <http://www.geneontology.org/formats/oboInOwl#hasExactSynonym> ?v . ?o <http://www.geneontology.org/formats/oboInOwl#hasExactSynonym> ?v . FILTER(?o != $this) }"""
+    ] .
+
+:StyleDuplicateLabelSynonym a sh:NodeShape ;
+    sh:targetClass owl:Class , owl:ObjectProperty , owl:DatatypeProperty , owl:AnnotationProperty ;
+    sh:severity sh:Warning ;
+    sh:sparql [
+        sh:message "ラベルと同じ同義語がある" ;
+        sh:select """SELECT $this WHERE { FILTER(isIRI($this)) $this <http://www.w3.org/2000/01/rdf-schema#label> ?v ; <http://www.geneontology.org/formats/oboInOwl#hasExactSynonym> ?v }"""
+    ] .
+
+:StyleDuplicateScopedSynonym a sh:NodeShape ;
+    sh:targetClass owl:Class , owl:ObjectProperty , owl:DatatypeProperty , owl:AnnotationProperty ;
+    sh:severity sh:Warning ;
+    sh:sparql [
+        sh:message "同じ同義語が複数の範囲（exact/broad/narrow/related）にある" ;
+        sh:select """SELECT $this WHERE { FILTER(isIRI($this)) $this ?p1 ?v ; ?p2 ?v . FILTER(?p1 IN (<http://www.geneontology.org/formats/oboInOwl#hasExactSynonym>, <http://www.geneontology.org/formats/oboInOwl#hasBroadSynonym>, <http://www.geneontology.org/formats/oboInOwl#hasNarrowSynonym>) && ?p2 IN (<http://www.geneontology.org/formats/oboInOwl#hasBroadSynonym>, <http://www.geneontology.org/formats/oboInOwl#hasNarrowSynonym>, <http://www.geneontology.org/formats/oboInOwl#hasRelatedSynonym>) && STR(?p1) < STR(?p2))  }"""
+    ] .
+
+:StyleInvalidXref a sh:NodeShape ;
+    sh:targetClass owl:Class , owl:ObjectProperty , owl:DatatypeProperty , owl:AnnotationProperty ;
+    sh:severity sh:Warning ;
+    sh:sparql [
+        sh:message "外部参照が「接頭辞:ID」の形でない" ;
+        sh:select """SELECT $this WHERE { FILTER(isIRI($this)) $this <http://www.geneontology.org/formats/oboInOwl#hasDbXref> ?v . FILTER(!REGEX(STR(?v), "^[^ ]+:[^ ]+$")) }"""
+    ] .
+
+:StyleMissingSubsetDeclaration a sh:NodeShape ;
+    sh:targetClass owl:Class , owl:ObjectProperty , owl:DatatypeProperty , owl:AnnotationProperty ;
+    sh:severity sh:Warning ;
+    sh:sparql [
+        sh:message "サブセットが宣言されていない" ;
+        sh:select """SELECT $this WHERE { FILTER(isIRI($this)) $this <http://www.geneontology.org/formats/oboInOwl#inSubset> ?s . FILTER NOT EXISTS { ?s a <http://www.w3.org/2002/07/owl#AnnotationProperty> } }"""
+    ] .
+
+:StyleMissingSynonymtypeDeclaration a sh:NodeShape ;
+    sh:targetClass owl:Class , owl:ObjectProperty , owl:DatatypeProperty , owl:AnnotationProperty ;
+    sh:severity sh:Warning ;
+    sh:sparql [
+        sh:message "同義語の種類が宣言されていない" ;
+        sh:select """SELECT $this WHERE { FILTER(isIRI($this)) $this <http://www.geneontology.org/formats/oboInOwl#hasSynonymType> ?t . FILTER NOT EXISTS { ?t a <http://www.geneontology.org/formats/oboInOwl#SynonymType> } }"""
+    ] .
+
+:StyleIllegalBuiltInVocabulary a sh:NodeShape ;
+    sh:targetClass owl:Class , owl:ObjectProperty , owl:DatatypeProperty , owl:AnnotationProperty ;
+    sh:severity sh:Violation ;
+    sh:sparql [
+        sh:message "標準語彙（owl/rdf/rdfs/xsd）の名前空間に語を定義している" ;
+        sh:select """SELECT $this WHERE { FILTER(isIRI($this)) FILTER(STRSTARTS(STR($this), "http://www.w3.org/2002/07/owl#") || STRSTARTS(STR($this), "http://www.w3.org/1999/02/22-rdf-syntax-ns#") || STRSTARTS(STR($this), "http://www.w3.org/2000/01/rdf-schema#") || STRSTARTS(STR($this), "http://www.w3.org/2001/XMLSchema#")) }"""
+    ] .
+
+:StyleInvalidEntityUri a sh:NodeShape ;
+    sh:targetClass owl:Class , owl:ObjectProperty , owl:DatatypeProperty , owl:AnnotationProperty ;
+    sh:severity sh:Warning ;
+    sh:sparql [
+        sh:message "URI に使えない文字が含まれる" ;
+        sh:select """SELECT $this WHERE { FILTER(isIRI($this)) FILTER(REGEX(STR($this), "[ <>{}|^`]")) }"""
+    ] .
+
+:StyleMissingOntologyTitle a sh:NodeShape ;
+    sh:targetClass owl:Ontology ;
+    sh:severity sh:Violation ;
+    sh:property [ sh:path dcterms:title ; sh:minCount 1 ; sh:message "オントロジーにタイトルが無い" ] .
+
+:StyleMissingOntologyDescription a sh:NodeShape ;
+    sh:targetClass owl:Ontology ;
+    sh:severity sh:Violation ;
+    sh:property [ sh:path dcterms:description ; sh:minCount 1 ; sh:message "オントロジーに説明が無い" ] .

@@ -1,10 +1,13 @@
-@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
-@prefix :     <https://daneel.example/ontology#> .
-@prefix owl:  <http://www.w3.org/2002/07/owl#> .
-@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix :        <https://daneel.example/ontology#> .
+@prefix owl:     <http://www.w3.org/2002/07/owl#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
 
 <https://daneel.example/ontology> a owl:Ontology ;
-    rdfs:label "Daneel 利用オントロジー"@ja .
+    rdfs:label "Daneel 利用オントロジー"@ja ;
+    dcterms:title "Daneel 利用オントロジー"@ja ;
+    dcterms:description "Daneel の業務（ジョブ、レシピ、プロファイル、成果物、所有）を定義する"@ja .
 
 # --- クラス ---
 :スレッド a owl:Class ;
@@ -99,7 +102,7 @@
 # --- 業務 ---
 :利用者 a owl:Class ;
     rdfs:label "利用者"@ja ;
-    rdfs:comment "daneel を使う人。複数人を想定（提供はしない）"@ja .
+    rdfs:comment "Daneel を使う人。複数人を想定（提供はしない）"@ja .
 
 :持つ a owl:ObjectProperty , owl:InverseFunctionalProperty ;
     rdfs:label "持つ"@ja ;
@@ -115,13 +118,13 @@
 
 :ダウンロードする a owl:ObjectProperty ;
     rdfs:label "ダウンロードする"@ja ;
-    rdfs:comment "対象は自分のジョブの成果物だけ"@ja ;
+    rdfs:comment "ダウンロードできるのは自分のジョブの成果物だけ"@ja ;
     rdfs:domain :利用者 ;
     rdfs:range :成果物 .
 
 :削除する a owl:ObjectProperty ;
     rdfs:label "削除する"@ja ;
-    rdfs:comment "対象は自分のジョブの成果物だけ"@ja ;
+    rdfs:comment "削除できるのは自分のジョブの成果物だけ"@ja ;
     rdfs:domain :利用者 ;
     rdfs:range :成果物 .
 
@@ -218,13 +221,13 @@
 
 :プロファイルをダウンロードする a owl:ObjectProperty ;
     rdfs:label "プロファイルをダウンロードする"@ja ;
-    rdfs:comment "対象は自分のプロファイルだけ"@ja ;
+    rdfs:comment "プロファイルをダウンロードする: 対象は自分のプロファイルだけ"@ja ;
     rdfs:domain :利用者 ;
     rdfs:range :プロファイル .
 
 :プロファイルを削除する a owl:ObjectProperty ;
     rdfs:label "プロファイルを削除する"@ja ;
-    rdfs:comment "対象は自分のプロファイルだけ"@ja ;
+    rdfs:comment "プロファイルを削除する: 対象は自分のプロファイルだけ"@ja ;
     rdfs:domain :利用者 ;
     rdfs:range :プロファイル .
 
@@ -254,25 +257,25 @@
 
 :レシピを作る a owl:ObjectProperty ;
     rdfs:label "レシピを作る"@ja ;
-    rdfs:comment "対象は自分のレシピだけ"@ja ;
+    rdfs:comment "レシピを作る: 対象は自分のレシピだけ"@ja ;
     rdfs:domain :利用者 ;
     rdfs:range :レシピ .
 
 :レシピを見る a owl:ObjectProperty ;
     rdfs:label "レシピを見る"@ja ;
-    rdfs:comment "対象は自分のレシピだけ"@ja ;
+    rdfs:comment "レシピを見る: 対象は自分のレシピだけ"@ja ;
     rdfs:domain :利用者 ;
     rdfs:range :レシピ .
 
 :レシピを削除する a owl:ObjectProperty ;
     rdfs:label "レシピを削除する"@ja ;
-    rdfs:comment "対象は自分のレシピだけ"@ja ;
+    rdfs:comment "レシピを削除する: 対象は自分のレシピだけ"@ja ;
     rdfs:domain :利用者 ;
     rdfs:range :レシピ .
 
 :レシピを編集する a owl:ObjectProperty ;
     rdfs:label "レシピを編集する"@ja ;
-    rdfs:comment "対象は自分のレシピだけ"@ja ;
+    rdfs:comment "レシピを編集する: 対象は自分のレシピだけ"@ja ;
     rdfs:domain :利用者 ;
     rdfs:range :レシピ .
 
@@ -288,7 +291,7 @@
 
 :外部サービス a owl:Class ;
     rdfs:label "外部サービス"@ja ;
-    rdfs:comment "daneel の外にあり、テキスト生成が情報を取りに行く相手"@ja .
+    rdfs:comment "Daneel の外にあり、テキスト生成が情報を取りに行く相手"@ja .
 
 :公開情報サービス a owl:Class ;
     rdfs:subClassOf :外部サービス ;
@@ -339,19 +342,19 @@
 
 :スキルを見る a owl:ObjectProperty ;
     rdfs:label "スキルを見る"@ja ;
-    rdfs:comment "自分のスキルだけ"@ja ;
+    rdfs:comment "スキルを見る: 自分のスキルだけ"@ja ;
     rdfs:domain :利用者 ;
     rdfs:range :スキル .
 
 :スキルを編集する a owl:ObjectProperty ;
     rdfs:label "スキルを編集する"@ja ;
-    rdfs:comment "自分のスキルだけ"@ja ;
+    rdfs:comment "スキルを編集する: 自分のスキルだけ"@ja ;
     rdfs:domain :利用者 ;
     rdfs:range :スキル .
 
 :スキルを削除する a owl:ObjectProperty ;
     rdfs:label "スキルを削除する"@ja ;
-    rdfs:comment "自分のスキルだけ"@ja ;
+    rdfs:comment "スキルを削除する: 自分のスキルだけ"@ja ;
     rdfs:domain :利用者 ;
     rdfs:range :スキル .
 
