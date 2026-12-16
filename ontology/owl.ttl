@@ -84,6 +84,18 @@
     rdfs:domain :ジョブ ;
     rdfs:range :成果物 .
 
+:待ち a :ジョブ状態 ;
+    rdfs:label "待ち"@ja .
+
+:実行中 a :ジョブ状態 ;
+    rdfs:label "実行中"@ja .
+
+:完了 a :ジョブ状態 ;
+    rdfs:label "完了"@ja .
+
+:失敗 a :ジョブ状態 ;
+    rdfs:label "失敗"@ja .
+
 # --- 業務 ---
 :利用者 a owl:Class ;
     rdfs:label "利用者"@ja ;
@@ -119,8 +131,11 @@
 
 :持ち主 a owl:ObjectProperty , owl:FunctionalProperty ;
     rdfs:label "持ち主"@ja ;
-    rdfs:comment "プロファイル N : 利用者 1。持ち主は1人"@ja ;
-    rdfs:domain :プロファイル ;
+    rdfs:comment "プロファイル・分類・レシピ・スキル・成果物 N : 利用者 1。持ち主は1人"@ja ;
+    rdfs:domain [
+        a owl:Class ;
+        owl:unionOf ( :プロファイル :分類 :レシピ :スキル :成果物 )
+    ] ;
     rdfs:range :利用者 .
 
 :アップロードする a owl:ObjectProperty ;
