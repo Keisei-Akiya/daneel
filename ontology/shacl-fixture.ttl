@@ -1,0 +1,10 @@
+@prefix : <https://daneel.example/ontology#> .
+
+:art1 a :画像の成果物 ;
+    :プロファイルになる :p1 .
+
+:p1 :持ち主 :u1 .
+
+:u1 :連携サービスから取り込む :src1 ;
+    :連携する :svc1 ;
+    :プロファイルを見る :p1 .
