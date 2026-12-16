@@ -3,6 +3,7 @@
 @prefix owl:     <http://www.w3.org/2002/07/owl#> .
 @prefix dcterms: <http://purl.org/dc/terms/> .
 @prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix prov:    <http://www.w3.org/ns/prov#> .
 
 <https://daneel.example/ontology> a owl:Ontology ;
     rdfs:label "Daneel 利用オントロジー"@ja ;
@@ -14,6 +15,7 @@
     rdfs:label "スレッド"@ja .
 
 :メッセージ a owl:Class ;
+    rdfs:subClassOf prov:Entity ;
     rdfs:label "メッセージ"@ja .
 
 :ユーザーメッセージ a owl:Class ;
@@ -27,6 +29,7 @@
     rdfs:comment "ジョブの結果として生まれる返信"@ja .
 
 :ジョブ a owl:Class ;
+    rdfs:subClassOf prov:Activity ;
     rdfs:label "ジョブ"@ja ;
     rdfs:comment "依頼と処理の状態を持つ単位"@ja .
 
@@ -39,6 +42,7 @@
     rdfs:label "画像生成"@ja .
 
 :レシピ a owl:Class ;
+    rdfs:subClassOf prov:Entity ;
     rdfs:label "レシピ"@ja ;
     rdfs:comment "画像生成ジョブが参照する定義（設計図）。例：アニメ→実写変換／服の着せ替え"@ja .
 
@@ -62,6 +66,7 @@
     rdfs:range :アシスタントメッセージ .
 
 :使う a owl:ObjectProperty ;
+    rdfs:subPropertyOf prov:used ;
     rdfs:label "使う"@ja ;
     rdfs:domain :画像生成 ;
     rdfs:range :レシピ .
@@ -79,10 +84,12 @@
 
 # --- 成果物 ---
 :成果物 a owl:Class ;
+    rdfs:subClassOf prov:Entity ;
     rdfs:label "成果物"@ja ;
     rdfs:comment "利用者が欲しいもの（ゴール）。ジョブはこれを生むためのプロセス。ジョブが生成するファイル（画像など）。置き場所は書かない"@ja .
 
 :生成する a owl:ObjectProperty ;
+    owl:inverseOf prov:wasGeneratedBy ;
     rdfs:label "生成する"@ja ;
     rdfs:domain :ジョブ ;
     rdfs:range :成果物 .
@@ -101,6 +108,7 @@
 
 # --- 業務 ---
 :利用者 a owl:Class ;
+    rdfs:subClassOf prov:Agent ;
     rdfs:label "利用者"@ja ;
     rdfs:comment "Daneel を使う人。複数人を想定（提供はしない）"@ja .
 
@@ -129,10 +137,12 @@
     rdfs:range :成果物 .
 
 :プロファイル a owl:Class ;
+    rdfs:subClassOf prov:Entity ;
     rdfs:label "プロファイル"@ja ;
     rdfs:comment "利用者が登録した人物画像。レシピに渡して使う。アップロードするか、成果物から登録する。見られるのは自分のものだけ"@ja .
 
 :持ち主 a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:subPropertyOf prov:wasAttributedTo ;
     rdfs:label "持ち主"@ja ;
     rdfs:comment "プロファイル・分類・レシピ・スキル・成果物 N : 利用者 1。持ち主は1人"@ja ;
     rdfs:domain [
@@ -153,6 +163,7 @@
     rdfs:range :プロファイル .
 
 :プロファイルを使う a owl:ObjectProperty ;
+    rdfs:subPropertyOf prov:used ;
     rdfs:label "プロファイルを使う"@ja ;
     rdfs:domain :画像生成 ;
     rdfs:range :プロファイル .
@@ -320,6 +331,7 @@
     rdfs:range :アカウント連携サービス .
 
 :スキル a owl:Class ;
+    rdfs:subClassOf prov:Entity ;
     rdfs:label "スキル"@ja ;
     rdfs:comment "テキスト生成に、ある作業の手順を教える部品。利用者ごとに持ち、自分が入れたものだけ使える。他の利用者のスキルは見えない"@ja .
 
@@ -336,6 +348,7 @@
     rdfs:range :スキル .
 
 :スキルを使う a owl:ObjectProperty ;
+    rdfs:subPropertyOf prov:used ;
     rdfs:label "スキルを使う"@ja ;
     rdfs:domain :テキスト生成 ;
     rdfs:range :スキル .
