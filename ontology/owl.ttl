@@ -118,21 +118,9 @@
     rdfs:domain :利用者 ;
     rdfs:range :スレッド .
 
-:見る a owl:ObjectProperty ;
-    rdfs:label "見る"@ja ;
-    rdfs:comment "見られるのは自分のジョブの成果物だけ"@ja ;
-    rdfs:domain :利用者 ;
-    rdfs:range :成果物 .
-
 :ダウンロードする a owl:ObjectProperty ;
     rdfs:label "ダウンロードする"@ja ;
     rdfs:comment "ダウンロードできるのは自分のジョブの成果物だけ"@ja ;
-    rdfs:domain :利用者 ;
-    rdfs:range :成果物 .
-
-:削除する a owl:ObjectProperty ;
-    rdfs:label "削除する"@ja ;
-    rdfs:comment "削除できるのは自分のジョブの成果物だけ"@ja ;
     rdfs:domain :利用者 ;
     rdfs:range :成果物 .
 
@@ -172,11 +160,6 @@
     rdfs:label "分類"@ja ;
     rdfs:comment "利用者が作るプロファイルのグループ。見られるのは自分のものだけ"@ja .
 
-:分類を作る a owl:ObjectProperty ;
-    rdfs:label "分類を作る"@ja ;
-    rdfs:domain :利用者 ;
-    rdfs:range :分類 .
-
 :属する a owl:ObjectProperty ;
     rdfs:label "属する"@ja ;
     rdfs:comment "プロファイルは分類に属さなくてもよく、複数の分類に属してもよい。分類にも複数のプロファイルが属す"@ja ;
@@ -203,12 +186,6 @@
     rdfs:subClassOf :成果物 ;
     rdfs:comment "テキストのファイル。HTML、Markdown、ソースコードなど"@ja .
 
-:読む a owl:ObjectProperty ;
-    rdfs:label "読む"@ja ;
-    rdfs:comment "読めるのは自分のスレッドのメッセージだけ"@ja ;
-    rdfs:domain :利用者 ;
-    rdfs:range :アシスタントメッセージ .
-
 :送る a owl:ObjectProperty ;
     rdfs:label "送る"@ja ;
     rdfs:domain :利用者 ;
@@ -224,71 +201,11 @@
     rdfs:domain :分類 ;
     rdfs:range xsd:string .
 
-:プロファイルを見る a owl:ObjectProperty ;
-    rdfs:label "プロファイルを見る"@ja ;
-    rdfs:comment "対象は自分のプロファイルだけ。名前と説明も見られる"@ja ;
-    rdfs:domain :利用者 ;
-    rdfs:range :プロファイル .
-
 :プロファイルをダウンロードする a owl:ObjectProperty ;
     rdfs:label "プロファイルをダウンロードする"@ja ;
     rdfs:comment "プロファイルをダウンロードする: 対象は自分のプロファイルだけ"@ja ;
     rdfs:domain :利用者 ;
     rdfs:range :プロファイル .
-
-:プロファイルを削除する a owl:ObjectProperty ;
-    rdfs:label "プロファイルを削除する"@ja ;
-    rdfs:comment "プロファイルを削除する: 対象は自分のプロファイルだけ"@ja ;
-    rdfs:domain :利用者 ;
-    rdfs:range :プロファイル .
-
-:分類を見る a owl:ObjectProperty ;
-    rdfs:label "分類を見る"@ja ;
-    rdfs:comment "対象は自分の分類だけ。名前と説明も見られる"@ja ;
-    rdfs:domain :利用者 ;
-    rdfs:range :分類 .
-
-:分類を削除する a owl:ObjectProperty ;
-    rdfs:label "分類を削除する"@ja ;
-    rdfs:comment "対象は自分の分類だけ。属していたプロファイルは残る"@ja ;
-    rdfs:domain :利用者 ;
-    rdfs:range :分類 .
-
-:分類を編集する a owl:ObjectProperty ;
-    rdfs:label "分類を編集する"@ja ;
-    rdfs:comment "対象は自分の分類だけ。名前と説明を変えられる"@ja ;
-    rdfs:domain :利用者 ;
-    rdfs:range :分類 .
-
-:プロファイルを編集する a owl:ObjectProperty ;
-    rdfs:label "プロファイルを編集する"@ja ;
-    rdfs:comment "対象は自分のプロファイルだけ。名前と説明を変えられる"@ja ;
-    rdfs:domain :利用者 ;
-    rdfs:range :プロファイル .
-
-:レシピを作る a owl:ObjectProperty ;
-    rdfs:label "レシピを作る"@ja ;
-    rdfs:comment "レシピを作る: 対象は自分のレシピだけ"@ja ;
-    rdfs:domain :利用者 ;
-    rdfs:range :レシピ .
-
-:レシピを見る a owl:ObjectProperty ;
-    rdfs:label "レシピを見る"@ja ;
-    rdfs:comment "レシピを見る: 対象は自分のレシピだけ"@ja ;
-    rdfs:domain :利用者 ;
-    rdfs:range :レシピ .
-
-:レシピを削除する a owl:ObjectProperty ;
-    rdfs:label "レシピを削除する"@ja ;
-    rdfs:comment "レシピを削除する: 対象は自分のレシピだけ"@ja ;
-    rdfs:domain :利用者 ;
-    rdfs:range :レシピ .
-
-:レシピを編集する a owl:ObjectProperty ;
-    rdfs:label "レシピを編集する"@ja ;
-    rdfs:comment "レシピを編集する: 対象は自分のレシピだけ"@ja ;
-    rdfs:domain :利用者 ;
-    rdfs:range :レシピ .
 
 :レシピの名前 a owl:DatatypeProperty ;
     rdfs:label "レシピの名前"@ja ;
@@ -341,47 +258,11 @@
     rdfs:domain :利用者 ;
     rdfs:range :スキル .
 
-:スキルを登録する a owl:ObjectProperty ;
-    rdfs:label "スキルを登録する"@ja ;
-    rdfs:comment "AI と対話しながら新しいスキルを作って登録する"@ja ;
-    rdfs:domain :利用者 ;
-    rdfs:range :スキル .
-
 :スキルを使う a owl:ObjectProperty ;
     rdfs:subPropertyOf prov:used ;
     rdfs:label "スキルを使う"@ja ;
     rdfs:domain :テキスト生成 ;
     rdfs:range :スキル .
-
-:スキルを見る a owl:ObjectProperty ;
-    rdfs:label "スキルを見る"@ja ;
-    rdfs:comment "スキルを見る: 自分のスキルだけ"@ja ;
-    rdfs:domain :利用者 ;
-    rdfs:range :スキル .
-
-:スキルを編集する a owl:ObjectProperty ;
-    rdfs:label "スキルを編集する"@ja ;
-    rdfs:comment "スキルを編集する: 自分のスキルだけ"@ja ;
-    rdfs:domain :利用者 ;
-    rdfs:range :スキル .
-
-:スキルを削除する a owl:ObjectProperty ;
-    rdfs:label "スキルを削除する"@ja ;
-    rdfs:comment "スキルを削除する: 自分のスキルだけ"@ja ;
-    rdfs:domain :利用者 ;
-    rdfs:range :スキル .
-
-:スレッドを見る a owl:ObjectProperty ;
-    rdfs:label "スレッドを見る"@ja ;
-    rdfs:comment "自分のスレッドだけ。一覧で見られる"@ja ;
-    rdfs:domain :利用者 ;
-    rdfs:range :スレッド .
-
-:スレッドを削除する a owl:ObjectProperty ;
-    rdfs:label "スレッドを削除する"@ja ;
-    rdfs:comment "自分のスレッドだけ。削除すると、中のメッセージとジョブも一緒に消える。成果物は残り、単独で見る・ダウンロードできる"@ja ;
-    rdfs:domain :利用者 ;
-    rdfs:range :スレッド .
 
 :生成元の記録 a owl:DatatypeProperty ;
     rdfs:label "生成元の記録"@ja ;
@@ -410,3 +291,33 @@
     rdfs:comment "画像の成果物を、連携した写真サービス（例: Amazon Photos）に移す。送るとサービス側の成果物は消え、写真サービス側にだけ残る。連携が前提で、自分の成果物だけ"@ja ;
     rdfs:domain :利用者 ;
     rdfs:range :写真サービス .
+
+:作成 a owl:Class ;
+    rdfs:label "作成"@ja ;
+    rdfs:comment "利用者が新しいものを作る操作。ジョブの登録やレシピの追加が当たる"@ja ;
+    rdfs:subClassOf prov:Activity .
+
+:参照 a owl:Class ;
+    rdfs:label "参照"@ja ;
+    rdfs:comment "利用者が既存のものを見る操作。一覧、詳細、メッセージの閲覧が当たる"@ja ;
+    rdfs:subClassOf prov:Activity .
+
+:更新 a owl:Class ;
+    rdfs:label "更新"@ja ;
+    rdfs:comment "利用者が既存のものの内容を変える操作。名前や説明の編集が当たる"@ja ;
+    rdfs:subClassOf prov:Activity .
+
+:削除 a owl:Class ;
+    rdfs:label "削除"@ja ;
+    rdfs:comment "利用者が既存のものを消す操作。消されたものは使えなくなる"@ja ;
+    rdfs:subClassOf prov:Activity .
+
+:実行者 a owl:ObjectProperty ;
+    rdfs:label "実行者"@ja ;
+    rdfs:comment "操作を行った利用者。来歴では操作に関わった主体にあたる"@ja ;
+    rdfs:range :利用者 ;
+    rdfs:subPropertyOf prov:wasAssociatedWith .
+
+:対象 a owl:ObjectProperty ;
+    rdfs:label "対象"@ja ;
+    rdfs:comment "操作の相手になるもの。自分のものだけが指せる"@ja .

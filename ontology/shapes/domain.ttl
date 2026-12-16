@@ -10,34 +10,6 @@
     sh:targetSubjectsOf :連携サービスから取り込む ;
     sh:property [ sh:path :連携する ; sh:minCount 1 ; sh:message "連携していない利用者は取り込めない" ] .
 
-:OwnerOnlyViewShape a sh:NodeShape ;
-    sh:targetSubjectsOf :プロファイルを見る ;
-    sh:sparql [
-        sh:message "持ち主以外はプロファイルを見られない" ;
-        sh:select """
-            PREFIX : <https://daneel.example/ontology#>
-            SELECT $this ?value
-            WHERE {
-                $this :プロファイルを見る ?value .
-                FILTER NOT EXISTS { ?value :持ち主 $this }
-            }
-        """
-    ] .
-
-:OwnerOnly_見る a sh:NodeShape ;
-    sh:targetSubjectsOf :見る ;
-    sh:sparql [
-        sh:message "自分の成果物だけ対象にできる" ;
-        sh:select """
-            PREFIX : <https://daneel.example/ontology#>
-            SELECT $this ?value
-            WHERE {
-                $this :見る ?value .
-                FILTER NOT EXISTS { ?value :持ち主 $this }
-            }
-        """
-    ] .
-
 :OwnerOnly_ダウンロードする a sh:NodeShape ;
     sh:targetSubjectsOf :ダウンロードする ;
     sh:sparql [
@@ -47,20 +19,6 @@
             SELECT $this ?value
             WHERE {
                 $this :ダウンロードする ?value .
-                FILTER NOT EXISTS { ?value :持ち主 $this }
-            }
-        """
-    ] .
-
-:OwnerOnly_削除する a sh:NodeShape ;
-    sh:targetSubjectsOf :削除する ;
-    sh:sparql [
-        sh:message "自分の成果物だけ対象にできる" ;
-        sh:select """
-            PREFIX : <https://daneel.example/ontology#>
-            SELECT $this ?value
-            WHERE {
-                $this :削除する ?value .
                 FILTER NOT EXISTS { ?value :持ち主 $this }
             }
         """
@@ -80,34 +38,6 @@
         """
     ] .
 
-:OwnerOnly_プロファイルを削除する a sh:NodeShape ;
-    sh:targetSubjectsOf :プロファイルを削除する ;
-    sh:sparql [
-        sh:message "自分のプロファイルだけ対象にできる" ;
-        sh:select """
-            PREFIX : <https://daneel.example/ontology#>
-            SELECT $this ?value
-            WHERE {
-                $this :プロファイルを削除する ?value .
-                FILTER NOT EXISTS { ?value :持ち主 $this }
-            }
-        """
-    ] .
-
-:OwnerOnly_プロファイルを編集する a sh:NodeShape ;
-    sh:targetSubjectsOf :プロファイルを編集する ;
-    sh:sparql [
-        sh:message "自分のプロファイルだけ対象にできる" ;
-        sh:select """
-            PREFIX : <https://daneel.example/ontology#>
-            SELECT $this ?value
-            WHERE {
-                $this :プロファイルを編集する ?value .
-                FILTER NOT EXISTS { ?value :持ち主 $this }
-            }
-        """
-    ] .
-
 :OwnerOnly_連携サービスから取り込む a sh:NodeShape ;
     sh:targetSubjectsOf :連携サービスから取り込む ;
     sh:sparql [
@@ -117,160 +47,6 @@
             SELECT $this ?value
             WHERE {
                 $this :連携サービスから取り込む ?value .
-                FILTER NOT EXISTS { ?value :持ち主 $this }
-            }
-        """
-    ] .
-
-:OwnerOnly_分類を見る a sh:NodeShape ;
-    sh:targetSubjectsOf :分類を見る ;
-    sh:sparql [
-        sh:message "自分の分類だけ対象にできる" ;
-        sh:select """
-            PREFIX : <https://daneel.example/ontology#>
-            SELECT $this ?value
-            WHERE {
-                $this :分類を見る ?value .
-                FILTER NOT EXISTS { ?value :持ち主 $this }
-            }
-        """
-    ] .
-
-:OwnerOnly_分類を削除する a sh:NodeShape ;
-    sh:targetSubjectsOf :分類を削除する ;
-    sh:sparql [
-        sh:message "自分の分類だけ対象にできる" ;
-        sh:select """
-            PREFIX : <https://daneel.example/ontology#>
-            SELECT $this ?value
-            WHERE {
-                $this :分類を削除する ?value .
-                FILTER NOT EXISTS { ?value :持ち主 $this }
-            }
-        """
-    ] .
-
-:OwnerOnly_分類を編集する a sh:NodeShape ;
-    sh:targetSubjectsOf :分類を編集する ;
-    sh:sparql [
-        sh:message "自分の分類だけ対象にできる" ;
-        sh:select """
-            PREFIX : <https://daneel.example/ontology#>
-            SELECT $this ?value
-            WHERE {
-                $this :分類を編集する ?value .
-                FILTER NOT EXISTS { ?value :持ち主 $this }
-            }
-        """
-    ] .
-
-:OwnerOnly_分類を作る a sh:NodeShape ;
-    sh:targetSubjectsOf :分類を作る ;
-    sh:sparql [
-        sh:message "自分の分類だけ対象にできる" ;
-        sh:select """
-            PREFIX : <https://daneel.example/ontology#>
-            SELECT $this ?value
-            WHERE {
-                $this :分類を作る ?value .
-                FILTER NOT EXISTS { ?value :持ち主 $this }
-            }
-        """
-    ] .
-
-:OwnerOnly_レシピを作る a sh:NodeShape ;
-    sh:targetSubjectsOf :レシピを作る ;
-    sh:sparql [
-        sh:message "自分のレシピだけ対象にできる" ;
-        sh:select """
-            PREFIX : <https://daneel.example/ontology#>
-            SELECT $this ?value
-            WHERE {
-                $this :レシピを作る ?value .
-                FILTER NOT EXISTS { ?value :持ち主 $this }
-            }
-        """
-    ] .
-
-:OwnerOnly_レシピを見る a sh:NodeShape ;
-    sh:targetSubjectsOf :レシピを見る ;
-    sh:sparql [
-        sh:message "自分のレシピだけ対象にできる" ;
-        sh:select """
-            PREFIX : <https://daneel.example/ontology#>
-            SELECT $this ?value
-            WHERE {
-                $this :レシピを見る ?value .
-                FILTER NOT EXISTS { ?value :持ち主 $this }
-            }
-        """
-    ] .
-
-:OwnerOnly_レシピを削除する a sh:NodeShape ;
-    sh:targetSubjectsOf :レシピを削除する ;
-    sh:sparql [
-        sh:message "自分のレシピだけ対象にできる" ;
-        sh:select """
-            PREFIX : <https://daneel.example/ontology#>
-            SELECT $this ?value
-            WHERE {
-                $this :レシピを削除する ?value .
-                FILTER NOT EXISTS { ?value :持ち主 $this }
-            }
-        """
-    ] .
-
-:OwnerOnly_レシピを編集する a sh:NodeShape ;
-    sh:targetSubjectsOf :レシピを編集する ;
-    sh:sparql [
-        sh:message "自分のレシピだけ対象にできる" ;
-        sh:select """
-            PREFIX : <https://daneel.example/ontology#>
-            SELECT $this ?value
-            WHERE {
-                $this :レシピを編集する ?value .
-                FILTER NOT EXISTS { ?value :持ち主 $this }
-            }
-        """
-    ] .
-
-:OwnerOnly_スキルを見る a sh:NodeShape ;
-    sh:targetSubjectsOf :スキルを見る ;
-    sh:sparql [
-        sh:message "自分のスキルだけ対象にできる" ;
-        sh:select """
-            PREFIX : <https://daneel.example/ontology#>
-            SELECT $this ?value
-            WHERE {
-                $this :スキルを見る ?value .
-                FILTER NOT EXISTS { ?value :持ち主 $this }
-            }
-        """
-    ] .
-
-:OwnerOnly_スキルを編集する a sh:NodeShape ;
-    sh:targetSubjectsOf :スキルを編集する ;
-    sh:sparql [
-        sh:message "自分のスキルだけ対象にできる" ;
-        sh:select """
-            PREFIX : <https://daneel.example/ontology#>
-            SELECT $this ?value
-            WHERE {
-                $this :スキルを編集する ?value .
-                FILTER NOT EXISTS { ?value :持ち主 $this }
-            }
-        """
-    ] .
-
-:OwnerOnly_スキルを削除する a sh:NodeShape ;
-    sh:targetSubjectsOf :スキルを削除する ;
-    sh:sparql [
-        sh:message "自分のスキルだけ対象にできる" ;
-        sh:select """
-            PREFIX : <https://daneel.example/ontology#>
-            SELECT $this ?value
-            WHERE {
-                $this :スキルを削除する ?value .
                 FILTER NOT EXISTS { ?value :持ち主 $this }
             }
         """
@@ -286,62 +62,6 @@
             WHERE {
                 $this :スキルをインストールする ?value .
                 FILTER NOT EXISTS { ?value :持ち主 $this }
-            }
-        """
-    ] .
-
-:OwnerOnly_スキルを登録する a sh:NodeShape ;
-    sh:targetSubjectsOf :スキルを登録する ;
-    sh:sparql [
-        sh:message "自分のスキルだけ対象にできる" ;
-        sh:select """
-            PREFIX : <https://daneel.example/ontology#>
-            SELECT $this ?value
-            WHERE {
-                $this :スキルを登録する ?value .
-                FILTER NOT EXISTS { ?value :持ち主 $this }
-            }
-        """
-    ] .
-
-:OwnerOnly_スレッドを見る a sh:NodeShape ;
-    sh:targetSubjectsOf :スレッドを見る ;
-    sh:sparql [
-        sh:message "自分のスレッドだけ" ;
-        sh:select """
-            PREFIX : <https://daneel.example/ontology#>
-            SELECT $this ?value
-            WHERE {
-                $this :スレッドを見る ?value .
-                FILTER NOT EXISTS { $this :持つ ?value }
-            }
-        """
-    ] .
-
-:OwnerOnly_スレッドを削除する a sh:NodeShape ;
-    sh:targetSubjectsOf :スレッドを削除する ;
-    sh:sparql [
-        sh:message "自分のスレッドだけ" ;
-        sh:select """
-            PREFIX : <https://daneel.example/ontology#>
-            SELECT $this ?value
-            WHERE {
-                $this :スレッドを削除する ?value .
-                FILTER NOT EXISTS { $this :持つ ?value }
-            }
-        """
-    ] .
-
-:OwnerOnly_読む a sh:NodeShape ;
-    sh:targetSubjectsOf :読む ;
-    sh:sparql [
-        sh:message "自分のスレッドのメッセージだけ" ;
-        sh:select """
-            PREFIX : <https://daneel.example/ontology#>
-            SELECT $this ?value
-            WHERE {
-                $this :読む ?value .
-                FILTER NOT EXISTS { $this :持つ/:含む ?value }
             }
         """
     ] .
@@ -429,3 +149,24 @@
 :ArtifactOrigin a sh:NodeShape ;
     sh:targetClass :成果物 ;
     sh:property [ sh:path :生成元の記録 ; sh:minCount 1 ; sh:message "成果物には生成元の記録が必ず残る" ] .
+
+:OwnerOnly_操作 a sh:NodeShape ;
+    sh:targetClass :作成 , :参照 , :更新 , :削除 ;
+    sh:sparql [
+        sh:message "自分のものだけ対象にできる" ;
+        sh:select """
+            PREFIX : <https://daneel.example/ontology#>
+            SELECT $this ?value
+            WHERE {
+                $this :実行者 ?user ;
+                      :対象 ?value .
+                FILTER NOT EXISTS { ?value :持ち主 ?user }
+
+            }
+        """
+    ] .
+
+:OperationShape a sh:NodeShape ;
+    sh:targetClass :作成 , :参照 , :更新 , :削除 ;
+    sh:property [ sh:path :実行者 ; sh:minCount 1 ; sh:maxCount 1 ; sh:message "操作の実行者は必ず1人" ] ;
+    sh:property [ sh:path :対象 ; sh:minCount 1 ; sh:message "操作の対象は必ずある" ] .
