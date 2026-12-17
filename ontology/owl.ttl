@@ -1,0 +1,316 @@
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix :        <https://daneel.example/ontology#> .
+@prefix owl:     <http://www.w3.org/2002/07/owl#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix prov:    <http://www.w3.org/ns/prov#> .
+
+<https://daneel.example/ontology> a owl:Ontology ;
+    rdfs:label "Daneel 利用オントロジー"@ja ;
+    dcterms:title "Daneel 利用オントロジー"@ja ;
+    dcterms:description "Daneel の業務（ジョブ、レシピ、プロファイル、成果物、所有）を定義する"@ja .
+
+# --- クラス ---
+:スレッド a owl:Class ;
+    rdfs:label "スレッド"@ja .
+
+:メッセージ a owl:Class ;
+    rdfs:subClassOf prov:Entity ;
+    rdfs:label "メッセージ"@ja .
+
+:ユーザーメッセージ a owl:Class ;
+    rdfs:subClassOf :メッセージ ;
+    rdfs:label "ユーザーメッセージ"@ja ;
+    rdfs:comment "ジョブの登録（依頼）"@ja .
+
+:アシスタントメッセージ a owl:Class ;
+    rdfs:subClassOf :メッセージ ;
+    rdfs:label "アシスタントメッセージ"@ja ;
+    rdfs:comment "ジョブの結果として生まれる返信"@ja .
+
+:ジョブ a owl:Class ;
+    rdfs:subClassOf prov:Activity ;
+    rdfs:label "ジョブ"@ja ;
+    rdfs:comment "依頼と処理の状態を持つ単位"@ja .
+
+:テキスト生成 a owl:Class ;
+    rdfs:subClassOf :ジョブ ;
+    rdfs:label "テキスト生成"@ja .
+
+:画像生成 a owl:Class ;
+    rdfs:subClassOf :ジョブ ;
+    rdfs:label "画像生成"@ja .
+
+:レシピ a owl:Class ;
+    rdfs:subClassOf prov:Entity ;
+    rdfs:label "レシピ"@ja ;
+    rdfs:comment "画像生成ジョブが参照する定義（設計図）。例：アニメ→実写変換／服の着せ替え"@ja .
+
+# --- 関係 ---
+:含む a owl:ObjectProperty ;
+    rdfs:label "含む"@ja ;
+    rdfs:comment "スレッド 1 : メッセージ N"@ja ;
+    rdfs:domain :スレッド ;
+    rdfs:range :メッセージ .
+
+:登録する a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "登録する"@ja ;
+    rdfs:comment "ユーザーメッセージ 1 : ジョブ 1"@ja ;
+    rdfs:domain :ユーザーメッセージ ;
+    rdfs:range :ジョブ .
+
+:結果として生む a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "結果として生む"@ja ;
+    rdfs:comment "ジョブ 1 : アシスタントメッセージ 1"@ja ;
+    rdfs:domain :ジョブ ;
+    rdfs:range :アシスタントメッセージ .
+
+:使う a owl:ObjectProperty ;
+    rdfs:subPropertyOf prov:used ;
+    rdfs:label "使う"@ja ;
+    rdfs:domain :画像生成 ;
+    rdfs:range :レシピ .
+
+# --- 状態 ---
+:ジョブ状態 a owl:Class ;
+    rdfs:label "ジョブ状態"@ja ;
+    rdfs:comment "待ち／実行中／完了／失敗"@ja .
+
+:状態を持つ a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "状態を持つ"@ja ;
+    rdfs:comment "ジョブ 1 : 状態 1（その時点で）"@ja ;
+    rdfs:domain :ジョブ ;
+    rdfs:range :ジョブ状態 .
+
+# --- 成果物 ---
+:成果物 a owl:Class ;
+    rdfs:subClassOf prov:Entity ;
+    rdfs:label "成果物"@ja ;
+    rdfs:comment "利用者が欲しいもの（ゴール）。ジョブはこれを生むためのプロセス。ジョブが生成するファイル（画像など）。置き場所は書かない"@ja .
+
+:生成する a owl:ObjectProperty ;
+    owl:inverseOf prov:wasGeneratedBy ;
+    rdfs:label "生成する"@ja ;
+    rdfs:domain :ジョブ ;
+    rdfs:range :成果物 .
+
+:待ち a :ジョブ状態 ;
+    rdfs:label "待ち"@ja .
+
+:実行中 a :ジョブ状態 ;
+    rdfs:label "実行中"@ja .
+
+:完了 a :ジョブ状態 ;
+    rdfs:label "完了"@ja .
+
+:失敗 a :ジョブ状態 ;
+    rdfs:label "失敗"@ja .
+
+# --- 業務 ---
+:利用者 a owl:Class ;
+    rdfs:subClassOf prov:Agent ;
+    rdfs:label "利用者"@ja ;
+    rdfs:comment "Daneel を使う人。複数人を想定（提供はしない）"@ja .
+
+:持つ a owl:ObjectProperty , owl:InverseFunctionalProperty ;
+    rdfs:label "持つ"@ja ;
+    rdfs:comment "利用者 1 : スレッド N。スレッドの持ち主は1人。他の利用者のスレッドや成果物は見えない"@ja ;
+    rdfs:domain :利用者 ;
+    rdfs:range :スレッド .
+
+:プロファイル a owl:Class ;
+    rdfs:subClassOf prov:Entity ;
+    rdfs:label "プロファイル"@ja ;
+    rdfs:comment "利用者が登録した人物画像。レシピに渡して使う。作成操作で登録する（アップロード、または成果物から）。見られるのは自分のものだけ"@ja .
+
+:持ち主 a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:subPropertyOf prov:wasAttributedTo ;
+    rdfs:label "持ち主"@ja ;
+    rdfs:comment "プロファイル・分類・レシピ・スキル・成果物 N : 利用者 1。持ち主は1人"@ja ;
+    rdfs:domain [
+        a owl:Class ;
+        owl:unionOf ( :プロファイル :分類 :レシピ :スキル :成果物 )
+    ] ;
+    rdfs:range :利用者 .
+
+:プロファイルになる a owl:ObjectProperty ;
+    rdfs:label "プロファイルになる"@ja ;
+    rdfs:comment "画像の成果物を人物画像として登録できる"@ja ;
+    rdfs:domain :画像の成果物 ;
+    rdfs:range :プロファイル .
+
+:プロファイルを使う a owl:ObjectProperty ;
+    rdfs:subPropertyOf prov:used ;
+    rdfs:label "プロファイルを使う"@ja ;
+    rdfs:domain :画像生成 ;
+    rdfs:range :プロファイル .
+
+:分類 a owl:Class ;
+    rdfs:label "分類"@ja ;
+    rdfs:comment "利用者が作るプロファイルのグループ。見られるのは自分のものだけ"@ja .
+
+:属する a owl:ObjectProperty ;
+    rdfs:label "属する"@ja ;
+    rdfs:comment "プロファイルは分類に属さなくてもよく、複数の分類に属してもよい。分類にも複数のプロファイルが属す"@ja ;
+    rdfs:domain :プロファイル ;
+    rdfs:range :分類 .
+
+:名前 a owl:DatatypeProperty ;
+    rdfs:label "名前"@ja ;
+    rdfs:domain [
+        a owl:Class ;
+        owl:unionOf ( :プロファイル :分類 :レシピ :スキル )
+    ] ;
+    rdfs:range xsd:string .
+
+:説明 a owl:DatatypeProperty ;
+    rdfs:label "説明"@ja ;
+    rdfs:domain [
+        a owl:Class ;
+        owl:unionOf ( :プロファイル :分類 :レシピ :スキル )
+    ] ;
+    rdfs:range xsd:string .
+
+:画像の成果物 a owl:Class ;
+    rdfs:label "画像の成果物"@ja ;
+    rdfs:subClassOf :成果物 ;
+    rdfs:comment "画像ファイル。プロファイルにできるのは画像だけ"@ja .
+
+:テキストファイルの成果物 a owl:Class ;
+    rdfs:label "テキストファイルの成果物"@ja ;
+    rdfs:subClassOf :成果物 ;
+    rdfs:comment "テキストのファイル。HTML、Markdown、ソースコードなど"@ja .
+
+:外部サービス a owl:Class ;
+    rdfs:label "外部サービス"@ja ;
+    rdfs:comment "Daneel の外にあり、テキスト生成が情報を取りに行く相手"@ja .
+
+:公開情報サービス a owl:Class ;
+    rdfs:subClassOf :外部サービス ;
+    rdfs:label "公開情報サービス"@ja ;
+    rdfs:comment "認証なしで読める。例は Web 検索、URL の中身の取得"@ja .
+
+:アカウント連携サービス a owl:Class ;
+    rdfs:subClassOf :外部サービス ;
+    rdfs:label "アカウント連携サービス"@ja ;
+    rdfs:comment "利用者が連携すると、その人のデータを読める。例は GitHub、カレンダー。他の利用者のデータは読めない"@ja .
+
+:スキル a owl:Class ;
+    rdfs:subClassOf prov:Entity ;
+    rdfs:label "スキル"@ja ;
+    rdfs:comment "テキスト生成に、ある作業の手順を教える部品。利用者ごとに持ち、自分が入れたものだけ使える。他の利用者のスキルは見えない"@ja .
+
+:スキルを使う a owl:ObjectProperty ;
+    rdfs:subPropertyOf prov:used ;
+    rdfs:label "スキルを使う"@ja ;
+    rdfs:domain :テキスト生成 ;
+    rdfs:range :スキル .
+
+:生成元の記録 a owl:DatatypeProperty ;
+    rdfs:label "生成元の記録"@ja ;
+    rdfs:comment "どのジョブ・スレッドから生まれたかの記録。元のジョブやスレッドが消えても、写真サービスへ移しても、成果物に残り、辿れる"@ja ;
+    rdfs:domain :成果物 ;
+    rdfs:range xsd:string .
+
+:連携サービスから取り込む a owl:ObjectProperty ;
+    rdfs:label "連携サービスから取り込む"@ja ;
+    rdfs:comment "連携したサービスのデータ（例: Amazon Photos の写真）をプロファイルとして取り込み、分類できる。連携が前提で、自分のものだけ"@ja ;
+    rdfs:domain :利用者 ;
+    rdfs:range :プロファイル .
+
+:ストレージサービス a owl:Class ;
+    rdfs:subClassOf :外部サービス , :アカウント連携サービス ;
+    rdfs:label "ストレージサービス"@ja ;
+    rdfs:comment "データを預けている外部サービス"@ja .
+
+:写真サービス a owl:Class ;
+    rdfs:subClassOf :ストレージサービス ;
+    rdfs:label "写真サービス"@ja ;
+    rdfs:comment "写真を預けているストレージサービス。例は Amazon Photos"@ja .
+
+:送り先 a owl:ObjectProperty ;
+    rdfs:label "送り先"@ja ;
+    rdfs:comment "成果物を移す先の写真サービス。例は Amazon Photos。送るとサービス側の成果物は消え、写真サービス側にだけ残る。連携が前提"@ja ;
+    rdfs:domain :作成 ;
+    rdfs:range :写真サービス .
+
+:作成 a owl:Class ;
+    rdfs:label "作成"@ja ;
+    rdfs:comment "利用者が新しいものを作る操作。ジョブの登録やレシピの追加が当たる"@ja ;
+    rdfs:subClassOf prov:Activity ,
+        [ a owl:Restriction ; owl:onProperty :実行者 ; owl:someValuesFrom :利用者 ] , [
+            a owl:Restriction ;
+            owl:onProperty :作成の対象 ;
+            owl:someValuesFrom prov:Entity
+        ] .
+
+:参照 a owl:Class ;
+    rdfs:label "参照"@ja ;
+    rdfs:comment "利用者が既存のものを見る操作。一覧、詳細、メッセージの閲覧が当たる"@ja ;
+    rdfs:subClassOf prov:Activity ,
+        [ a owl:Restriction ; owl:onProperty :実行者 ; owl:someValuesFrom :利用者 ] , [
+            a owl:Restriction ;
+            owl:onProperty :参照の対象 ;
+            owl:someValuesFrom prov:Entity
+        ] .
+
+:更新 a owl:Class ;
+    rdfs:label "更新"@ja ;
+    rdfs:comment "利用者が既存のものの内容を変える操作。名前や説明の編集が当たる"@ja ;
+    rdfs:subClassOf prov:Activity ,
+        [ a owl:Restriction ; owl:onProperty :実行者 ; owl:someValuesFrom :利用者 ] , [
+            a owl:Restriction ;
+            owl:onProperty :更新の対象 ;
+            owl:someValuesFrom prov:Entity
+        ] .
+
+:削除 a owl:Class ;
+    rdfs:label "削除"@ja ;
+    rdfs:comment "利用者が既存のものを消す操作。消されたものは使えなくなる"@ja ;
+    rdfs:subClassOf prov:Activity ,
+        [ a owl:Restriction ; owl:onProperty :実行者 ; owl:someValuesFrom :利用者 ] , [
+            a owl:Restriction ;
+            owl:onProperty :削除の対象 ;
+            owl:someValuesFrom prov:Entity
+        ] .
+
+:作成の対象 a owl:ObjectProperty ;
+    rdfs:label "作成の対象"@ja ;
+    rdfs:comment "作成で新しく生まれたもの"@ja ;
+    rdfs:domain :作成 ;
+    rdfs:range prov:Entity ;
+    rdfs:subPropertyOf :対象 , prov:generated .
+
+:参照の対象 a owl:ObjectProperty ;
+    rdfs:label "参照の対象"@ja ;
+    rdfs:comment "参照で見たもの"@ja ;
+    rdfs:domain :参照 ;
+    rdfs:range prov:Entity ;
+    rdfs:subPropertyOf :対象 , prov:used .
+
+:更新の対象 a owl:ObjectProperty ;
+    rdfs:label "更新の対象"@ja ;
+    rdfs:comment "更新で内容を変えたもの"@ja ;
+    rdfs:domain :更新 ;
+    rdfs:range prov:Entity ;
+    rdfs:subPropertyOf :対象 , prov:used .
+
+:削除の対象 a owl:ObjectProperty ;
+    rdfs:label "削除の対象"@ja ;
+    rdfs:comment "削除で消えたもの"@ja ;
+    rdfs:domain :削除 ;
+    rdfs:range prov:Entity ;
+    rdfs:subPropertyOf :対象 , prov:invalidated .
+
+:実行者 a owl:ObjectProperty ;
+    rdfs:label "実行者"@ja ;
+    rdfs:comment "操作を行った利用者。来歴では操作に関わった主体にあたる"@ja ;
+    rdfs:domain prov:Activity ;
+    rdfs:range :利用者 ;
+    rdfs:subPropertyOf prov:wasAssociatedWith .
+
+:対象 a owl:ObjectProperty ;
+    rdfs:label "対象"@ja ;
+    rdfs:comment "操作の相手になるもの。自分のものだけが指せる"@ja ;
+    rdfs:domain prov:Activity ;
+    rdfs:range prov:Entity .
