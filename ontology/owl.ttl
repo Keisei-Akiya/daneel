@@ -240,7 +240,7 @@
     rdfs:subClassOf prov:Activity ,
         [ a owl:Restriction ; owl:onProperty :実行者 ; owl:someValuesFrom :利用者 ] , [
             a owl:Restriction ;
-            owl:onProperty :対象 ;
+            owl:onProperty :作成の対象 ;
             owl:someValuesFrom prov:Entity
         ] .
 
@@ -250,7 +250,7 @@
     rdfs:subClassOf prov:Activity ,
         [ a owl:Restriction ; owl:onProperty :実行者 ; owl:someValuesFrom :利用者 ] , [
             a owl:Restriction ;
-            owl:onProperty :対象 ;
+            owl:onProperty :参照の対象 ;
             owl:someValuesFrom prov:Entity
         ] .
 
@@ -260,7 +260,7 @@
     rdfs:subClassOf prov:Activity ,
         [ a owl:Restriction ; owl:onProperty :実行者 ; owl:someValuesFrom :利用者 ] , [
             a owl:Restriction ;
-            owl:onProperty :対象 ;
+            owl:onProperty :更新の対象 ;
             owl:someValuesFrom prov:Entity
         ] .
 
@@ -270,9 +270,37 @@
     rdfs:subClassOf prov:Activity ,
         [ a owl:Restriction ; owl:onProperty :実行者 ; owl:someValuesFrom :利用者 ] , [
             a owl:Restriction ;
-            owl:onProperty :対象 ;
+            owl:onProperty :削除の対象 ;
             owl:someValuesFrom prov:Entity
         ] .
+
+:作成の対象 a owl:ObjectProperty ;
+    rdfs:label "作成の対象"@ja ;
+    rdfs:comment "作成で新しく生まれたもの"@ja ;
+    rdfs:domain :作成 ;
+    rdfs:range prov:Entity ;
+    rdfs:subPropertyOf :対象 , prov:generated .
+
+:参照の対象 a owl:ObjectProperty ;
+    rdfs:label "参照の対象"@ja ;
+    rdfs:comment "参照で見たもの"@ja ;
+    rdfs:domain :参照 ;
+    rdfs:range prov:Entity ;
+    rdfs:subPropertyOf :対象 , prov:used .
+
+:更新の対象 a owl:ObjectProperty ;
+    rdfs:label "更新の対象"@ja ;
+    rdfs:comment "更新で内容を変えたもの"@ja ;
+    rdfs:domain :更新 ;
+    rdfs:range prov:Entity ;
+    rdfs:subPropertyOf :対象 , prov:used .
+
+:削除の対象 a owl:ObjectProperty ;
+    rdfs:label "削除の対象"@ja ;
+    rdfs:comment "削除で消えたもの"@ja ;
+    rdfs:domain :削除 ;
+    rdfs:range prov:Entity ;
+    rdfs:subPropertyOf :対象 , prov:invalidated .
 
 :実行者 a owl:ObjectProperty ;
     rdfs:label "実行者"@ja ;
