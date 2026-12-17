@@ -186,11 +186,6 @@
     rdfs:subClassOf :成果物 ;
     rdfs:comment "テキストのファイル。HTML、Markdown、ソースコードなど"@ja .
 
-:送る a owl:ObjectProperty ;
-    rdfs:label "送る"@ja ;
-    rdfs:domain :利用者 ;
-    rdfs:range :ユーザーメッセージ .
-
 :分類の名前 a owl:DatatypeProperty ;
     rdfs:label "分類の名前"@ja ;
     rdfs:domain :分類 ;
@@ -235,17 +230,6 @@
     rdfs:label "情報を取得する"@ja ;
     rdfs:domain :テキスト生成 ;
     rdfs:range :外部サービス .
-
-:連携する a owl:ObjectProperty ;
-    rdfs:label "連携する"@ja ;
-    rdfs:domain :利用者 ;
-    rdfs:range :アカウント連携サービス .
-
-:連携を解除する a owl:ObjectProperty ;
-    rdfs:label "連携を解除する"@ja ;
-    rdfs:comment "自分が連携したものだけ。解除すると、そのサービスの情報は取得できなくなる"@ja ;
-    rdfs:domain :利用者 ;
-    rdfs:range :アカウント連携サービス .
 
 :スキル a owl:Class ;
     rdfs:subClassOf prov:Entity ;

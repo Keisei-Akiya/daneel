@@ -8,7 +8,17 @@
 
 :ImportNeedsLinkShape a sh:NodeShape ;
     sh:targetSubjectsOf :連携サービスから取り込む ;
-    sh:property [ sh:path :連携する ; sh:minCount 1 ; sh:message "連携していない利用者は取り込めない" ] .
+    sh:sparql [
+        sh:message "連携していない利用者は取り込めない" ;
+        sh:select """
+            PREFIX : <https://daneel.example/ontology#>
+            SELECT $this
+            WHERE {
+                $this :連携サービスから取り込む ?p .
+                FILTER NOT EXISTS { ?l a :作成 ; :実行者 $this ; :対象 ?svc . ?svc a :アカウント連携サービス }
+            }
+        """
+    ] .
 
 :OwnerOnly_ダウンロードする a sh:NodeShape ;
     sh:targetSubjectsOf :ダウンロードする ;
@@ -66,16 +76,18 @@
         """
     ] .
 
-:LinkedOnly_連携を解除する a sh:NodeShape ;
-    sh:targetSubjectsOf :連携を解除する ;
+:LinkedOnly_連携解除 a sh:NodeShape ;
+    sh:targetClass :削除 ;
     sh:sparql [
-        sh:message "自分が連携したものだけ" ;
+        sh:message "自分が連携したものだけ解除できる" ;
         sh:select """
             PREFIX : <https://daneel.example/ontology#>
             SELECT $this ?value
             WHERE {
-                $this :連携を解除する ?value .
-                FILTER NOT EXISTS { $this :連携する ?value }
+                $this :実行者 ?user ;
+                      :対象 ?value .
+                ?value a :アカウント連携サービス .
+                FILTER NOT EXISTS { ?l a :作成 ; :実行者 ?user ; :対象 ?value }
             }
         """
     ] .
@@ -90,7 +102,7 @@
             WHERE {
                 $this :実行者 ?user ;
                       :送り先 ?value .
-                FILTER NOT EXISTS { ?user :連携する ?value }
+                FILTER NOT EXISTS { ?l a :作成 ; :実行者 ?user ; :対象 ?value }
             }
         """
     ] .
@@ -162,7 +174,7 @@
                 $this :実行者 ?user ;
                       :対象 ?value .
                 FILTER NOT EXISTS { ?value :持ち主 ?user }
-
+                FILTER NOT EXISTS { ?value a :アカウント連携サービス }
             }
         """
     ] .
