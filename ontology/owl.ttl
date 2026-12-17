@@ -121,7 +121,7 @@
 :プロファイル a owl:Class ;
     rdfs:subClassOf prov:Entity ;
     rdfs:label "プロファイル"@ja ;
-    rdfs:comment "利用者が登録した人物画像。レシピに渡して使う。アップロードするか、成果物から登録する。見られるのは自分のものだけ"@ja .
+    rdfs:comment "利用者が登録した人物画像。レシピに渡して使う。作成操作で登録する（アップロード、または成果物から）。見られるのは自分のものだけ"@ja .
 
 :持ち主 a owl:ObjectProperty , owl:FunctionalProperty ;
     rdfs:subPropertyOf prov:wasAttributedTo ;
@@ -132,11 +132,6 @@
         owl:unionOf ( :プロファイル :分類 :レシピ :スキル :成果物 )
     ] ;
     rdfs:range :利用者 .
-
-:アップロードする a owl:ObjectProperty ;
-    rdfs:label "アップロードする"@ja ;
-    rdfs:domain :利用者 ;
-    rdfs:range :プロファイル .
 
 :プロファイルになる a owl:ObjectProperty ;
     rdfs:label "プロファイルになる"@ja ;
@@ -162,12 +157,18 @@
 
 :名前 a owl:DatatypeProperty ;
     rdfs:label "名前"@ja ;
-    rdfs:domain :プロファイル ;
+    rdfs:domain [
+        a owl:Class ;
+        owl:unionOf ( :プロファイル :分類 :レシピ :スキル )
+    ] ;
     rdfs:range xsd:string .
 
 :説明 a owl:DatatypeProperty ;
     rdfs:label "説明"@ja ;
-    rdfs:domain :プロファイル ;
+    rdfs:domain [
+        a owl:Class ;
+        owl:unionOf ( :プロファイル :分類 :レシピ :スキル )
+    ] ;
     rdfs:range xsd:string .
 
 :画像の成果物 a owl:Class ;
@@ -179,26 +180,6 @@
     rdfs:label "テキストファイルの成果物"@ja ;
     rdfs:subClassOf :成果物 ;
     rdfs:comment "テキストのファイル。HTML、Markdown、ソースコードなど"@ja .
-
-:分類の名前 a owl:DatatypeProperty ;
-    rdfs:label "分類の名前"@ja ;
-    rdfs:domain :分類 ;
-    rdfs:range xsd:string .
-
-:分類の説明 a owl:DatatypeProperty ;
-    rdfs:label "分類の説明"@ja ;
-    rdfs:domain :分類 ;
-    rdfs:range xsd:string .
-
-:レシピの名前 a owl:DatatypeProperty ;
-    rdfs:label "レシピの名前"@ja ;
-    rdfs:domain :レシピ ;
-    rdfs:range xsd:string .
-
-:レシピの説明 a owl:DatatypeProperty ;
-    rdfs:label "レシピの説明"@ja ;
-    rdfs:domain :レシピ ;
-    rdfs:range xsd:string .
 
 :外部サービス a owl:Class ;
     rdfs:label "外部サービス"@ja ;
