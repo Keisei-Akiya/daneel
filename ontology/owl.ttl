@@ -237,29 +237,52 @@
 :作成 a owl:Class ;
     rdfs:label "作成"@ja ;
     rdfs:comment "利用者が新しいものを作る操作。ジョブの登録やレシピの追加が当たる"@ja ;
-    rdfs:subClassOf prov:Activity .
+    rdfs:subClassOf prov:Activity ,
+        [ a owl:Restriction ; owl:onProperty :実行者 ; owl:someValuesFrom :利用者 ] , [
+            a owl:Restriction ;
+            owl:onProperty :対象 ;
+            owl:someValuesFrom prov:Entity
+        ] .
 
 :参照 a owl:Class ;
     rdfs:label "参照"@ja ;
     rdfs:comment "利用者が既存のものを見る操作。一覧、詳細、メッセージの閲覧が当たる"@ja ;
-    rdfs:subClassOf prov:Activity .
+    rdfs:subClassOf prov:Activity ,
+        [ a owl:Restriction ; owl:onProperty :実行者 ; owl:someValuesFrom :利用者 ] , [
+            a owl:Restriction ;
+            owl:onProperty :対象 ;
+            owl:someValuesFrom prov:Entity
+        ] .
 
 :更新 a owl:Class ;
     rdfs:label "更新"@ja ;
     rdfs:comment "利用者が既存のものの内容を変える操作。名前や説明の編集が当たる"@ja ;
-    rdfs:subClassOf prov:Activity .
+    rdfs:subClassOf prov:Activity ,
+        [ a owl:Restriction ; owl:onProperty :実行者 ; owl:someValuesFrom :利用者 ] , [
+            a owl:Restriction ;
+            owl:onProperty :対象 ;
+            owl:someValuesFrom prov:Entity
+        ] .
 
 :削除 a owl:Class ;
     rdfs:label "削除"@ja ;
     rdfs:comment "利用者が既存のものを消す操作。消されたものは使えなくなる"@ja ;
-    rdfs:subClassOf prov:Activity .
+    rdfs:subClassOf prov:Activity ,
+        [ a owl:Restriction ; owl:onProperty :実行者 ; owl:someValuesFrom :利用者 ] , [
+            a owl:Restriction ;
+            owl:onProperty :対象 ;
+            owl:someValuesFrom prov:Entity
+        ] .
 
 :実行者 a owl:ObjectProperty ;
     rdfs:label "実行者"@ja ;
     rdfs:comment "操作を行った利用者。来歴では操作に関わった主体にあたる"@ja ;
+    rdfs:domain prov:Activity ;
     rdfs:range :利用者 ;
     rdfs:subPropertyOf prov:wasAssociatedWith .
 
 :対象 a owl:ObjectProperty ;
     rdfs:label "対象"@ja ;
-    rdfs:comment "操作の相手になるもの。自分のものだけが指せる"@ja .
+    rdfs:comment "操作の相手になるもの。自分のものだけが指せる"@ja ;
+    rdfs:domain prov:Activity ;
+    rdfs:range prov:Entity .
