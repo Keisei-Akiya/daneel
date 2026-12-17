@@ -20,34 +20,6 @@
         """
     ] .
 
-:OwnerOnly_ダウンロードする a sh:NodeShape ;
-    sh:targetSubjectsOf :ダウンロードする ;
-    sh:sparql [
-        sh:message "自分の成果物だけ対象にできる" ;
-        sh:select """
-            PREFIX : <https://daneel.example/ontology#>
-            SELECT $this ?value
-            WHERE {
-                $this :ダウンロードする ?value .
-                FILTER NOT EXISTS { ?value :持ち主 $this }
-            }
-        """
-    ] .
-
-:OwnerOnly_プロファイルをダウンロードする a sh:NodeShape ;
-    sh:targetSubjectsOf :プロファイルをダウンロードする ;
-    sh:sparql [
-        sh:message "自分のプロファイルだけ対象にできる" ;
-        sh:select """
-            PREFIX : <https://daneel.example/ontology#>
-            SELECT $this ?value
-            WHERE {
-                $this :プロファイルをダウンロードする ?value .
-                FILTER NOT EXISTS { ?value :持ち主 $this }
-            }
-        """
-    ] .
-
 :OwnerOnly_連携サービスから取り込む a sh:NodeShape ;
     sh:targetSubjectsOf :連携サービスから取り込む ;
     sh:sparql [
@@ -57,20 +29,6 @@
             SELECT $this ?value
             WHERE {
                 $this :連携サービスから取り込む ?value .
-                FILTER NOT EXISTS { ?value :持ち主 $this }
-            }
-        """
-    ] .
-
-:OwnerOnly_スキルをインストールする a sh:NodeShape ;
-    sh:targetSubjectsOf :スキルをインストールする ;
-    sh:sparql [
-        sh:message "自分のスキルだけ対象にできる" ;
-        sh:select """
-            PREFIX : <https://daneel.example/ontology#>
-            SELECT $this ?value
-            WHERE {
-                $this :スキルをインストールする ?value .
                 FILTER NOT EXISTS { ?value :持ち主 $this }
             }
         """

@@ -118,12 +118,6 @@
     rdfs:domain :利用者 ;
     rdfs:range :スレッド .
 
-:ダウンロードする a owl:ObjectProperty ;
-    rdfs:label "ダウンロードする"@ja ;
-    rdfs:comment "ダウンロードできるのは自分のジョブの成果物だけ"@ja ;
-    rdfs:domain :利用者 ;
-    rdfs:range :成果物 .
-
 :プロファイル a owl:Class ;
     rdfs:subClassOf prov:Entity ;
     rdfs:label "プロファイル"@ja ;
@@ -196,12 +190,6 @@
     rdfs:domain :分類 ;
     rdfs:range xsd:string .
 
-:プロファイルをダウンロードする a owl:ObjectProperty ;
-    rdfs:label "プロファイルをダウンロードする"@ja ;
-    rdfs:comment "プロファイルをダウンロードする: 対象は自分のプロファイルだけ"@ja ;
-    rdfs:domain :利用者 ;
-    rdfs:range :プロファイル .
-
 :レシピの名前 a owl:DatatypeProperty ;
     rdfs:label "レシピの名前"@ja ;
     rdfs:domain :レシピ ;
@@ -235,12 +223,6 @@
     rdfs:subClassOf prov:Entity ;
     rdfs:label "スキル"@ja ;
     rdfs:comment "テキスト生成に、ある作業の手順を教える部品。利用者ごとに持ち、自分が入れたものだけ使える。他の利用者のスキルは見えない"@ja .
-
-:スキルをインストールする a owl:ObjectProperty ;
-    rdfs:label "スキルをインストールする"@ja ;
-    rdfs:comment "既存のスキルを自分に入れる"@ja ;
-    rdfs:domain :利用者 ;
-    rdfs:range :スキル .
 
 :スキルを使う a owl:ObjectProperty ;
     rdfs:subPropertyOf prov:used ;
