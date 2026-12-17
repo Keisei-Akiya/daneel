@@ -195,11 +195,6 @@
     rdfs:label "アカウント連携サービス"@ja ;
     rdfs:comment "利用者が連携すると、その人のデータを読める。例は GitHub、カレンダー。他の利用者のデータは読めない"@ja .
 
-:情報を取得する a owl:ObjectProperty ;
-    rdfs:label "情報を取得する"@ja ;
-    rdfs:domain :テキスト生成 ;
-    rdfs:range :外部サービス .
-
 :スキル a owl:Class ;
     rdfs:subClassOf prov:Entity ;
     rdfs:label "スキル"@ja ;
