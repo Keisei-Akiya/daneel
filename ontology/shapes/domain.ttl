@@ -80,16 +80,17 @@
         """
     ] .
 
-:LinkedOnly_写真サービスに送る a sh:NodeShape ;
-    sh:targetSubjectsOf :写真サービスに送る ;
+:LinkedOnly_送り先 a sh:NodeShape ;
+    sh:targetSubjectsOf :送り先 ;
     sh:sparql [
         sh:message "連携した写真サービスにだけ送れる" ;
         sh:select """
             PREFIX : <https://daneel.example/ontology#>
             SELECT $this ?value
             WHERE {
-                $this :写真サービスに送る ?value .
-                FILTER NOT EXISTS { $this :連携する ?value }
+                $this :実行者 ?user ;
+                      :送り先 ?value .
+                FILTER NOT EXISTS { ?user :連携する ?value }
             }
         """
     ] .

@@ -286,10 +286,10 @@
     rdfs:label "写真サービス"@ja ;
     rdfs:comment "写真を預けているストレージサービス。例は Amazon Photos"@ja .
 
-:写真サービスに送る a owl:ObjectProperty ;
-    rdfs:label "写真サービスに送る"@ja ;
-    rdfs:comment "画像の成果物を、連携した写真サービス（例: Amazon Photos）に移す。送るとサービス側の成果物は消え、写真サービス側にだけ残る。連携が前提で、自分の成果物だけ"@ja ;
-    rdfs:domain :利用者 ;
+:送り先 a owl:ObjectProperty ;
+    rdfs:label "送り先"@ja ;
+    rdfs:comment "成果物を移す先の写真サービス。例は Amazon Photos。送るとサービス側の成果物は消え、写真サービス側にだけ残る。連携が前提"@ja ;
+    rdfs:domain :作成 ;
     rdfs:range :写真サービス .
 
 :作成 a owl:Class ;
