@@ -7,9 +7,10 @@
     "src/routes/**/*.ts",
     "src/db/schema.ts",
     "src/scripts/*.ts",
-    "src/api/workflows/smoke.ts",
+    "src/scripts/smoke-workflow.ts",
     "src/queues/*.ts",
-    "test/**/*.test.ts"
+    "test/**/*.test.ts",
+    "src/**/tests/*.test.ts"
   ],
   "project": ["src/**/*.{ts,tsx}"],
   "ignoreBinaries": ["uv", "aube"],

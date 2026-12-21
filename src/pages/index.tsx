@@ -1,4 +1,4 @@
-import type { Message } from "@/frontend/domains/thread/cores/message";
+import type { Message } from "@/modules/thread/client";
 import { Link, useRouter } from "@void/solid";
 import {
   ChevronRight,
@@ -17,10 +17,10 @@ import {
   transition,
   type State,
   type View,
-} from "@/frontend/domains/chat/cores/chat";
-import { PLUGINS, pluginById } from "@/frontend/domains/plugin/cores/plugin";
-import { titleFor } from "@/frontend/domains/thread/cores/message";
-import { listRecipes, putRecipe } from "@/frontend/domains/imagine/clients";
+} from "@/modules/thread/client";
+import { PLUGINS, pluginById } from "@/modules/plugin/client";
+import { titleFor } from "@/modules/thread/client";
+import { listRecipes, putRecipe } from "@/modules/imagine/client";
 import type { Props } from "./index.server";
 import "@/styles.css";
 

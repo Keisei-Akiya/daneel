@@ -5,99 +5,66 @@ import { dirname, join, resolve } from "node:path";
 import { cruise } from "dependency-cruiser";
 import config from "../../.dependency-cruiser.ts";
 
-type Edge = readonly [string, string];
+type Edge = readonly [from: string, to: string];
 
 const repoRoot = resolve(import.meta.dir, "../..");
 
-const layerFiles: Record<string, Record<string, string>> = {
-  api: {
-    routes: "routes.ts",
-    services: "services/s.ts",
-    repositories: "repositories.ts",
-    clients: "clients.ts",
-    cores: "cores/c.ts",
-  },
-  frontend: {
-    ui: "ui/u.ts",
-    primitives: "primitives/p.ts",
-    services: "services/s.ts",
-    clients: "clients.ts",
-    cores: "cores/c.ts",
-  },
-};
+const a = "modules/alpha";
+const b = "modules/beta";
+const feat = (module: string, name: string, file: string) => `${module}/features/${name}/${file}`;
 
-const sameDomain: Record<string, Record<"allowed" | "forbidden", Record<string, string[]>>> = {
-  api: {
-    allowed: {
-      routes: ["services", "repositories", "clients", "cores"],
-      services: ["repositories", "clients", "cores"],
-      repositories: ["clients", "cores"],
-      clients: ["repositories", "cores"],
-    },
-    forbidden: {
-      services: ["routes"],
-      repositories: ["services", "routes"],
-      clients: ["services", "routes"],
-      cores: ["repositories", "clients", "services", "routes"],
-    },
-  },
-  frontend: {
-    allowed: {
-      ui: ["primitives", "services", "clients", "cores"],
-      primitives: ["services", "clients", "cores"],
-      services: ["clients", "cores"],
-      clients: ["cores"],
-    },
-    forbidden: {
-      primitives: ["ui"],
-      services: ["ui", "primitives"],
-      clients: ["ui", "primitives", "services"],
-      cores: ["ui", "primitives", "services", "clients"],
-    },
-  },
-};
-
-const pathOf = (context: string, domain: string, layer: string): string =>
-  `${context}/domains/${domain}/${layerFiles[context][layer]}`;
-
-const sameDomainEdges = (kind: "allowed" | "forbidden"): Edge[] =>
-  Object.entries(sameDomain).flatMap(([context, rules]) =>
-    Object.entries(rules[kind]).flatMap(([from, tos]) =>
-      tos.map((to): Edge => [pathOf(context, "alpha", from), pathOf(context, "alpha", to)]),
-    ),
-  );
-
-const crossDomainEdges: Edge[] = Object.entries(layerFiles).flatMap(([context, layers]) =>
-  Object.keys(layers).flatMap((from) =>
-    Object.keys(layers).map((to): Edge => [
-      pathOf(context, "alpha", from),
-      pathOf(context, "beta", to),
-    ]),
-  ),
-);
-
-const allowedEdges = [...sameDomainEdges("allowed"), ...crossDomainEdges];
-const forbiddenEdges = sameDomainEdges("forbidden");
-
-const allFiles = [
-  ...new Set(
-    Object.entries(layerFiles).flatMap(([context, layers]) =>
-      ["alpha", "beta"].flatMap((domain) =>
-        Object.keys(layers).map((layer) => pathOf(context, domain, layer)),
-      ),
-    ),
-  ),
+const allowed: Edge[] = [
+  [feat(a, "x", "server/route.ts"), feat(a, "x", "server/handler.ts")],
+  [feat(a, "x", "server/route.ts"), feat(a, "x", "server/rules.ts")],
+  [feat(a, "x", "server/handler.ts"), feat(a, "x", "server/persistence.ts")],
+  [feat(a, "x", "server/persistence.ts"), `${a}/database/tables.ts`],
+  [feat(a, "x", "server/rules.ts"), `${a}/domain.ts`],
+  [feat(a, "x", "client/api.ts"), "apps/api/app.ts"],
+  [feat(a, "x", "route.ts").replace("route.ts", "server/route.ts"), `${b}/server.ts`],
+  [feat(a, "x", "client/state.ts"), `${b}/client.ts`],
+  [`${a}/server.ts`, feat(a, "x", "server/route.ts")],
+  ["apps/api/app.ts", `${a}/server.ts`],
+  ["queues/jobs.ts", `${a}/server.ts`],
+  ["pages/index.tsx", `${a}/client.ts`],
+  ["db/schema.ts", `${a}/database/tables.ts`],
+  [`${a}/server.ts`, "platform/clock/index.ts"],
+  [feat(a, "x", "server/rules.ts"), "packages/contracts/recipe.ts"],
 ];
 
+const forbidden: Edge[] = [
+  [feat(a, "x", "server/rules.ts"), feat(a, "x", "server/persistence.ts")],
+  [feat(a, "x", "server/persistence.ts"), feat(a, "x", "server/handler.ts")],
+  [feat(a, "x", "server/handler.ts"), feat(a, "x", "server/route.ts")],
+  [feat(a, "x", "server/route.ts"), feat(a, "y", "server/handler.ts")],
+  [feat(a, "x", "server/route.ts"), `${b}/domain.ts`],
+  [feat(a, "x", "server/route.ts"), feat(b, "z", "server/handler.ts")],
+  [`${a}/domain.ts`, feat(a, "x", "server/rules.ts")],
+  [`${a}/domain.ts`, `${a}/database/tables.ts`],
+  [feat(a, "x", "client/state.ts"), feat(a, "x", "server/rules.ts")],
+  [feat(a, "x", "client/state.ts"), "apps/api/app.ts"],
+  [feat(a, "x", "server/handler.ts"), feat(a, "x", "client/state.ts")],
+  [`${a}/server.ts`, "apps/api/app.ts"],
+  ["platform/clock/index.ts", `${a}/server.ts`],
+  ["packages/contracts/recipe.ts", "platform/clock/index.ts"],
+  ["apps/api/app.ts", `${a}/domain.ts`],
+  ["apps/api/app.ts", `${a}/database/tables.ts`],
+  ["queues/jobs.ts", `${a}/client.ts`],
+  ["pages/index.tsx", `${a}/server.ts`],
+  ["routes/api/index.ts", feat(a, "x", "server/route.ts")],
+];
+
+const files = [...new Set([...allowed, ...forbidden].flat())];
+
 const importsOf = (file: string): string[] =>
-  [...allowedEdges, ...forbiddenEdges]
+  [...allowed, ...forbidden]
     .filter(([from]) => from === file)
-    .map(([, to]) => `import "@/${to.replace(/\.ts$/, "")}";`);
+    .map(([, to]) => `import "@/${to.replace(/\.tsx?$/, "")}";`);
 
 const tsconfig = JSON.stringify({
   compilerOptions: {
     module: "ESNext",
     moduleResolution: "Bundler",
+    jsx: "preserve",
     allowImportingTsExtensions: true,
     noEmit: true,
     baseUrl: ".",
@@ -129,7 +96,7 @@ beforeAll(async () => {
   fixtureRoot = await mkdtemp(join(tmpdir(), "depcruise-boundaries-"));
   await writeFile(join(fixtureRoot, "tsconfig.json"), tsconfig);
   await Promise.all(
-    allFiles.map(async (file) => {
+    files.map(async (file) => {
       const target = join(fixtureRoot, "src", file);
       await mkdir(dirname(target), { recursive: true });
       await writeFile(target, [...importsOf(file), "export {};", ""].join("\n"));
@@ -146,15 +113,18 @@ test("the real repository has no dependency boundary violation", async () => {
   expect(result.summary.violations.filter((v) => v.rule.severity === "error")).toEqual([]);
 });
 
-test("only upward imports inside the same domain are reported", async () => {
+test("exactly the forbidden edges are reported", async () => {
   const result = await cruiseIn(fixtureRoot, {
     ...config,
     options: { ...config.options, tsConfig: { fileName: "tsconfig.json" } },
   });
-  const reported = result.summary.violations
-    .filter((v) => v.type === "dependency")
-    .map((v) => `${v.from}->${v.to}`)
-    .sort();
-  expect(allowedEdges.length).toBeGreaterThan(0);
-  expect(reported).toEqual(forbiddenEdges.map(edgeKey).sort());
+  const reported = [
+    ...new Set(
+      result.summary.violations
+        .filter((v) => v.type === "dependency")
+        .map((v) => `${v.from}->${v.to}`),
+    ),
+  ].sort();
+  expect(allowed.length).toBeGreaterThan(0);
+  expect(reported).toEqual(forbidden.map(edgeKey).sort());
 });

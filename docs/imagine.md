@@ -17,7 +17,7 @@
   Worker は JSON の `{workflow}` を `MODAL_URL` に設定した URL へ Bearer 認証付きで POST し、PNG を受け取る。
   認証には Modal Proxy Token を使い、Worker は環境変数 `MODAL_TOKEN` を Authorization ヘッダーに設定する。
   Worker はジョブの受付、状態管理、成果物の参照だけを持つ。
-  Python の実行系は、`src/modal/` に置き、aube のワークスペースの外で `modal deploy` により別に管理する。
+  Python の実行系は、`apps/modal/` に置き、aube のワークスペースの外で `modal deploy` により別に管理する。
 - 具体的な画像生成のやり方は、「レシピ」というデータとして与える。
   レシピは、ワークフロー定義、プロンプトの雛形、入力スロットの定義、UI の定義からなる。
   コードは、レシピを検証して実行する汎用の口だけを持つ。

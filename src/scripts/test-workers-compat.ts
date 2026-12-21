@@ -2,10 +2,10 @@ import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 
 const id = process.pid;
 const dirs = {
-  frontend: `src/frontend/.workers-compat-test-${id}`,
-  bff: `src/bff/.workers-compat-test-${id}`,
-  api: `src/api/.workers-compat-test-${id}`,
-  contracts: `src/shared/.workers-compat-test-${id}`,
+  modules: `src/modules/.workers-compat-test-${id}`,
+  apps: `src/apps/.workers-compat-test-${id}`,
+  platform: `src/platform/.workers-compat-test-${id}`,
+  packages: `src/packages/.workers-compat-test-${id}`,
 };
 const toolingFile = `.workers-compat-test-${id}.ts`;
 const defaultFixture = `src/workers-compat-default-test-${id}.ts`;
@@ -53,25 +53,25 @@ const cleanup = (): void => {
 const run = (): void => {
   Object.values(dirs).forEach((d) => mkdirSync(d, { recursive: true }));
 
-  rejects("node:fs import", "frontend", "no-restricted-imports", 'import "node:fs";');
-  rejects("bare fs subpath import", "bff", "no-restricted-imports", 'import "fs/promises";');
-  rejects("child_process import", "api", "no-restricted-imports", 'import "node:child_process";');
+  rejects("node:fs import", "modules", "no-restricted-imports", 'import "node:fs";');
+  rejects("bare fs subpath import", "apps", "no-restricted-imports", 'import "fs/promises";');
+  rejects("child_process import", "platform", "no-restricted-imports", 'import "node:child_process";');
   rejects(
     "literal dynamic Node import",
-    "contracts",
+    "packages",
     "no-restricted-imports",
     'void import("node:fs/promises");',
   );
-  rejects("Bun module import", "frontend", "no-restricted-imports", 'import "bun:test";');
-  rejects("Bun global", "frontend", "no-restricted-globals", 'Bun.file("x");');
-  rejects("Node process global", "api", "no-restricted-globals", "process.cwd();");
-  rejects("Node Buffer global", "contracts", "no-restricted-globals", 'Buffer.from("x");');
+  rejects("Bun module import", "modules", "no-restricted-imports", 'import "bun:test";');
+  rejects("Bun global", "modules", "no-restricted-globals", 'Bun.file("x");');
+  rejects("Node process global", "platform", "no-restricted-globals", "process.cwd();");
+  rejects("Node Buffer global", "packages", "no-restricted-globals", 'Buffer.from("x");');
 
-  rejects("fetch in api", "api", "no-restricted-globals", 'void fetch("/x");');
-  rejects("fetch in frontend", "frontend", "no-restricted-globals", 'void fetch("/x");');
+  rejects("fetch in platform", "platform", "no-restricted-globals", 'void fetch("/x");');
+  rejects("fetch in modules", "modules", "no-restricted-globals", 'void fetch("/x");');
   accepts(
     "Web Crypto, console, and URL APIs",
-    `${dirs.frontend}/positive.ts`,
+    `${dirs.modules}/positive.ts`,
     'void crypto.subtle; console.log(new URL("https://example.test"));',
   );
   accepts(

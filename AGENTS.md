@@ -10,7 +10,7 @@ Default five-role vocabulary (`needs-triage`, `needs-info`, `ready-for-agent`, `
 
 ### Domain docs
 
-Multi-context (単一パッケージ。src/frontend, src/bff, src/api, src/shared。依存は frontend → bff → api → shared). Root `GLOSSARY-MAP.md` points to per-context `GLOSSARY.md`. See `docs/agents/domain.md`.
+単一コンテキスト（単一パッケージ。src/modules の縦割り module と src/platform、src/apps/api、apps/modal。依存は apps/pages → modules → platform/packages。詳細は docs/directory-structure.md）。ルートの `GLOSSARY.md` を参照する。See `docs/agents/domain.md`.
 
 ### Package manager
 

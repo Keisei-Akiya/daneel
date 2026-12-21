@@ -1,2 +1,2 @@
-export * from "@/api/domains/job/schema";
-export * from "@/api/domains/imagine/schema";
+export * from "@/modules/job/database/tables";
+export * from "@/modules/imagine/database/tables";
