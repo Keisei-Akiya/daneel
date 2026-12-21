@@ -1,4 +1,4 @@
-import type { RecipeListItem } from "@/shared/contracts/recipe";
+import type { RecipeListItem } from "@/packages/contracts/recipe";
 import {
   fieldDefaults,
   pluginById,

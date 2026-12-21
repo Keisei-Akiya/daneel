@@ -11,5 +11,5 @@ export default defineConfig({
     },
   },
   plugins: [tailwindcss(), voidPlugin(), voidSolid()],
-  server: { watch: { ignored: ["**/src/modal/**"] } },
+  server: { watch: { ignored: ["**/apps/modal/**"] } },
 });

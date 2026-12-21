@@ -1,4 +1,4 @@
-import { parseRecipe } from "@/shared/contracts/recipe";
+import { parseRecipe } from "@/packages/contracts/recipe";
 import { isTerminal, MAX_JOB_ATTEMPTS, transitionJob, workflowForInput, type Job } from "@/api/domains/job/cores/job";
 
 export type CreateJobPorts = {

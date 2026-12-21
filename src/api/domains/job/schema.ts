@@ -1,5 +1,5 @@
 import { integer, text } from "void/schema-d1";
-import { defineTable, oneOf } from "@/db/columns";
+import { defineTable, oneOf } from "@/platform/database/columns";
 import { JOB_KINDS, JOB_STATUSES } from "./cores/job";
 
 export const jobs = defineTable(

@@ -5,7 +5,7 @@ import {
   VALID,
   parseRecipe,
   type RecipeListItem,
-} from "@/shared/contracts/recipe";
+} from "@/packages/contracts/recipe";
 
 export type StoredRecipe = { name: string; body: string };
 export type StoredRow = StoredRecipe & { validation: number };

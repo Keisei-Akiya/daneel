@@ -1,6 +1,6 @@
 import { hc } from "hono/client";
 import type { AppType } from "@/bff";
-import type { RecipeListItem } from "@/shared/contracts/recipe";
+import type { RecipeListItem } from "@/packages/contracts/recipe";
 
 const api = hc<AppType>("/");
 

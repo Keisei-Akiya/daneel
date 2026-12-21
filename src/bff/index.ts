@@ -9,7 +9,7 @@ import { getArtifact, hasArtifact, putArtifact } from "@/api/domains/artifact/re
 
 import { listRecipeRows, markRecipeInvalid, saveRecipe } from "@/api/domains/imagine/repositories";
 import { newlyInvalid, toListItems } from "@/api/domains/imagine/cores/recipe-store";
-import { parseRecipe } from "@/shared/contracts/recipe";
+import { parseRecipe } from "@/packages/contracts/recipe";
 import { toJobView } from "@/api/domains/job/cores/job-view";
 import { createJob } from "@/api/domains/job/services/job";
 import { insertJob, loadJob } from "@/api/domains/job/repositories";

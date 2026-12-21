@@ -1,6 +1,6 @@
 import { db, eq } from "void/db";
 import { recipes } from "@schema";
-import { INVALID, VALID } from "@/shared/contracts/recipe";
+import { INVALID, VALID } from "@/packages/contracts/recipe";
 import { toStored } from "./cores/recipe-store";
 
 export const saveRecipe = async (input: unknown) => {
