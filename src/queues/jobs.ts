@@ -1,8 +1,7 @@
 import { defineQueue } from "void";
-import { processJobQueue } from "@/api/domains/job/services/job";
-import { runModal } from "@/api/domains/job/services/modal";
-import * as jobRepository from "@/api/domains/job/repositories";
-import { putArtifact, saveArtifactRecord } from "@/api/domains/artifact/repositories";
+import { putArtifact } from "@/modules/artifact/server";
+import { jobQueries, processJobQueue } from "@/modules/job/server";
+import { runModal } from "@/platform/modal";
 
 export const maxRetries = 5;
 export const retryDelay = 15;
@@ -10,10 +9,11 @@ export const retryDelay = 15;
 export default defineQueue<{ jobId: string }>(async (batch) => {
   await processJobQueue(
     {
-      ...jobRepository,
+      loadJob: jobQueries.loadJob,
+      saveJob: jobQueries.saveJob,
       runModal,
       putArtifact,
-      saveArtifact: saveArtifactRecord,
+      saveArtifact: jobQueries.saveArtifactRecord,
       retryDelay,
     },
     batch.messages,

@@ -1,4 +1,4 @@
-import { app } from "@/bff";
+import { app } from "@/apps/api/app";
 import { defineHandler } from "void";
 
 const forward = defineHandler((c) => app.fetch(c.req.raw));
