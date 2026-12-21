@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { fromStored, toStored } from "../server/rules";
+import { fromStored, toStored } from "@/modules/imagine/features/save-recipe/server/rules";
 
 const valid = {
   name: "r",

@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { parseRecipe, parseUi } from "../recipe";
+import { parseRecipe, parseUi } from "@/packages/contracts/recipe";
 
 const minimal = {
   name: "minimal",

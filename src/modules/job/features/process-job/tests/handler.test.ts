@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
-import { processJob, processJobQueue, type ProcessJobPorts } from "../server/handler";
-import type { Job } from "../../../domain";
+import { processJob, processJobQueue, type ProcessJobPorts } from "@/modules/job/features/process-job/server/handler";
+import type { Job } from "@/modules/job/domain";
 
 const recipe = {
   name: "fixture",

@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import {
   MAX_ARTIFACT_BYTES,
   checkUpload,
-} from "../server/rules";
+} from "@/modules/artifact/features/store-artifact/server/rules";
 
 test("許可した型と上限内だけ通す", () => {
   expect(checkUpload("10", "image/png")).toBe("ok");

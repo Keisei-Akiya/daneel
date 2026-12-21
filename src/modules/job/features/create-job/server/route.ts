@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 import { queues } from "void/queues";
 import { findRecipeRow } from "@/modules/imagine/server";
-import { insertJob } from "../../../database/queries";
+import { insertJob } from "@/modules/job/database/queries";
 import { createJob } from "./handler";
 
 const isCreateRequest = (

@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, mock } from "bun:test";
 
 const fakeEnv: { MODAL_URL?: string; MODAL_TOKEN?: string } = {};
 mock.module("void/env", () => ({ env: fakeEnv }));
-const { runModal } = await import("../index");
+const { runModal } = await import("@/platform/modal/index");
 
 const originalFetch = globalThis.fetch;
 

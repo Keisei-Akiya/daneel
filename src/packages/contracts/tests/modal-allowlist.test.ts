@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { NODE_TYPES } from "../recipe";
+import { NODE_TYPES } from "@/packages/contracts/recipe";
 
 test("modal の許可リストは Recipe の NODE_TYPES と一致する", async () => {
   const src = await Bun.file("apps/modal/app/domains/recipe/core/planning.py").text();

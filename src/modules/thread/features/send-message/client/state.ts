@@ -5,7 +5,7 @@ import {
   type FieldValue,
   type Plugin,
 } from "@/modules/plugin/client";
-import { normalResponse, type Drafts, type Message } from "../../../domain";
+import { normalResponse, type Drafts, type Message } from "@/modules/thread/domain";
 
 export type View = "chat" | "history" | "settings";
 type Theme = "light" | "dark";

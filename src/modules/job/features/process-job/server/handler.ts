@@ -1,6 +1,6 @@
 import { parseRecipe } from "@/packages/contracts/recipe";
 import type { ModalResult } from "@/platform/modal";
-import { isTerminal, MAX_JOB_ATTEMPTS, transitionJob, workflowForInput, type Job } from "../../../domain";
+import { isTerminal, MAX_JOB_ATTEMPTS, transitionJob, workflowForInput, type Job } from "@/modules/job/domain";
 
 export type ProcessJobPorts = {
   loadJob(id: string): Promise<Job | undefined>;

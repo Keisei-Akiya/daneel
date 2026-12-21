@@ -1,5 +1,5 @@
 import { beforeEach, expect, mock, test } from "bun:test";
-import { fromStored, toStored } from "../server/rules";
+import { fromStored, toStored } from "@/modules/imagine/features/save-recipe/server/rules";
 
 const rows = new Map<string, ReturnType<typeof toStored>>();
 let saveCalls = 0;

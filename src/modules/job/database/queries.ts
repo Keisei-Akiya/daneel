@@ -1,6 +1,6 @@
 import { db, eq } from "void/db";
 import { artifacts, jobs } from "./tables";
-import type { Job } from "../domain";
+import type { Job } from "@/modules/job/domain";
 
 export type NewJob = Pick<Job, "kind" | "recipeSnapshot" | "input"> & { id?: string };
 

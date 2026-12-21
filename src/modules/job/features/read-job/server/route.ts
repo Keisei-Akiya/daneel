@@ -1,5 +1,5 @@
 import { Hono } from "hono";
-import { loadJob } from "../../../database/queries";
+import { loadJob } from "@/modules/job/database/queries";
 import { toJobView } from "./rules";
 
 export const readJobRoutes = new Hono().get("/jobs/:id", async (c) => {

@@ -1,5 +1,5 @@
 import { parseRecipe } from "@/packages/contracts/recipe";
-import type { Job } from "../../../domain";
+import type { Job } from "@/modules/job/domain";
 
 export type CreateJobPorts = {
   loadRecipe(name: string): Promise<{ body: string; validation: number } | undefined>;

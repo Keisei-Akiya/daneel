@@ -22,6 +22,7 @@
     {
       "files": ["src/**"],
       "excludeFiles": [
+        "src/**/tests/**",
         "src/scripts/smoke-workflow.ts",
         "src/scripts/check-conventions.ts",
         "src/scripts/check-db-tables.ts",

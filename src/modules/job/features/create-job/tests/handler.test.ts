@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
-import type { Job } from "../../../domain";
-import { createJob } from "../server/handler";
+import type { Job } from "@/modules/job/domain";
+import { createJob } from "@/modules/job/features/create-job/server/handler";
 
 const recipe = {
   name: "fixture",

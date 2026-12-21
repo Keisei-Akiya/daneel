@@ -1,4 +1,4 @@
-import type { Job } from "../../../domain";
+import type { Job } from "@/modules/job/domain";
 
 export const toJobView = (job: Pick<Job, "id" | "status" | "error">) => ({
   id: job.id,

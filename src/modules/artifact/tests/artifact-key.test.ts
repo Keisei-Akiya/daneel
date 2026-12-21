@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { toKey } from "../domain";
+import { toKey } from "@/modules/artifact/domain";
 
 test("jobId と name から決まったキーになる", () => {
   expect(toKey({ jobId: "j1", name: "out.png" })).toBe("artifacts/j1/out.png");

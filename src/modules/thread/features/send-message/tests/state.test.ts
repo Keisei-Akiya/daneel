@@ -1,6 +1,6 @@
 import type { RecipeListItem } from "@/packages/contracts/recipe";
 import { expect, test } from "bun:test";
-import { initialState, transition } from "../client/state";
+import { initialState, transition } from "@/modules/thread/features/send-message/client/state";
 
 const ok = (name: string): RecipeListItem => ({
   name,

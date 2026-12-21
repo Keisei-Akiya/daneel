@@ -1,6 +1,6 @@
 import { integer, text } from "void/schema-d1";
 import { defineTable, oneOf } from "@/platform/database/columns";
-import { JOB_KINDS, JOB_STATUSES } from "../domain";
+import { JOB_KINDS, JOB_STATUSES } from "@/modules/job/domain";
 
 export const jobs = defineTable(
   "jobs",

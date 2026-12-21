@@ -1,5 +1,5 @@
 import { db, eq } from "void/db";
-import { recipes } from "../../../database/tables";
+import { recipes } from "@/modules/imagine/database/tables";
 
 export const findRecipeRow = async (name: string) => {
   const [row] = await db

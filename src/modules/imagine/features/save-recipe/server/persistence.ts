@@ -1,6 +1,6 @@
 import { db } from "void/db";
 import { VALID } from "@/packages/contracts/recipe";
-import { recipes } from "../../../database/tables";
+import { recipes } from "@/modules/imagine/database/tables";
 import { toStored } from "./rules";
 
 export const saveRecipe = async (input: unknown) => {

@@ -1,6 +1,6 @@
 import { db, eq } from "void/db";
 import { INVALID } from "@/packages/contracts/recipe";
-import { recipes } from "../../../database/tables";
+import { recipes } from "@/modules/imagine/database/tables";
 
 export const listRecipeRows = () =>
   db

@@ -1,5 +1,5 @@
 import { storage } from "void/storage";
-import { toKey } from "../../../domain";
+import { toKey } from "@/modules/artifact/domain";
 
 export const putArtifact = async (ref: unknown, body: ArrayBuffer, contentType: string) => {
   const key = toKey(ref);
