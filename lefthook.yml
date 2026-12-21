@@ -4,5 +4,5 @@ pre-commit:
       glob: "*.ttl"
       run: turtle-lsp check {staged_files} && turtle-lsp format --check {staged_files}
     modal-check:
-      glob: "src/modal/**/*.{py,toml}"
-      run: cd src/modal && uv run ruff check . && uv run ty check . && uv run pytest -q
+      glob: "apps/modal/**/*.{py,toml}"
+      run: cd apps/modal && uv run ruff check . && uv run ty check . && uv run pytest -q
