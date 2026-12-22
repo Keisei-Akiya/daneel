@@ -33,6 +33,17 @@ jobs:
       - run: turtle-lsp check --format github
       - run: turtle-lsp format --check
 
+  lean:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: lean
+
   e2e:
     runs-on: ubuntu-latest
     timeout-minutes: 15
