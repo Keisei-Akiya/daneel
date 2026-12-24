@@ -1,10 +1,5 @@
 import type { RecipeListItem } from "@/packages/contracts/recipe";
-import {
-  fieldDefaults,
-  pluginById,
-  type FieldValue,
-  type Plugin,
-} from "@/modules/plugin/client";
+import { fieldDefaults, pluginById, type FieldValue, type Plugin } from "@/modules/plugin/client";
 import { normalResponse, type Drafts, type Message } from "@/modules/thread/domain";
 
 export type View = "chat" | "history" | "settings";
