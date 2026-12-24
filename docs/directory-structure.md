@@ -16,7 +16,7 @@ src/
 ├── env.ts            # Void の環境変数定義。
 ├── apps/
 │   ├── api/          # Hono の組み立てとミドルウェア。業務判断を置かない。
-│   └── web/          # 画面の組み立て。ドロワー、テーマ、画面の切り替え。
+│   └── web/          # 画面の組み立てと切り替え。
 ├── modules/
 │   └── <module>/     # 業務上の能力と、そのデータ・不変条件の所有境界。
 │       ├── domain.ts       # module 共有の純粋な業務概念。
@@ -30,7 +30,7 @@ src/
 │       │   ├── server/     # rules.ts、persistence.ts、handler.ts、route.ts。
 │       │   └── tests/      # この feature のテスト。
 │       └── tests/          # module 共有のテスト。
-├── platform/         # 業務を持たない横断基盤。database（共通カラム）、modal（Modal 呼び出し）。
+├── platform/         # 業務を持たない横断基盤。database（共通カラム）、modal（Modal 呼び出し）、ui（共通レイアウト、テーマ）。
 ├── packages/
 │   └── contracts/    # 複数の境界で共有するブラウザ安全な契約。
 └── scripts/          # 開発用の検査スクリプト。

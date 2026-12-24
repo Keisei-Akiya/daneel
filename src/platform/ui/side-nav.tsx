@@ -1,13 +1,12 @@
 import { Link } from "@void/solid";
 import { MessageSquarePlus, Settings } from "lucide-solid";
 import type { JSX } from "solid-js";
-import type { View } from "@/modules/thread/client";
 
 export function SideNav(props: {
   ref: (element: HTMLElement) => void;
   newChatRef: (element: HTMLButtonElement) => void;
   open: boolean;
-  view: View;
+  view: "chat" | "history" | "settings";
   threads: JSX.Element;
   onNavigate: () => void;
   onNewChat: () => void;

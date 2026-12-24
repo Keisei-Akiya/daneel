@@ -1,5 +1,5 @@
 import { For, type JSX } from "solid-js";
-import type { Theme } from "./theme";
+import type { Theme } from "@/platform/ui/theme";
 
 export function SettingsView(props: {
   theme: string | undefined;
