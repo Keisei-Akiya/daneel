@@ -12,7 +12,8 @@ export const createJob = async (
   request: { recipeName: string; input: Record<string, unknown> },
 ) => {
   const row = await ports.loadRecipe(request.recipeName);
-  if (!row || row.validation !== 1) return { ok: false as const, reason: "recipe-not-found" as const };
+  if (!row || row.validation !== 1)
+    return { ok: false as const, reason: "recipe-not-found" as const };
   let parsed: unknown;
   try {
     parsed = JSON.parse(row.body);

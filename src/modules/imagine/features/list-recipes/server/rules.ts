@@ -1,9 +1,4 @@
-import {
-  INVALID,
-  VALID,
-  parseRecipe,
-  type RecipeListItem,
-} from "@/packages/contracts/recipe";
+import { INVALID, VALID, parseRecipe, type RecipeListItem } from "@/packages/contracts/recipe";
 
 export type StoredRow = { name: string; body: string; validation: number };
 

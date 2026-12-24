@@ -9,22 +9,27 @@ const rule = (
 
 const serverRoles = ["rules", "persistence", "handler", "route"] as const;
 const serverOrder = (): IRegularForbiddenRuleType[] =>
-  serverRoles.slice(0, -1).map((role, index) =>
-    rule(
-      `server-${role}-no-upward-import`,
-      `${role}.ts cannot import ${serverRoles.slice(index + 1).join(", ")} in its feature.`,
-      { path: `^src/modules/([^/]+/features/[^/]+)/server/${role}\\.ts$` },
-      { path: `^src/modules/$1/server/(?:${serverRoles.slice(index + 1).join("|")})\\.ts$` },
-    ),
-  );
+  serverRoles
+    .slice(0, -1)
+    .map((role, index) =>
+      rule(
+        `server-${role}-no-upward-import`,
+        `${role}.ts cannot import ${serverRoles.slice(index + 1).join(", ")} in its feature.`,
+        { path: `^src/modules/([^/]+/features/[^/]+)/server/${role}\\.ts$` },
+        { path: `^src/modules/$1/server/(?:${serverRoles.slice(index + 1).join("|")})\\.ts$` },
+      ),
+    );
 
 const config: IConfiguration = {
   forbidden: [
     rule(
       "module-public-entry-only",
-      "A module is imported by another module only through server.ts or client.ts.",
+      "A module is imported by another module only through server.ts, client.ts or ui.ts.",
       { path: "^src/modules/([^/]+)/" },
-      { path: "^src/modules/(?!$1/)[^/]+/", pathNot: "^src/modules/[^/]+/(?:server|client)\\.ts$" },
+      {
+        path: "^src/modules/(?!$1/)[^/]+/",
+        pathNot: "^src/modules/[^/]+/(?:server|client|ui)\\.ts$",
+      },
     ),
     rule(
       "feature-isolation",
@@ -48,7 +53,7 @@ const config: IConfiguration = {
       "server-no-client",
       "server code cannot import client code.",
       { path: "^src/modules/[^/]+/features/[^/]+/server/" },
-      { path: "/client/|^src/modules/[^/]+/client\\.ts$" },
+      { path: "/client/|^src/modules/[^/]+/(?:client|ui)\\.ts$" },
     ),
     rule(
       "modules-no-apps",
@@ -75,16 +80,22 @@ const config: IConfiguration = {
       { path: "^src/modules/[^/]+/database/" },
     ),
     rule(
-      "pages-use-client-entry",
-      "pages import modules only through client.ts.",
-      { path: "^src/pages/" },
-      { path: "^src/modules/", pathNot: "^src/modules/[^/]+/client\\.ts$" },
+      "screens-use-client-entry",
+      "pages and apps/web import modules only through client.ts or ui.ts.",
+      { path: "^src/(?:pages|apps/web)/" },
+      { path: "^src/modules/", pathNot: "^src/modules/[^/]+/(?:client|ui)\\.ts$" },
     ),
     rule(
       "entries-use-server-entry",
-      "routes, queues and apps import modules only through server.ts.",
-      { path: "^src/(?:routes|queues|apps)/" },
+      "routes, queues and apps/api import modules only through server.ts.",
+      { path: "^src/(?:routes|queues|apps/api)/" },
       { path: "^src/modules/", pathNot: "^src/modules/[^/]+/server\\.ts$" },
+    ),
+    rule(
+      "logic-no-ui",
+      "Only components (.tsx) and ui.ts may import UI, so pure logic stays renderer free.",
+      { path: "^src/", pathNot: "(?:\\.tsx|/ui\\.ts)$" },
+      { path: "\\.tsx$|^src/modules/[^/]+/ui\\.ts$" },
     ),
     ...serverOrder(),
   ],

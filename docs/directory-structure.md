@@ -15,12 +15,14 @@ src/
 ├── db/               # schema.ts（各 module のテーブルを再エクスポート）と migrations。
 ├── env.ts            # Void の環境変数定義。
 ├── apps/
-│   └── api/          # Hono の組み立てとミドルウェア。業務判断を置かない。
+│   ├── api/          # Hono の組み立てとミドルウェア。業務判断を置かない。
+│   └── web/          # 画面の組み立て。ドロワー、テーマ、画面の切り替え。
 ├── modules/
 │   └── <module>/     # 業務上の能力と、そのデータ・不変条件の所有境界。
 │       ├── domain.ts       # module 共有の純粋な業務概念。
 │       ├── database/       # tables.ts と、この module の SQL（queries.ts）。
-│       ├── client.ts       # 他 module と pages へ公開する client 側の入口。
+│       ├── client.ts       # 他 module と画面へ公開する、画面部品を含まない入口。
+│       ├── ui.ts           # 他 module と画面へ公開する画面部品の入口。
 │       ├── server.ts       # 他 module、api、queues へ公開する server 側の入口。
 │       ├── features/<operation>/
 │       │   ├── contract.ts # ブラウザ安全な入出力の型。
@@ -54,7 +56,8 @@ migration は `void db generate` が単一ディレクトリに出すため、mo
 規則は [`.dependency-cruiser.ts`](../.dependency-cruiser.ts) に、検査の確認は `test/scripts/dependency-boundaries.test.ts` にある。
 矢印にない import はすべて違反である。
 
-- module は他 module の `server.ts` と `client.ts` だけを import できる。
+- module は他 module の `server.ts`、`client.ts`、`ui.ts` だけを import できる。
+- `.tsx` と `ui.ts` は、`.tsx` と `ui.ts` からだけ import できる。
 - feature は同じ module の別 feature を import できない。
 - `domain.ts` と `contract.ts` は、自 module の feature、database、client、server を import できない。
 - `client/` は `server/` と `database/` を import できない。`client/api.ts` だけが `apps/api/app` の型を import できる。
@@ -64,7 +67,7 @@ migration は `void db generate` が単一ディレクトリに出すため、mo
 - `packages` は `modules`、`platform`、`apps` を import できない。
 - `modules` は `apps` を import できない。ただし `client/api.ts` と `tests/` は除く。
 - テーブル定義は、その module と `src/db/schema.ts` だけが import できる。
-- `pages` は `client.ts` だけを、`routes`、`queues`、`apps` は `server.ts` だけを import できる。
+- `pages` と `apps/web` は `client.ts` と `ui.ts` だけを、`routes`、`queues`、`apps/api` は `server.ts` だけを import できる。
 
 加えて Oxlint が、`src` での親ディレクトリへの相対参照（`../`）を禁止する。
 `./` は許可する。
