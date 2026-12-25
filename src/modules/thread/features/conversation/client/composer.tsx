@@ -1,8 +1,9 @@
 import { Plus, Send } from "lucide-solid";
 import { Show } from "solid-js";
-import { RecipeSelect } from "@/modules/imagine/ui";
-import { PluginFields, PluginPill, PluginSuggestions } from "@/modules/plugin/ui";
-import type { State, transition } from "./state";
+import { RecipeSelect } from "@/modules/imagine/client";
+import { PluginFields, PluginPill, PluginSuggestions } from "@/modules/plugin/client";
+import type { State } from "./state";
+import type { transition } from "./store";
 
 export function Composer(props: {
   ref: (element: HTMLTextAreaElement) => void;

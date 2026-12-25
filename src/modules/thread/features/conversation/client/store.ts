@@ -1,23 +1,15 @@
-import { AppLayout } from "@/platform/ui/app-layout";
 import { useRouter } from "@void/solid";
-import { createSignal, onCleanup, onMount, Show } from "solid-js";
+import { createSignal, onCleanup, onMount } from "solid-js";
 import { createStore } from "solid-js/store";
+import { fieldDefaults, pluginById } from "@/modules/plugin/client";
 import { listRecipes } from "@/modules/imagine/client";
-import { RecipeUpload } from "@/modules/imagine/ui";
-import {
-  currentMessages,
-  initialState,
-  transition,
-  type State,
-  type View,
-} from "@/modules/thread/client";
-import { Composer, HistoryView, MessageList, RecentThreads } from "@/modules/thread/ui";
 import { bindDrawerInput } from "@/platform/ui/drawer-input";
-import { SettingsView } from "./settings-view";
-import { SideNav } from "@/platform/ui/side-nav";
-import { preferredTheme, rememberTheme, type Theme } from "@/platform/ui/theme";
+import { preferredTheme, type Theme } from "@/platform/ui/theme";
+import { initialState, createTransition, type State, type View } from "./state";
 
-export function ChatApp(props: { renderedAt?: Date; view?: View; threadId?: string }) {
+export const transition = createTransition({ fieldDefaults, pluginById });
+
+export function createConversationStore(props: { view?: View; threadId?: string }) {
   const [state, setState] = createStore<State>(initialState());
   const router = useRouter();
   let sequence = 0;
@@ -106,62 +98,27 @@ export function ChatApp(props: { renderedAt?: Date; view?: View; threadId?: stri
     if (node) node.scrollTop = node.scrollHeight;
   });
 
-  return (
-    <AppLayout
-      sidebar={
-        <SideNav
-          ref={(element) => (side = element)}
-          newChatRef={(element) => (newChat = element)}
-          open={state.menuOpen}
-          view={view()}
-          threads={
-            <RecentThreads drafts={state.drafts} activeId={state.activeId} onOpen={goChat} />
-          }
-          onNavigate={closeDrawer}
-          onNewChat={startNew}
-        />
-      }
-      footer={
-        <span class="sr-only" data-testid="rendered-at">
-          {props.renderedAt?.toISOString()}
-        </span>
-      }
-      backdrop={backdrop()}
-      open={state.menuOpen}
-      menuRef={(element) => (menu = element)}
-      onClose={closeDrawer}
-      onOpen={openDrawer}
-    >
-      <Show when={view() === "chat"}>
-        <section class="view on">
-          <MessageList
-            ref={(element) => (log = element)}
-            messages={currentMessages(state)}
-            onFile={file}
-          />
-          <Composer
-            ref={(element) => (prompt = element)}
-            state={state}
-            dispatch={dispatch}
-            nextSequence={() => (sequence += 1)}
-            onSent={visitChat}
-          />
-        </section>
-      </Show>
-      <Show when={view() === "history"}>
-        <HistoryView drafts={state.drafts} onOpen={goChat} />
-      </Show>
-      <Show when={view() === "settings"}>
-        <SettingsView
-          theme={state.theme}
-          onTheme={(theme) => {
-            applyTheme(theme);
-            rememberTheme(theme);
-          }}
-        >
-          <RecipeUpload status={recipeStatus()} onStatus={setRecipeStatus} />
-        </SettingsView>
-      </Show>
-    </AppLayout>
-  );
+  return {
+    state,
+    view,
+    backdrop,
+    recipeStatus,
+    setRecipeStatus,
+    applyTheme,
+    openDrawer,
+    closeDrawer,
+    goChat,
+    startNew,
+    visitChat,
+    attachFile: file,
+    dispatch,
+    nextSequence: () => (sequence += 1),
+    refs: {
+      menu: (element: HTMLButtonElement) => (menu = element),
+      newChat: (element: HTMLButtonElement) => (newChat = element),
+      side: (element: HTMLElement) => (side = element),
+      prompt: (element: HTMLTextAreaElement) => (prompt = element),
+      log: (element: HTMLDivElement) => (log = element),
+    },
+  };
 }

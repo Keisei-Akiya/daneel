@@ -1,2 +1,3 @@
 export * from "./domain";
-export * from "./features/send-message/client/state";
+export type { View } from "./features/conversation/client/state";
+export { ChatApp } from "./screen";

@@ -24,11 +24,11 @@ const config: IConfiguration = {
   forbidden: [
     rule(
       "module-public-entry-only",
-      "A module is imported by another module only through server.ts, client.ts or ui.ts.",
+      "A module is imported by another module only through server.ts or client.ts.",
       { path: "^src/modules/([^/]+)/" },
       {
         path: "^src/modules/(?!$1/)[^/]+/",
-        pathNot: "^src/modules/[^/]+/(?:server|client|ui)\\.ts$",
+        pathNot: "^src/modules/[^/]+/(?:server|client)\\.ts$",
       },
     ),
     rule(
@@ -53,7 +53,7 @@ const config: IConfiguration = {
       "server-no-client",
       "server code cannot import client code.",
       { path: "^src/modules/[^/]+/features/[^/]+/server/" },
-      { path: "/client/|^src/modules/[^/]+/(?:client|ui)\\.ts$" },
+      { path: "/client/|^src/modules/[^/]+/(?:client)\\.ts$" },
     ),
     rule(
       "modules-no-apps",
@@ -81,9 +81,9 @@ const config: IConfiguration = {
     ),
     rule(
       "screens-use-client-entry",
-      "pages and apps/web import modules only through client.ts or ui.ts.",
+      "pages and apps/web import modules only through client.ts.",
       { path: "^src/(?:pages|apps/web)/" },
-      { path: "^src/modules/", pathNot: "^src/modules/[^/]+/(?:client|ui)\\.ts$" },
+      { path: "^src/modules/", pathNot: "^src/modules/[^/]+/(?:client)\\.ts$" },
     ),
     rule(
       "entries-use-server-entry",
@@ -93,9 +93,9 @@ const config: IConfiguration = {
     ),
     rule(
       "logic-no-ui",
-      "Only components (.tsx) and ui.ts may import UI, so pure logic stays renderer free.",
-      { path: "^src/", pathNot: "(?:\\.tsx|/ui\\.ts)$" },
-      { path: "\\.tsx$|^src/modules/[^/]+/ui\\.ts$" },
+      "Only components (.tsx) and module client.ts entry points may import UI, so pure logic stays renderer free.",
+      { path: "^src/", pathNot: "(?:\\.tsx|^src/modules/[^/]+/client\\.ts)$" },
+      { path: "\\.tsx$" },
     ),
     ...serverOrder(),
   ],

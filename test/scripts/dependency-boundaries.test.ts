@@ -29,8 +29,9 @@ const allowed: Edge[] = [
   ["db/schema.ts", `${a}/database/tables.ts`],
   [`${a}/server.ts`, "platform/clock/index.ts"],
   ["pages/index.tsx", "apps/web/app.tsx"],
-  ["apps/web/app.tsx", `${a}/ui.ts`],
-  [feat(a, "x", "client/view.tsx"), `${b}/ui.ts`],
+  [`${a}/client.ts`, feat(a, "x", "client/view.tsx")],
+  ["apps/web/app.tsx", `${a}/client.ts`],
+  [feat(a, "x", "client/view.tsx"), `${b}/client.ts`],
   [feat(a, "x", "server/rules.ts"), "packages/contracts/recipe.ts"],
 ];
 
@@ -55,7 +56,8 @@ const forbidden: Edge[] = [
   ["pages/index.tsx", `${a}/server.ts`],
   ["routes/api/index.ts", feat(a, "x", "server/route.ts")],
   ["apps/web/app.tsx", `${b}/server.ts`],
-  [feat(a, "x", "client/state.ts"), `${a}/ui.ts`],
+  ["pages/index.tsx", feat(a, "x", "client/view.tsx")],
+  [feat(a, "x", "client/state.ts"), feat(a, "x", "client/view.tsx")],
 ];
 
 const files = [...new Set([...allowed, ...forbidden].flat())];

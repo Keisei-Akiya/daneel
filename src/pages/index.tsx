@@ -1,5 +1,4 @@
-import { ChatApp } from "@/apps/web/chat-app";
-import type { View } from "@/modules/thread/client";
+import { ChatApp, type View } from "@/modules/thread/client";
 import type { Props } from "./index.server";
 import "@/platform/ui/styles.css";
 
