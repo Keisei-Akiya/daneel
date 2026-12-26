@@ -1,7 +1,7 @@
 import "./styles.css";
 import { AppLayout } from "@/platform/ui/app-layout";
 import { Show, type Component } from "solid-js";
-import { RecipeUpload } from "@/modules/imagine/client";
+import { createRecipeUpload, RecipeUpload } from "@/modules/imagine/client";
 import { currentMessages, type View } from "./state";
 import { createConversationStore } from "./store";
 import { Composer } from "./composer";
@@ -27,6 +27,7 @@ export function Conversation(
   const vm = createConversationStore(props);
   const drawer = createDrawer();
   const theme = createTheme();
+  const recipeUpload = createRecipeUpload();
   const goChat = (id: string) => {
     drawer.dismiss();
     vm.goChat(id);
@@ -82,7 +83,7 @@ export function Conversation(
       </Show>
       <Show when={vm.view() === "settings"}>
         <SettingsView theme={theme.theme()} onTheme={theme.change}>
-          <RecipeUpload status={vm.recipeStatus()} onStatus={vm.setRecipeStatus} />
+          <RecipeUpload upload={recipeUpload} />
         </SettingsView>
       </Show>
     </AppLayout>

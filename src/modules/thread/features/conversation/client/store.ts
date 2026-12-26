@@ -1,6 +1,6 @@
 import { readDrafts, writeDrafts } from "./draft-storage";
 import { useRouter } from "@void/solid";
-import { createSignal, onMount } from "solid-js";
+import { onMount } from "solid-js";
 import { createStore } from "solid-js/store";
 import { fieldDefaults, pluginById } from "@/modules/plugin/client";
 import { listRecipes } from "@/modules/imagine/client";
@@ -18,7 +18,6 @@ export function createConversationStore(props: { view?: View; threadId?: string 
     writeDrafts(next);
   };
   const view = () => props.view ?? "chat";
-  const [recipeStatus, setRecipeStatus] = createSignal("");
   let prompt!: HTMLTextAreaElement;
   let log!: HTMLDivElement;
 
@@ -46,7 +45,7 @@ export function createConversationStore(props: { view?: View; threadId?: string 
     setState(readDrafts());
     if (prompt) prompt.value = state.query;
     void listRecipes().then((recipes) => dispatch({ type: "recipes-loaded", recipes }));
-    dispatch({ type: "view", view: view() });
+    writeDrafts(state);
     if (props.threadId) dispatch({ type: "open-chat", id: props.threadId });
   });
   onMount(() => {
@@ -57,8 +56,6 @@ export function createConversationStore(props: { view?: View; threadId?: string 
   return {
     state,
     view,
-    recipeStatus,
-    setRecipeStatus,
     goChat,
     startNew,
     visitChat,

@@ -1,6 +1,6 @@
-import { putRecipe } from "./api";
+import type { createRecipeUpload } from "./store";
 
-export function RecipeUpload(props: { status: string; onStatus: (status: string) => void }) {
+export function RecipeUpload(props: { upload: ReturnType<typeof createRecipeUpload> }) {
   return (
     <>
       <input
@@ -11,15 +11,11 @@ export function RecipeUpload(props: { status: string; onStatus: (status: string)
           const input = e.currentTarget;
           const file = input.files?.[0];
           if (!file) return;
-          props.onStatus("送信中");
-          const result = await putRecipe(await file.text());
-          props.onStatus(
-            result.ok ? `登録しました: ${result.name}` : `失敗: ${result.messages.join(" / ")}`,
-          );
+          await props.upload.upload(file);
           input.value = "";
         }}
       />
-      <p role="status">{props.status}</p>
+      <p role="status">{props.upload.status()}</p>
     </>
   );
 }

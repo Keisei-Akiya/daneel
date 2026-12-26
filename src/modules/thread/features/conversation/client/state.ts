@@ -4,7 +4,6 @@ import { normalResponse, type Drafts, type Message } from "@/modules/thread/doma
 
 export type View = "chat" | "history" | "settings";
 export type State = {
-  view: View;
   activeId: string | null;
   drafts: Drafts;
   pluginId: Plugin["id"] | null;
@@ -17,7 +16,6 @@ export type State = {
 export type Event =
   | { type: "new-chat" }
   | { type: "open-chat"; id: string }
-  | { type: "view"; view: View }
   | { type: "select-plugin"; id: string }
   | { type: "deselect-plugin" }
   | { type: "recipes-loaded"; recipes: readonly RecipeListItem[] }
@@ -30,7 +28,6 @@ export type Event =
   | { type: "image-file"; index: number; fileName: string; previewUrl: string };
 
 export const initialState = (): State => ({
-  view: "chat",
   activeId: null,
   drafts: {},
   pluginId: null,
@@ -62,7 +59,6 @@ export const createTransition =
       case "open-chat":
         return {
           ...state,
-          view: "chat",
           activeId: event.id,
           pluginId: null,
           recipeName: null,
@@ -70,8 +66,6 @@ export const createTransition =
           query: "",
           suggestOpen: false,
         };
-      case "view":
-        return { ...state, view: event.view, suggestOpen: false };
       case "select-plugin": {
         const plugin = pluginById(event.id);
         return {
@@ -141,7 +135,6 @@ export const createTransition =
           fieldValues: {},
           query: "",
           suggestOpen: false,
-          view: "chat",
         };
       }
       case "image-file": {
