@@ -28,6 +28,10 @@ const allowed: Edge[] = [
   ["pages/index.tsx", `${a}/client.ts`],
   ["db/schema.ts", `${a}/database/tables.ts`],
   [`${a}/server.ts`, "platform/clock/index.ts"],
+  ["pages/index.tsx", "apps/web/app.tsx"],
+  [`${a}/client.ts`, feat(a, "x", "client/view.tsx")],
+  ["apps/web/app.tsx", `${a}/client.ts`],
+  [feat(a, "x", "client/view.tsx"), `${b}/client.ts`],
   [feat(a, "x", "server/rules.ts"), "packages/contracts/recipe.ts"],
 ];
 
@@ -51,6 +55,9 @@ const forbidden: Edge[] = [
   ["queues/jobs.ts", `${a}/client.ts`],
   ["pages/index.tsx", `${a}/server.ts`],
   ["routes/api/index.ts", feat(a, "x", "server/route.ts")],
+  ["apps/web/app.tsx", `${b}/server.ts`],
+  ["pages/index.tsx", feat(a, "x", "client/view.tsx")],
+  [feat(a, "x", "client/state.ts"), feat(a, "x", "client/view.tsx")],
 ];
 
 const files = [...new Set([...allowed, ...forbidden].flat())];
@@ -58,7 +65,7 @@ const files = [...new Set([...allowed, ...forbidden].flat())];
 const importsOf = (file: string): string[] =>
   [...allowed, ...forbidden]
     .filter(([from]) => from === file)
-    .map(([, to]) => `import "@/${to.replace(/\.tsx?$/, "")}";`);
+    .map(([, to]) => `import "@/${to.replace(/\.ts$/, "")}";`);
 
 const tsconfig = JSON.stringify({
   compilerOptions: {

@@ -20,7 +20,7 @@ src/
 │   └── <module>/     # 業務上の能力と、そのデータ・不変条件の所有境界。
 │       ├── domain.ts       # module 共有の純粋な業務概念。
 │       ├── database/       # tables.ts と、この module の SQL（queries.ts）。
-│       ├── client.ts       # 他 module と pages へ公開する client 側の入口。
+│       ├── client.ts       # 他 module と画面へ公開するクライアント側の唯一の入口。
 │       ├── server.ts       # 他 module、api、queues へ公開する server 側の入口。
 │       ├── features/<operation>/
 │       │   ├── contract.ts # ブラウザ安全な入出力の型。
@@ -28,7 +28,7 @@ src/
 │       │   ├── server/     # rules.ts、persistence.ts、handler.ts、route.ts。
 │       │   └── tests/      # この feature のテスト。
 │       └── tests/          # module 共有のテスト。
-├── platform/         # 業務を持たない横断基盤。database（共通カラム）、modal（Modal 呼び出し）。
+├── platform/         # 業務を持たない横断基盤。database（共通カラム）、modal（Modal 呼び出し）、ui（共通レイアウト、テーマ）。
 ├── packages/
 │   └── contracts/    # 複数の境界で共有するブラウザ安全な契約。
 └── scripts/          # 開発用の検査スクリプト。
@@ -55,6 +55,7 @@ migration は `void db generate` が単一ディレクトリに出すため、mo
 矢印にない import はすべて違反である。
 
 - module は他 module の `server.ts` と `client.ts` だけを import できる。
+- 画面の実装は feature の `client/ui.tsx` に置く。`.tsx` は `.tsx` とモジュール直下の `client.ts` からだけ import できる。
 - feature は同じ module の別 feature を import できない。
 - `domain.ts` と `contract.ts` は、自 module の feature、database、client、server を import できない。
 - `client/` は `server/` と `database/` を import できない。`client/api.ts` だけが `apps/api/app` の型を import できる。
@@ -64,7 +65,7 @@ migration は `void db generate` が単一ディレクトリに出すため、mo
 - `packages` は `modules`、`platform`、`apps` を import できない。
 - `modules` は `apps` を import できない。ただし `client/api.ts` と `tests/` は除く。
 - テーブル定義は、その module と `src/db/schema.ts` だけが import できる。
-- `pages` は `client.ts` だけを、`routes`、`queues`、`apps` は `server.ts` だけを import できる。
+- `pages` は `client.ts` だけを、`routes`、`queues`、`apps/api` は `server.ts` だけを import できる。
 
 加えて Oxlint が、`src` での親ディレクトリへの相対参照（`../`）を禁止する。
 `./` は許可する。

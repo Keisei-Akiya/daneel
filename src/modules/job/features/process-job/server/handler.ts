@@ -1,12 +1,22 @@
 import { parseRecipe } from "@/packages/contracts/recipe";
 import type { ModalResult } from "@/platform/modal";
-import { isTerminal, MAX_JOB_ATTEMPTS, transitionJob, workflowForInput, type Job } from "@/modules/job/domain";
+import {
+  isTerminal,
+  MAX_JOB_ATTEMPTS,
+  transitionJob,
+  workflowForInput,
+  type Job,
+} from "@/modules/job/domain";
 
 export type ProcessJobPorts = {
   loadJob(id: string): Promise<Job | undefined>;
   saveJob(job: Job): Promise<void>;
   runModal(workflow: unknown): Promise<ModalResult>;
-  putArtifact(ref: { jobId: string; name: string }, body: ArrayBuffer, contentType: string): Promise<string>;
+  putArtifact(
+    ref: { jobId: string; name: string },
+    body: ArrayBuffer,
+    contentType: string,
+  ): Promise<string>;
   saveArtifact(jobId: string, mediaType: string, storageKey: string): Promise<void>;
 };
 
@@ -34,7 +44,9 @@ export const processJob = async (
     await ports.saveJob(transitionJob(running, { type: "fail", error: "job data is invalid" }));
     return "failed" as const;
   }
-  const result = await ports.runModal(workflowForInput(recipe.output.workflow, input as Record<string, unknown>));
+  const result = await ports.runModal(
+    workflowForInput(recipe.output.workflow, input as Record<string, unknown>),
+  );
   if (!result.ok) {
     if (result.classification === "permanent" || deliveryAttempt >= maxAttempts) {
       await ports.saveJob(transitionJob(running, { type: "fail", error: result.error }));
@@ -43,7 +55,11 @@ export const processJob = async (
     await ports.saveJob({ ...running, error: result.error });
     return "retry" as const;
   }
-  const storageKey = await ports.putArtifact({ jobId, name: "result.png" }, result.bytes, "image/png");
+  const storageKey = await ports.putArtifact(
+    { jobId, name: "result.png" },
+    result.bytes,
+    "image/png",
+  );
   await ports.saveArtifact(jobId, "image/png", storageKey);
   await ports.saveJob(transitionJob(running, { type: "succeed" }));
   return "done" as const;
@@ -60,10 +76,7 @@ export type ProcessJobQueuePorts = ProcessJobPorts & {
   retryDelay: number;
 };
 
-export const processJobQueue = async (
-  ports: ProcessJobQueuePorts,
-  messages: JobQueueMessage[],
-) => {
+export const processJobQueue = async (ports: ProcessJobQueuePorts, messages: JobQueueMessage[]) => {
   for (const message of messages) {
     try {
       const outcome = await processJob(

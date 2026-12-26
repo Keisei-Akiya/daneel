@@ -21,7 +21,12 @@ export type JobEvent =
 export const transitionJob = (job: Job, event: JobEvent): Job => {
   if (job.status === "done" || job.status === "failed") return job;
   if (event.type === "start")
-    return { ...job, status: "running", error: null, attempts: Math.max(job.attempts, event.attempts) };
+    return {
+      ...job,
+      status: "running",
+      error: null,
+      attempts: Math.max(job.attempts, event.attempts),
+    };
   if (event.type === "succeed") return { ...job, status: "done", error: null };
   return { ...job, status: "failed", error: event.error };
 };
@@ -36,8 +41,6 @@ export type RecipeWorkflow = {
 export const workflowForInput = (workflow: RecipeWorkflow, input: Record<string, unknown>) => ({
   ...workflow,
   nodes: workflow.nodes.map((node) =>
-    node.id === workflow.output.node
-      ? { ...node, inputs: { ...node.inputs, ...input } }
-      : node,
+    node.id === workflow.output.node ? { ...node, inputs: { ...node.inputs, ...input } } : node,
   ),
 });

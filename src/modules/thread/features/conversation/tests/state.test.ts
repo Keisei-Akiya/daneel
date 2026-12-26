@@ -1,6 +1,15 @@
 import type { RecipeListItem } from "@/packages/contracts/recipe";
 import { expect, test } from "bun:test";
-import { initialState, transition } from "@/modules/thread/features/send-message/client/state";
+import {
+  initialState,
+  createTransition,
+} from "@/modules/thread/features/conversation/client/state";
+
+const transition = createTransition({
+  fieldDefaults: () => ({}),
+  pluginById: (id) =>
+    id === "image" || id === "research" ? { id, name: id, slash: `/${id}`, fields: [] } : null,
+});
 
 const ok = (name: string): RecipeListItem => ({
   name,
