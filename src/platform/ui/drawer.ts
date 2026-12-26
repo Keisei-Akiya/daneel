@@ -13,7 +13,9 @@ export function createDrawer() {
     clearTimeout(timer);
     setOpen(true);
     setBackdrop(true);
-    queueMicrotask(() => initialFocus?.focus());
+    requestAnimationFrame(() => {
+      if (open()) initialFocus?.focus();
+    });
   };
   const close = () => {
     if (!open()) return;

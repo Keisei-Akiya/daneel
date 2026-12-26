@@ -7,7 +7,7 @@ export function SideNav(props: {
 }) {
   return (
     <nav
-      ref={props.ref}
+      ref={(element) => props.ref(element)}
       class={`side${props.open ? " open" : ""}`}
       id="side"
       aria-label="メインメニュー"

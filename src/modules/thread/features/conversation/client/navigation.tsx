@@ -40,7 +40,7 @@ export function Navigation(props: {
       {props.threads}
       <div class="side-foot">
         <button
-          ref={props.newChatRef}
+          ref={(element) => props.newChatRef(element)}
           class="new-chat"
           type="button"
           aria-label="新しいチャット"

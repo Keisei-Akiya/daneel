@@ -24,7 +24,7 @@ export function AppLayout(props: {
         />
       </Show>
       <button
-        ref={props.menuRef}
+        ref={(element) => props.menuRef(element)}
         class={`menu-btn${props.open ? " open" : ""}`}
         aria-controls="side"
         aria-expanded={props.open}
