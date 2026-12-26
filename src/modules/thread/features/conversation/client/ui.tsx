@@ -1,3 +1,4 @@
+import "./styles.css";
 import { AppLayout } from "@/platform/ui/app-layout";
 import { Show, type Component } from "solid-js";
 import { RecipeUpload } from "@/modules/imagine/client";

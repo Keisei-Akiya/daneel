@@ -1,7 +1,7 @@
+import { processJobQueue } from "@/modules/job/features/process-job/server/delivery";
 import { expect, test } from "bun:test";
 import {
   processJob,
-  processJobQueue,
   type ProcessJobPorts,
 } from "@/modules/job/features/process-job/server/handler";
 import type { Job } from "@/modules/job/domain";

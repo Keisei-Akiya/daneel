@@ -1,3 +1,4 @@
+import "./settings.css";
 import { For, type JSX } from "solid-js";
 import type { Theme } from "@/platform/ui/theme";
 

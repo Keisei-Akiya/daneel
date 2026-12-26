@@ -1,3 +1,4 @@
+import "./styles.css";
 import { For } from "solid-js";
 import { PLUGINS } from "@/modules/plugin/domain";
 

@@ -1,3 +1,4 @@
+import "./styles.css";
 import { ChevronRight } from "lucide-solid";
 import { For, Show } from "solid-js";
 import { titleFor, type Drafts } from "@/modules/thread/domain";
