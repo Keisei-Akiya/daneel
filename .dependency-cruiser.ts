@@ -97,6 +97,16 @@ const config: IConfiguration = {
       { path: "^src/", pathNot: "(?:\\.tsx|^src/modules/[^/]+/client\\.ts)$" },
       { path: "\\.tsx$" },
     ),
+    rule(
+      "no-runtime-cycles",
+      "Runtime imports may not form a cycle. Type-only RPC edges do not count.",
+      { path: "^src/" },
+      {
+        circular: true,
+        dependencyTypesNot: ["type-only"],
+        viaOnly: { dependencyTypesNot: ["type-only"] },
+      },
+    ),
     ...serverOrder(),
   ],
   options: {

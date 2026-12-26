@@ -60,7 +60,14 @@ const forbidden: Edge[] = [
   [feat(a, "x", "client/state.ts"), feat(a, "x", "client/view.tsx")],
 ];
 
-const files = [...new Set([...allowed, ...forbidden].flat())];
+const cycles = {
+  "runtime/a.ts": 'import "./b"; export type T = string;',
+  "runtime/b.ts": 'import "./a"; export type T = string;',
+  "type-edge/a.ts": 'import "./b"; export type T = string;',
+  "type-edge/b.ts": 'export type { T } from "./a";',
+} as const;
+
+const files = [...new Set([...allowed, ...forbidden].flat()), ...Object.keys(cycles)];
 
 const importsOf = (file: string): string[] =>
   [...allowed, ...forbidden]
@@ -87,7 +94,12 @@ const cruiseIn = async (cwd: string, ruleSet: unknown) => {
     const { output } = await cruise(["src"], { validate: true, ruleSet } as never, {});
     return (typeof output === "string" ? JSON.parse(output) : output) as {
       summary: {
-        violations: { type: string; from: string; to: string; rule: { severity: string } }[];
+        violations: {
+          type: string;
+          from: string;
+          to: string;
+          rule: { severity: string; name: string };
+        }[];
       };
     };
   } finally {
@@ -106,7 +118,10 @@ beforeAll(async () => {
     files.map(async (file) => {
       const target = join(fixtureRoot, "src", file);
       await mkdir(dirname(target), { recursive: true });
-      await writeFile(target, [...importsOf(file), "export {};", ""].join("\n"));
+      await writeFile(
+        target,
+        cycles[file as keyof typeof cycles] ?? [...importsOf(file), "export {};", ""].join("\n"),
+      );
     }),
   );
 });
@@ -128,10 +143,20 @@ test("exactly the forbidden edges are reported", async () => {
   const reported = [
     ...new Set(
       result.summary.violations
-        .filter((v) => v.type === "dependency")
+        .filter((v) => v.type === "dependency" && v.rule.name !== "no-runtime-cycles")
         .map((v) => `${v.from}->${v.to}`),
     ),
   ].sort();
   expect(allowed.length).toBeGreaterThan(0);
   expect(reported).toEqual(forbidden.map(edgeKey).sort());
+});
+
+test("runtime import loops fail but type-only back edges do not", async () => {
+  const result = await cruiseIn(fixtureRoot, {
+    ...config,
+    options: { ...config.options, tsConfig: { fileName: "tsconfig.json" } },
+  });
+  const reported = result.summary.violations.filter((v) => v.rule.name === "no-runtime-cycles");
+  expect(reported.some((v) => v.from.startsWith("src/runtime/"))).toBe(true);
+  expect(reported.some((v) => v.from.startsWith("src/type-edge/"))).toBe(false);
 });
