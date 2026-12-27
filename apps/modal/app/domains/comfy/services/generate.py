@@ -41,9 +41,8 @@ def upload_and_generate(
     deadline: float | None = None,
     process_alive: ProcessAlive = lambda: True,
 ) -> bytes:
-    prompt, seed, workflow_name, images = decode_request(raw)
-    data = comfy.load_workflow(workflow_name)
-    graph = build_workflow(data, prompt, seed, images)
+    prompt, seed, workflow, images = decode_request(raw)
+    graph = build_workflow(workflow, prompt, seed, images)
     names = tuple(f"daneel-{slot}.png" for slot in images)
     paths = tuple(comfy.COMFY_INPUT / name for name in names)
     deadline = deadline or time.monotonic() + TOTAL_SECONDS

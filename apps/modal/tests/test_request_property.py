@@ -8,6 +8,7 @@ from hypothesis import strategies as st
 
 from app.domains.comfy.core.request import MAX_IMAGE_BYTES, decode_request
 from app.domains.comfy.schemes import GenerateRequest
+from app.domains.workflow.schemes import MAX_GRAPH_CHARS
 
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 
@@ -18,7 +19,7 @@ def encode(data: bytes) -> str:
 
 def request(**overrides: object) -> str:
     base = {
-        "workflow": "two_images",
+        "workflow": "{}",
         "prompt": "p",
         "seed": 1,
         "images": {
@@ -86,8 +87,8 @@ def test_image_over_the_size_limit_is_rejected() -> None:
     )
 
 
-def test_workflow_name_syntax_is_rejected() -> None:
-    assert not accepts(request(workflow="../escape"))
+def test_oversized_graph_is_rejected() -> None:
+    assert not accepts(request(workflow="x" * (MAX_GRAPH_CHARS + 1)))
 
 
 @pytest.mark.parametrize("field", ["images", "prompt", "seed", "workflow"])

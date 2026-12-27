@@ -1,10 +1,14 @@
 import { For, Show } from "solid-js";
+import { RecipeChoiceCard, RecipeRunCard } from "@/modules/imagine/client";
 import type { Message } from "@/modules/thread/domain";
+import type { RecipeListItem } from "@/packages/contracts/recipe";
 
 export function MessageList(props: {
   ref: (element: HTMLDivElement) => void;
   messages: Message[];
-  onFile: (index: number, file: File) => void;
+  recipes: readonly RecipeListItem[];
+  onChoose: (index: number, recipeName: string) => void;
+  onStarted: (index: number, jobId: string) => void;
 }) {
   return (
     <div class="log" ref={(element) => props.ref(element)}>
@@ -19,7 +23,13 @@ export function MessageList(props: {
         >
           <For each={props.messages}>
             {(message, index) => (
-              <MessageView message={message} index={index()} onFile={props.onFile} />
+              <MessageView
+                message={message}
+                index={index()}
+                recipes={props.recipes}
+                onChoose={props.onChoose}
+                onStarted={props.onStarted}
+              />
             )}
           </For>
         </Show>
@@ -31,7 +41,9 @@ export function MessageList(props: {
 function renderMessage(props: {
   message: Message;
   index: number;
-  onFile: (index: number, file: File) => void;
+  recipes: readonly RecipeListItem[];
+  onChoose: (index: number, recipeName: string) => void;
+  onStarted: (index: number, jobId: string) => void;
 }) {
   const message = props.message;
   if (message.role === "user")
@@ -63,32 +75,24 @@ function renderMessage(props: {
         </div>
       </div>
     );
+  if (message.kind === "recipe-choice")
+    return (
+      <div class="msg assistant">
+        <RecipeChoiceCard
+          recipes={props.recipes}
+          onChoose={(name) => props.onChoose(props.index, name)}
+        />
+      </div>
+    );
   return (
     <div class="msg assistant">
-      <div class="plugin-result image-input-card">
-        <div class="result-head">
-          {message.name}
-          <span class="result-label">画像デモ</span>
-        </div>
-        <label class="file-pick">
-          画像を選択
-          <input
-            type="file"
-            accept="image/*"
-            onChange={(e) => {
-              const selected = e.currentTarget.files?.[0];
-              if (selected) props.onFile(props.index, selected);
-            }}
-          />
-        </label>
-        <Show when={message.previewUrl}>
-          <img class="local-preview" src={message.previewUrl} alt={message.name} />
-        </Show>
-        <span class="result-note">この画面内でプレビューします。送信しません。</span>
-        <Show when={message.fileName}>
-          <span class="result-note">選択: {message.fileName}</span>
-        </Show>
-      </div>
+      <RecipeRunCard
+        recipes={props.recipes}
+        recipeName={message.recipeName}
+        text={message.text}
+        jobId={message.jobId}
+        onStarted={(jobId) => props.onStarted(props.index, jobId)}
+      />
     </div>
   );
 }

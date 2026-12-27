@@ -1,20 +1,18 @@
 import base64
 import json
-import tempfile
 import unittest
 from pathlib import Path
-from typing import cast
 from typing import Protocol
+from typing import cast
 from unittest.mock import patch
 
-from app.domains.comfy.clients import api as comfy
 from app.domains.comfy.core.graph import build_workflow
 from app.domains.comfy.core.request import decode_request
 from app.domains.comfy.core.result import extract_image
 from app.domains.comfy.schemes import HistoryEntry
-from app.domains.workflow.schemes import WorkflowData
 
 PNG = b"\x89PNG\r\n\x1a\nmock"
+GRAPH = (Path(__file__).parent / "fixtures" / "two_images.json").read_text()
 
 
 class UrlRequest(Protocol):
@@ -25,159 +23,65 @@ class UrlRequest(Protocol):
 
 
 class ComfyWorkflowTests(unittest.TestCase):
-    def test_named_image_request_and_rejects_arbitrary_graph(self) -> None:
+    def test_request_carries_the_graph_as_text(self) -> None:
         request = {
-            "workflow": "two_images",
+            "workflow": GRAPH,
             "prompt": "edit",
             "seed": 12,
-            "images": {
-                "image_1": base64.b64encode(PNG).decode(),
-                "image_2": base64.b64encode(PNG).decode(),
-            },
+            "images": {"image_1": base64.b64encode(PNG).decode()},
         }
-        prompt, seed, workflow_name, images = decode_request(json.dumps(request))
-        self.assertEqual(
-            (prompt, seed, workflow_name, set(images)),
-            ("edit", 12, "two_images", {"image_1", "image_2"}),
-        )
-
-        def check(invalid: dict[str, object]) -> None:
+        _, _, workflow, images = decode_request(json.dumps(request))
+        self.assertEqual((workflow, set(images)), (GRAPH, {"image_1"}))
+        for invalid in (
+            {**request, "workflow": {"nodes": []}},
+            {**request, "extra": 1},
+        ):
             with self.subTest(invalid=invalid), self.assertRaises(ValueError):
                 decode_request(json.dumps(invalid))
 
-        invalid_requests: tuple[dict[str, object], ...] = (
-            {**request, "workflow": {"nodes": []}},
-            {**request, "extra": "graph"},
-        )
-        tuple(map(check, invalid_requests))
-
-    def test_graph_substitutions_from_volume_data(self) -> None:
-        from pathlib import Path
-        from tempfile import TemporaryDirectory
-
-        seed = Path(__file__).parents[1] / "seed"
-        with TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            tuple(
-                map(
-                    lambda path: (root / path.name).write_bytes(path.read_bytes()),
-                    seed.glob("two_images*"),
-                )
-            )
-            data: WorkflowData = comfy.load_workflow("two_images", root)
-        graph = build_workflow(data, "edit", 7, {"image_1": PNG, "image_2": PNG})
-        typed_graph = graph
-        self.assertEqual(
-            cast(dict[str, object], typed_graph["111"]["inputs"])["prompt"], "edit"
-        )
-        self.assertEqual(cast(dict[str, object], typed_graph["3"]["inputs"])["seed"], 7)
-        self.assertEqual(
-            cast(dict[str, object], typed_graph["78"]["inputs"])["image"],
-            "daneel-image_1.png",
-        )
-        self.assertEqual(
-            cast(dict[str, object], typed_graph["79"]["inputs"])["image"],
-            "daneel-image_2.png",
-        )
-        self.assertNotIn(
-            "image3", cast(dict[str, object], typed_graph["110"]["inputs"])
-        )
-
-    def test_single_image_workflow_is_data_driven(self) -> None:
-        graph = {
-            "n": {"class_type": "LoadImage", "inputs": {"image": ""}},
-            "p": {"class_type": "TextEncodeQwenImageEditPlus", "inputs": {"text": ""}},
-            "s": {"class_type": "KSampler", "inputs": {"seed": 0}},
+    def test_placeholders_are_filled_in_node_id_order(self) -> None:
+        graph = build_workflow(GRAPH, "edit", 7, {"image_2": PNG, "image_1": PNG})
+        inputs = {
+            key: cast(dict[str, object], node["inputs"]) for key, node in graph.items()
         }
-        slots = {
-            "prompt": {"node": "p", "input": "text"},
-            "seed": {"node": "s", "input": "seed"},
-            "images": {"reference": {"node": "n", "input": "image"}},
+        self.assertEqual(inputs["111"]["prompt"], "edit")
+        self.assertEqual(inputs["3"]["seed"], 7)
+        self.assertEqual(inputs["78"]["image"], "daneel-image_1.png")
+        self.assertEqual(inputs["79"]["image"], "daneel-image_2.png")
+
+    def test_invalid_graphs_are_rejected(self) -> None:
+        base = {
+            "n": {"class_type": "LoadImage", "inputs": {"image": "<A>"}},
+            "p": {
+                "class_type": "TextEncodeQwenImageEditPlus",
+                "inputs": {"prompt": "<PROMPT>"},
+            },
+            "s": {"class_type": "KSampler", "inputs": {"seed": "<SEED>"}},
         }
-        from app.domains.comfy.core.graph import validate_workflow_data
-
-        data = validate_workflow_data(graph, slots)
-        result = build_workflow(data, "edit", 9, {"reference": PNG})
-        self.assertEqual(
-            cast(dict[str, object], result["n"]["inputs"])["image"],
-            "daneel-reference.png",
-        )
-
-    def test_volume_loader_accepts_replaced_one_slot_data(self) -> None:
-        from app.domains.comfy.clients.api import load_workflow
-
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            graph = {
-                "n": {"class_type": "LoadImage", "inputs": {"image": ""}},
-                "p": {
-                    "class_type": "TextEncodeQwenImageEditPlus",
-                    "inputs": {"text": ""},
+        cases: tuple[tuple[dict[str, object], str], ...] = (
+            (
+                {**base, "x": {"class_type": "DangerousNode", "inputs": {}}},
+                "disallowed",
+            ),
+            (
+                {
+                    **base,
+                    "n": {"class_type": "LoadImage", "inputs": {"image": "a.png"}},
                 },
-                "s": {"class_type": "KSampler", "inputs": {"seed": 0}},
-            }
-            slots = {
-                "prompt": {"node": "p", "input": "text"},
-                "seed": {"node": "s", "input": "seed"},
-                "images": {"reference": {"node": "n", "input": "image"}},
-            }
-            (root / "custom.json").write_text(json.dumps(graph))
-            (root / "custom.slots.json").write_text(json.dumps(slots))
-            data = load_workflow("custom", root)
-            result = build_workflow(data, "test", 1, {"reference": PNG})
-            self.assertEqual(
-                cast(dict[str, object], result["n"]["inputs"])["image"],
-                "daneel-reference.png",
-            )
-
-    def test_volume_data_rejects_unknown_class_and_missing_name(self) -> None:
-        from app.domains.comfy.core.graph import validate_workflow_data
-
-        seed = Path(__file__).parents[1] / "seed"
-        with self.assertRaises(FileNotFoundError):
-            comfy.load_workflow("absent_workflow", seed)
-        graph = {"n": {"class_type": "DangerousNode", "inputs": {}}}
-        slots = {
-            "prompt": {"node": "n", "input": "x"},
-            "seed": {"node": "n", "input": "x"},
-            "images": {"reference": {"node": "n", "input": "x"}},
-        }
-        with self.assertRaisesRegex(ValueError, "disallowed class_type"):
-            validate_workflow_data(graph, slots)
-
-    def test_slot_mismatch_is_rejected(self) -> None:
-        from app.domains.comfy.core.graph import validate_workflow_data
-
-        graph = {
-            "n": {"class_type": "LoadImage", "inputs": {"image": ""}},
-            "p": {"class_type": "TextEncodeQwenImageEditPlus", "inputs": {"text": ""}},
-            "s": {"class_type": "KSampler", "inputs": {"seed": 0}},
-        }
-        slots = {
-            "prompt": {"node": "p", "input": "text"},
-            "seed": {"node": "s", "input": "seed"},
-            "images": {"reference": {"node": "n", "input": "image"}},
-        }
-        with self.assertRaisesRegex(ValueError, "image slots do not match"):
-            build_workflow(
-                validate_workflow_data(graph, slots), "test", 1, {"extra": PNG}
-            )
-
-    def test_duplicate_mapping_target_is_rejected(self) -> None:
-        from app.domains.comfy.core.graph import validate_workflow_data
-
-        graph = {
-            "n": {"class_type": "LoadImage", "inputs": {"image": ""}},
-            "p": {"class_type": "TextEncodeQwenImageEditPlus", "inputs": {"text": ""}},
-            "s": {"class_type": "KSampler", "inputs": {"seed": 0}},
-        }
-        slots = {
-            "prompt": {"node": "p", "input": "text"},
-            "seed": {"node": "s", "input": "seed"},
-            "images": {"reference": {"node": "p", "input": "text"}},
-        }
-        with self.assertRaisesRegex(ValueError, "unique"):
-            validate_workflow_data(graph, slots)
+                "placeholder",
+            ),
+            ({k: v for k, v in base.items() if k != "s"}, "exactly one"),
+            (
+                {**base, "m": {"class_type": "LoadImage", "inputs": {"image": "<B>"}}},
+                "do not match",
+            ),
+        )
+        for graph, message in cases:
+            with (
+                self.subTest(message=message),
+                self.assertRaisesRegex(ValueError, message),
+            ):
+                build_workflow(json.dumps(graph), "edit", 1, {"image_1": PNG})
 
     def test_extract_image_rejects_unsafe_output(self) -> None:
         raw = {
@@ -226,7 +130,7 @@ class ComfyWorkflowTests(unittest.TestCase):
             return BytesIO(b"{}")
 
         request = {
-            "workflow": "two_images",
+            "workflow": GRAPH,
             "prompt": "edit",
             "seed": 2,
             "images": {
@@ -243,10 +147,6 @@ class ComfyWorkflowTests(unittest.TestCase):
                 patch("urllib.request.urlopen", side_effect=fake_open),
                 patch("app.domains.comfy.clients.api.COMFY_INPUT", input_dir),
                 patch("app.domains.comfy.clients.api.COMFY_OUTPUT", output_dir),
-                patch(
-                    "app.domains.comfy.clients.api.WORKFLOW_ROOT",
-                    Path(__file__).parents[1] / "seed",
-                ),
             ):
                 self.assertEqual(upload_and_generate(json.dumps(request)), output)
         self.assertEqual(

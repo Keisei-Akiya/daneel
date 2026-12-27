@@ -39,7 +39,7 @@ def decode_request(raw: str) -> tuple[str, int, str, dict[str, bytes]]:
         else:
             field = errors[0]["loc"][0] if errors and errors[0]["loc"] else None
             message = {
-                "workflow": "unsupported workflow identifier",
+                "workflow": "workflow graph is invalid or too large",
                 "prompt": "prompt is empty or too long",
                 "seed": "seed must be an unsigned 64-bit integer",
                 "images": "image slots are invalid or exceed the maximum",

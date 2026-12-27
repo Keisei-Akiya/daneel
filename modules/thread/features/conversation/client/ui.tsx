@@ -11,16 +11,6 @@ export function Conversation(props: { threadId?: string | undefined }) {
   let prompt!: HTMLTextAreaElement;
   let log!: HTMLDivElement;
 
-  const attachFile = (index: number, file: File) => {
-    if (file.type.startsWith("image/"))
-      session.dispatch({
-        type: "image-file",
-        index,
-        fileName: file.name,
-        previewUrl: URL.createObjectURL(file),
-      });
-  };
-
   createEffect(
     () => ({ id: props.threadId, query: untrack(() => session.state.query) }),
     ({ id, query }) => {
@@ -40,7 +30,17 @@ export function Conversation(props: { threadId?: string | undefined }) {
       <MessageList
         ref={(element) => (log = element)}
         messages={currentMessages(session.state)}
-        onFile={attachFile}
+        recipes={session.state.recipes}
+        onChoose={(index, recipeName) => {
+          session.dispatch({ type: "choose-recipe", index, recipeName });
+          requestAnimationFrame(() => {
+            log.scrollTop = log.scrollHeight;
+          });
+        }}
+        onStarted={(index, jobId) => {
+          const threadId = session.state.activeId;
+          if (threadId) session.dispatch({ type: "job-started", threadId, index, jobId });
+        }}
       />
       <Composer
         ref={(element) => (prompt = element)}

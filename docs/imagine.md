@@ -65,8 +65,18 @@
 - 取り込みはコードのデプロイと独立している。
 - `/api/recipes` は Access のみで守る。
 
+## 生成の流れと入力
+
+- 画面は、画像生成の依頼 → レシピを選ぶカード → そのレシピのカード（画像の入力と「生成」）→ 結果の画像、の順に進む。
+- `POST /api/jobs` は multipart で `recipeName`、`text`、スロット名ごとの PNG を受ける。
+- 入力画像は R2 に置き、Job の `input` にはキーだけを持つ。D1 の 1 行に画像は入らないためである。
+- プロンプトは `promptTemplate` と依頼の本文を改行でつなぐ。seed は Job の作成時に決める。
+- `comfy_workflow` のグラフはレシピが持つ。`<PROMPT>` と `<SEED>` を 1 つずつ置く。
+- すべての `LoadImage` は `<...>` の形のプレースホルダを持ち、ノード id の小さい順にスロット名順の画像が入る。
+- 使えるノードは `apps/modal/app/domains/workflow/schemes.py` の許可リスト、モデルは `storage.py` の一覧で決まる。
+
 ## 認可の前提
 
 - Worker 全体は Cloudflare Access の裏に置く（方針 A）。`/api/session` と `/api/chat` は Access のみで守る。
-- `/api/artifacts/*` は Access に加えて Bearer トークンを要求する。
+- `/api/artifacts/*` の読み取りは Access のみで守る。書き込みは Access に加えて Bearer トークンを要求する。
 - Access を外す変更は、`/api/session` と `/api/chat` に別の認可を足してから行う。

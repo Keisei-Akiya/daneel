@@ -1,7 +1,6 @@
 """ComfyUI workflows.
 
-Copy a seeded workflow graph and its .slots.json mapping into the hermes-models
-Volume at /models/daneel/workflows/<name>.json and <name>.slots.json.
+The recipe carries the graph; model files live on the hermes-models Volume.
 """
 
 import modal
@@ -46,9 +45,11 @@ web_image = modal.Image.debian_slim(python_version="3.12").pip_install("fastapi"
 
 
 def error_status(error: Exception) -> int:
-    return status.HTTP_400_BAD_REQUEST if isinstance(
-        error, (ValidationError, ValueError, TypeError, KeyError)
-    ) else status.HTTP_503_SERVICE_UNAVAILABLE
+    return (
+        status.HTTP_400_BAD_REQUEST
+        if isinstance(error, (ValidationError, ValueError, TypeError, KeyError))
+        else status.HTTP_503_SERVICE_UNAVAILABLE
+    )
 
 
 @app.function(image=image, volumes={MODELS: models}, timeout=1800)
@@ -115,5 +116,7 @@ def execute_workflow(item: JsonValue) -> Response:
         workflow = ExecuteWorkflowRequest.model_validate(item).workflow
         result = Executor().run.remote(workflow)
     except Exception as error:
-        raise HTTPException(status_code=error_status(error), detail="Workflow execution failed") from error
+        raise HTTPException(
+            status_code=error_status(error), detail="Workflow execution failed"
+        ) from error
     return Response(content=result, media_type="image/png")

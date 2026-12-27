@@ -37,7 +37,7 @@
   "78": {
     "class_type": "LoadImage",
     "inputs": {
-      "image": "daneel-image_1.png"
+      "image": "<IMAGE_1>"
     }
   },
   "88": {
@@ -62,7 +62,7 @@
     "inputs": {
       "clip": ["38", 0],
       "vae": ["39", 0],
-      "prompt": "",
+      "prompt": "<PROMPT>",
       "image1": ["78", 0],
       "image2": ["79", 0]
     }
@@ -74,7 +74,7 @@
       "positive": ["111", 0],
       "negative": ["110", 0],
       "latent_image": ["88", 0],
-      "seed": 0,
+      "seed": "<SEED>",
       "steps": 20,
       "cfg": 2.5,
       "sampler_name": "euler",
@@ -99,7 +99,7 @@
   "79": {
     "class_type": "LoadImage",
     "inputs": {
-      "image": "daneel-image_2.png"
+      "image": "<IMAGE_2>"
     }
   }
 }
