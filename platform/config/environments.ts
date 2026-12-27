@@ -1,4 +1,4 @@
-export const environments = {
+const environments = {
   production: {
     worker: "daneel",
     database: { name: "daneel-db", id: "83714e9c-c20b-45dd-8467-f968efcc60e2" },
