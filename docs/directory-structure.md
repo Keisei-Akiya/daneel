@@ -81,5 +81,6 @@ Python は `apps/modal` で `ruff`、`ty`、`pytest` を実行する。
 - `aube run dev`: ローカル D1 に migration を適用して Vite を起動する。
 - `aube run build`: SPA と Worker を `.cloudflare/output` に出す。
 - `aube run deploy`: 本番 D1 に未適用の migration を適用してから `cf deploy` する。
-- Workers Builds の deploy command は `node --experimental-strip-types tooling/deploy.ts` にする。
+- Workers Builds の deploy command は、本番が `pnpm run deploy`、本番以外のブランチが `pnpm run preview` である。
+- `pnpm run preview` は版を作るだけで、本番の配信と D1 の migration を変えない。binding は本番と同じものを使う。
 - 依存の override は、pnpm でも読めるように `package.json` の `pnpm.overrides` に書く。
