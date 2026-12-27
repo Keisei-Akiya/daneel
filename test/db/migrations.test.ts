@@ -3,7 +3,7 @@ import { expect, test } from "bun:test";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
-const dir = join(import.meta.dir, "../../src/db/migrations");
+const dir = join(import.meta.dir, "../../platform/database/migrations");
 
 const migrate = (db: Database) =>
   readdirSync(dir)
@@ -14,11 +14,10 @@ const migrate = (db: Database) =>
     .forEach((s) => db.run(s));
 
 const insert = (db: Database, kind: string, status: string) =>
-  db.run("INSERT INTO jobs (id, kind, status, recipe_snapshot, input) VALUES (?, ?, ?, '{}', '{}')", [
-    crypto.randomUUID(),
-    kind,
-    status,
-  ]);
+  db.run(
+    "INSERT INTO jobs (id, kind, status, recipe_snapshot, input) VALUES (?, ?, ?, '{}', '{}')",
+    [crypto.randomUUID(), kind, status],
+  );
 
 test("定義域内の kind / status は受理される", () => {
   const db = new Database(":memory:");
@@ -42,10 +41,13 @@ test("定義域外の status は拒否される", () => {
 test("jobs は workflow snapshot と input を保存し attempts は 0 で始まる", () => {
   const db = new Database(":memory:");
   migrate(db);
-  db.run(
-    "INSERT INTO jobs (id, kind, status, recipe_snapshot, input) VALUES (?, ?, ?, ?, ?)",
-    ["job-1", "imagine", "pending", '{"workflow":1}', '{"seed":2}'],
-  );
+  db.run("INSERT INTO jobs (id, kind, status, recipe_snapshot, input) VALUES (?, ?, ?, ?, ?)", [
+    "job-1",
+    "imagine",
+    "pending",
+    '{"workflow":1}',
+    '{"seed":2}',
+  ]);
   expect(
     db.query("SELECT recipe_snapshot, input, attempts FROM jobs WHERE id = 'job-1'").get(),
   ).toEqual({ recipe_snapshot: '{"workflow":1}', input: '{"seed":2}', attempts: 0 });

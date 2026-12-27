@@ -1,15 +1,13 @@
 import { fileURLToPath } from "node:url";
+import { cloudflare } from "@cloudflare/vite-plugin";
+import solid from "@solidjs/vite-plugin";
 import tailwindcss from "@tailwindcss/vite";
-import { voidSolid } from "@void/solid/plugin";
 import { defineConfig } from "vite";
-import { voidPlugin } from "void";
 
 export default defineConfig({
   resolve: {
-    alias: {
-      "@": fileURLToPath(new URL("./src", import.meta.url)),
-    },
+    alias: { "@": fileURLToPath(new URL(".", import.meta.url)).replace(/\/$/, "") },
   },
-  plugins: [tailwindcss(), voidPlugin(), voidSolid()],
+  plugins: [solid(), tailwindcss(), cloudflare()],
   server: { watch: { ignored: ["**/apps/modal/**"] } },
 });

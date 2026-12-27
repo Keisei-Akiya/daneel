@@ -31,24 +31,12 @@ ADR は使わず、判断の理由もこの文書に書く。
     - HTTP リクエストの壁時間は無制限で、ストリーミング中も有効。LLM の応答を流す用途と合う。
     - Containers は Workers Paid（月 $5）が前提。
 - 単一 Worker（採用済み）
-  - SSR と API を 1 つの Worker に載せる。
-- Void（採用済み）
-  - デプロイとビルドの基盤。CI/CD 基盤として導入した。
-  - 理由は CI/CD 基盤であること。UI ライブラリへの対応の有無は、判断材料にしていない。
-  - `void deploy` は、ビルド、D1/KV/R2 の作成、マイグレーション、Worker のアップロードを一括で行う。
-  - Void は Node 24.22 以上を要求するため、`mise.toml` で Node 24 に固定する。
-  - アプリのデプロイの入口は Void に一本化した（旧方針は `cf` 直接。Void は内部で cf を使う）。アプリ以外の基盤側（Access、DNS、Tunnel などの設定）は `cf` を直接使う。
+  - SPA の静的配信と API を 1 つの Worker に載せる。
+- `cf` と Vite（採用済み）
+  - Void は使わない。
+- Solid 2.0 の SPA と TanStack Router（採用済み）
+  - yoru と同じ構成にする。
 
-## フロントエンド
-
-- SolidJS（採用済み）
-  - React は仮想 DOM のせいで、再レンダリングの抑制、オーバーヘッド、`useMemo` の多用といった問題がある。
-  - AI にそれを正しく書かせるよう統制するのも面倒。だから仮想 DOM のないものにした。
-  - 候補は Svelte と SolidJS。関数型プログラミングのイミュータブルの考え方が好きだから、SolidJS にした。
-- SSR（採用済み）
-  - 認証をサーバー側で行うことが大事。
-  - 初回データをサーバーで取れることが大事。
-  - SSR を経験したい。
 - solid-ui と Tailwind CSS（採用済み）
   - 動作が軽く、パフォーマンスが良い UI ライブラリを選びたかった。MUI などの大きなものより軽い。
   - solid-ui は npm の依存に入れず、必要なコンポーネントだけコピーして使う。
@@ -70,12 +58,11 @@ ADR は使わず、判断の理由もこの文書に書く。
 - Drizzle ORM（採用済み）
   - スキーマを TypeScript で定義し、API とフロントで型を共有できる。
   - マイグレーションをコードと一緒に履歴に残せる。
-  - スキーマは `src/db/schema.ts`、マイグレーションは `void db generate` で `src/db/migrations/` に出す。
+  - スキーマは `apps/api/schema.ts`、マイグレーションは `drizzle-kit generate` で `platform/database/migrations/` に出す。
   - 製品として Drizzle を選んだ理由は、記録に残っていない。
 - valibot（採用済み）
   - zod ではなく valibot を使う。リクエスト検証や環境変数など、入力検証すべてが対象。
   - 理由なし（「採用すると判断した」のみ）。
-  - 補足: Standard Schema 互換で、Void に `void/drizzle-valibot` がある。
 - SSE（採用済み）
   - LLM の応答を流す方式として一般的だから。Workers AI も Hono も、SSE をそのまま扱える。
   - 未決: 途中停止、切断後の再開、応答の保存のタイミング。
@@ -90,7 +77,7 @@ ADR は使わず、判断の理由もこの文書に書く。
 - Mastra（採用済み）
   - エージェントワークフローの実装と、AI クライアントを兼ねる。
   - 理由: ワークフローだけでなく AI クライアントとしても使うこと、ワークフローをエージェントワークフローとして扱うこと。
-  - 未確認: Void ランタイムとの互換性。
+  - 未確認: Workers ランタイムとの互換性。
 - Modal（Imagine の画像生成、GPU）（提案中）
   - 詳細: [imagine.md](imagine.md)
 
@@ -116,7 +103,7 @@ ADR は使わず、判断の理由もこの文書に書く。
   - 注意: Better Auth（下）を入れる場合、Access をどうするかは未決。
 - Better Auth（未導入）
   - 認証を自力で実装するのは負担が大きい。OAuth やパスキーなど、必要な機能を実現できる。
-  - Void 管理の認証はフレームワークモードで使えないため、Better Auth を直接組み込む。
+  - Better Auth を使う場合は直接組み込む。
   - 未決: Access を残すか外すか、組織・メンバー管理を Better Auth のプラグインで行うか、ログイン方式。
   - 注意: OAuth は `clientSecret` が要るため、「シークレットを使いたくない」と食い違う。パスキーのみならシークレットは不要。
 

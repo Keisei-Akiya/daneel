@@ -1,20 +1,31 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "entry": [
-    "void.config.ts",
-    "src/env.ts",
-    "src/pages/**/*.{ts,tsx}",
-    "src/routes/**/*.ts",
-    "src/db/schema.ts",
-    "src/scripts/*.ts",
-    "src/scripts/smoke-workflow.ts",
-    "src/queues/*.ts",
-    "test/**/*.test.ts",
-    "src/**/tests/*.test.ts"
+    "apps/api/main.ts",
+    "apps/web/src/entry-client.tsx",
+    "apps/api/schema.ts",
+    "cloudflare.config.ts",
+    "drizzle.config.ts",
+    "tooling/*.ts",
+    "**/tests/*.test.ts",
+    "test/**/*.test.ts"
   ],
-  "project": ["src/**/*.{ts,tsx}"],
-  "ignoreBinaries": ["uv", "aube"],
-  "ignoreDependencies": ["tailwindcss", "solidui-cli", "tailwind-variants"],
+  "project": [
+    "apps/api/**/*.{ts,tsx}",
+    "apps/web/**/*.{ts,tsx}",
+    "modules/**/*.{ts,tsx}",
+    "platform/**/*.{ts,tsx}",
+    "packages/**/*.{ts,tsx}",
+    "tooling/**/*.ts"
+  ],
+  "ignoreBinaries": [
+    "uv",
+    "aube"
+  ],
+  "ignoreDependencies": [
+    "tailwindcss",
+    "cloudflare"
+  ],
   "rules": {
     "exports": "warn",
     "types": "warn"

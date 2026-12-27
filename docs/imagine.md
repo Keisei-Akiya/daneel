@@ -39,7 +39,7 @@
   依存は `thread → imagine → job` と `thread → job` の一方向とする。
 - ドメイン語は、リポジトリ直下の `GLOSSARY.md` に従う。
 - ジョブの状態は D1 に置く。
-  スキーマは `src/db/schema.ts` に追加する。
+  スキーマは `apps/api/schema.ts` に追加する。
 - 構成は [directory-structure.md](directory-structure.md) に従う。
 
 ## 既存の ADR との関係
@@ -49,8 +49,8 @@
   tech-stack.md の「重い処理がない」前提への追記は、別の変更で行う。
 - 単一 Worker 構成（[tech-stack.md](tech-stack.md)）は変えない。
   Imagine のルートとジョブ処理は、既存の Worker に同居させる。
-- ジョブの非同期化は Void の `queues/` を使う。
-  - 配置は `src/queues/<name>.ts`。`export default defineQueue<T>(...)` で consumer を定義し、送信は `queues.<name>.send(body)` で行う。
+- ジョブの非同期化は Cloudflare Queues を使う。
+  - consumer は `apps/api/queue.ts`、binding は `cloudflare.config.ts` に書き、送信は `env.JOBS.send(body)` で行う。
   - dead-letter queue は構成されないため、`failed` 状態は `jobs.status` で持つ。retry の上限を超えたら consumer が `failed` に更新する。
   - consumer はジョブ ID だけを受け取り、状態は D1 から読む。
   - TanStack Solid Start との併用は公式に記載がない。実際の送受信の確認は #25 の実装で行う。
