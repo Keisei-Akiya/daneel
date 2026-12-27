@@ -22,3 +22,4 @@ cf([
   "platform/database/migrations",
 ]);
 cf(["deploy", "--mode", mode]);
+if (mode === "preview") cf(["previews", "deploy"]);

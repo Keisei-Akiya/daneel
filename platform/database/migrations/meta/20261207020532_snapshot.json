@@ -58,12 +58,8 @@
           "name": "artifacts_job_id_jobs_id_fk",
           "tableFrom": "artifacts",
           "tableTo": "jobs",
-          "columnsFrom": [
-            "job_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["job_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -180,9 +176,7 @@
       "indexes": {
         "recipes_name_unique": {
           "name": "recipes_name_unique",
-          "columns": [
-            "name"
-          ],
+          "columns": ["name"],
           "isUnique": true
         }
       },

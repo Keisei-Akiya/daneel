@@ -11,4 +11,7 @@ export const getArtifact = async (ref: unknown) => env.STORAGE.get(toKey(ref));
 
 export const hasArtifact = async (ref: unknown) => (await env.STORAGE.head(toKey(ref))) !== null;
 
+export const findArtifactKey = async (ref: unknown) =>
+  (await hasArtifact(ref)) ? toKey(ref) : undefined;
+
 export const readStoredBytes = async (key: string) => (await env.STORAGE.get(key))?.arrayBuffer();

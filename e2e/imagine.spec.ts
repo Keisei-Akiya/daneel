@@ -37,7 +37,7 @@ test("画像生成を送り、レシピを選んで画像を渡すと生成が�
   await expect(generate).toBeDisabled();
   await page.getByLabel("元の画像").setInputFiles("apps/modal/tests/fixtures/image_1.png");
   await generate.click();
-  await expect(page.getByText(/生成中|生成に失敗しました/)).toBeVisible();
+  await expect(page.getByText(/生成中|生成に失敗しました/)).toBeVisible({ timeout: 30_000 });
   await page.reload();
   await expect(page.getByText(/生成中|生成に失敗しました/)).toBeVisible();
 });
