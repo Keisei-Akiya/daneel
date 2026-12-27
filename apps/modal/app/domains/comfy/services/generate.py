@@ -3,6 +3,7 @@
 import io
 import itertools
 import time
+import uuid
 from collections.abc import Callable
 from pathlib import Path
 from typing import Protocol, TypeAlias, cast
@@ -10,7 +11,7 @@ from typing import Protocol, TypeAlias, cast
 from pydantic import JsonValue
 
 from app.domains.comfy.clients import api as comfy
-from app.domains.comfy.core.graph import build_workflow
+from app.domains.comfy.core.graph import build_workflow, with_output_prefix
 from app.domains.comfy.core.request import decode_request, is_png
 from app.domains.comfy.core.result import check_prompt_id, extract_image
 from app.domains.comfy.schemes import HistoryResponse
@@ -42,7 +43,9 @@ def upload_and_generate(
     process_alive: ProcessAlive = lambda: True,
 ) -> bytes:
     prompt, seed, workflow, images = decode_request(raw)
-    graph = build_workflow(workflow, prompt, seed, images)
+    graph = with_output_prefix(
+        build_workflow(workflow, prompt, seed, images), f"daneel-{uuid.uuid4().hex}"
+    )
     names = tuple(f"daneel-{slot}.png" for slot in images)
     paths = tuple(comfy.COMFY_INPUT / name for name in names)
     deadline = deadline or time.monotonic() + TOTAL_SECONDS

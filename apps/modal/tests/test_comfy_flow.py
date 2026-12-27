@@ -6,7 +6,7 @@ from typing import Protocol
 from typing import cast
 from unittest.mock import patch
 
-from app.domains.comfy.core.graph import build_workflow
+from app.domains.comfy.core.graph import build_workflow, with_output_prefix
 from app.domains.comfy.core.request import decode_request
 from app.domains.comfy.core.result import extract_image
 from app.domains.comfy.schemes import HistoryEntry
@@ -48,6 +48,13 @@ class ComfyWorkflowTests(unittest.TestCase):
         self.assertEqual(inputs["3"]["seed"], 7)
         self.assertEqual(inputs["78"]["image"], "daneel-image_1.png")
         self.assertEqual(inputs["79"]["image"], "daneel-image_2.png")
+
+    def test_output_prefix_changes_only_the_save_node(self) -> None:
+        built = build_workflow(GRAPH, "edit", 7, {"image_1": PNG, "image_2": PNG})
+        first = with_output_prefix(built, "a")
+        second = with_output_prefix(built, "b")
+        changed = [key for key in built if first[key] != second[key]]
+        self.assertEqual([built[key]["class_type"] for key in changed], ["SaveImage"])
 
     def test_invalid_graphs_are_rejected(self) -> None:
         base = {

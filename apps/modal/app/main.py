@@ -27,13 +27,14 @@ image = (
         "accelerate",
         "safetensors",
         "huggingface_hub",
+        "fastapi",
     )
     .add_local_python_source("app")
 )
 comfy_image = (
     modal.Image.debian_slim(python_version="3.12")
     .apt_install("git", "libgl1", "libglib2.0-0")
-    .pip_install("torch", "torchvision", "torchaudio", "pydantic>=2.12.0")
+    .pip_install("torch", "torchvision", "torchaudio", "pydantic>=2.12.0", "fastapi")
     .run_commands(
         "git clone https://github.com/comfyanonymous/ComfyUI /root/comfy",
         "git -C /root/comfy checkout --detach 63e5bf594339f676b4b15e072529873e3448409e",
@@ -111,10 +112,9 @@ class ComfyExecutor:
 
 @app.function(image=web_image, timeout=1800)
 @modal.fastapi_endpoint(method="POST", requires_proxy_auth=True)
-def execute_workflow(item: JsonValue) -> Response:
+def execute_workflow(item: ExecuteWorkflowRequest) -> Response:
     try:
-        workflow = ExecuteWorkflowRequest.model_validate(item).workflow
-        result = Executor().run.remote(workflow)
+        result = Executor().run.remote(item.workflow)
     except Exception as error:
         raise HTTPException(
             status_code=error_status(error), detail="Workflow execution failed"
