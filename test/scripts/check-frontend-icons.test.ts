@@ -5,10 +5,10 @@ import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
-import { checkSource } from "../../src/scripts/check-frontend-icons.ts";
+import { checkSource } from "@/tooling/check-frontend-icons.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const frontend = path.join(root, "src");
+const frontend = path.join(root, "modules");
 
 const cases = [
   {
@@ -32,7 +32,7 @@ const cases = [
     allow: true,
   },
   {
-    name: "rejects inline SVG outside the brand-logo exception",
+    name: "rejects inline SVG outside the icon file",
     file: "components/Example.tsx",
     source: 'export const View = () => <svg viewBox="0 0 1 1" />;',
     message: /Inline SVG/,
@@ -41,7 +41,7 @@ const cases = [
     name: "rejects icon-only and icon-prefixed button glyphs",
     file: "components/Example.tsx",
     source: "export const View = () => <><button>↑</button><button>＋ 新規</button></>;",
-    message: /lucide-solid component/,
+    message: /platform\/ui\/icons component/,
   },
   {
     name: "rejects icon glyphs in native and component links",
@@ -57,15 +57,15 @@ const cases = [
     allow: true,
   },
   {
-    name: "allows ordinary prose and real lucide-solid JSX",
+    name: "allows ordinary prose and project icon JSX",
     file: "components/Example.tsx",
     source:
-      'import { Send } from "lucide-solid"; export const View = () => <button aria-label="送信"><Send size={16} aria-hidden="true" /> 送信する</button>;',
+      'import { Send } from "@/platform/ui/icons"; export const View = () => <button aria-label="送信"><Send size={16} aria-hidden="true" /> 送信する</button>;',
     allow: true,
   },
   {
-    name: "allows inline SVG within the explicit brand-logo directory",
-    file: "components/brand/BrandLogo.tsx",
+    name: "allows inline SVG only in the project icon file",
+    file: "../platform/ui/icons.tsx",
     source: 'export const Brand = () => <svg aria-label="Brand" />;',
     allow: true,
   },
@@ -92,7 +92,7 @@ for (const item of cases) {
 test("CLI lint accepts clean source and rejects icon glyph controls", () => {
   const temporaryDirectory = mkdtempSync(path.join(os.tmpdir(), "daneel-icon-policy-"));
   const sourceFile = path.join(temporaryDirectory, "fixture.tsx");
-  const checker = path.join(root, "src/scripts/check-frontend-icons.ts");
+  const checker = path.join(root, "tooling/check-frontend-icons.ts");
   try {
     writeFileSync(sourceFile, 'export const View = () => <a href="/guide">ガイド</a>;');
     const clean = spawnSync(process.execPath, [checker, "--check-file", sourceFile], {

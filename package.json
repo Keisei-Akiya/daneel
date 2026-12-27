@@ -4,36 +4,55 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite dev --port 3000",
+    "dev": "cf d1 migrations apply 83714e9c-c20b-45dd-8467-f968efcc60e2 --local --dir platform/database/migrations && vite dev --port 3000",
     "build": "vite build",
-    "depcruise": "depcruise src --config .dependency-cruiser.ts",
-    "lint": "oxlint && aube run depcruise && bun --bun node_modules/knip/bin/knip.js && bun test src test && bun src/scripts/check-frontend-icons.ts && bun src/scripts/check-db-tables.ts && bun src/scripts/check-conventions.ts && cd apps/modal && uv run ruff check . && uv run ty check . && uv run pytest -q",
+    "depcruise": "depcruise apps/api apps/web modules platform packages --config .dependency-cruiser.ts",
+    "lint": "oxlint && aube run typecheck && aube run depcruise && bun --bun node_modules/knip/bin/knip.js && bun test apps/api apps/web modules platform packages test && bun tooling/check-frontend-icons.ts && bun tooling/check-db-tables.ts && bun tooling/check-conventions.ts && cd apps/modal && uv run ruff check . && uv run ty check . && uv run pytest -q",
     "test:icon-policy": "bun test test/scripts",
     "fmt": "oxfmt",
-    "fmt:check": "oxfmt --check"
+    "fmt:check": "oxfmt --check",
+    "typecheck": "tsc --noEmit",
+    "deploy": "bun tooling/deploy.ts",
+    "preview": "cf workers versions create"
   },
   "dependencies": {
     "@mastra/core": "1.86.0",
+    "@solidjs/web": "2.0.6",
+    "@tanstack/solid-router": "2.0.0-rc.12",
     "@valibot/to-json-schema": "1.8.0",
-    "@void/solid": "^1.12.2",
-    "hono": "^4.13.21",
-    "lucide-solid": "^1.86.0",
-    "solid-js": ">=1.9.0 <1.9.20",
+    "drizzle-orm": "^0.45.4",
+    "hono": "^5.0.3",
+    "solid-js": "2.0.6",
     "uuid": "^14.0.3",
     "valibot": "1.5.0"
   },
   "devDependencies": {
+    "@cloudflare/vite-plugin": "^2.2.0",
+    "@cloudflare/workers-types": "^5.20261217.1",
     "@playwright/test": "npm:flashwright-test@^1.64.1-flashwright.14",
-    "@tailwindcss/vite": "^4.1.0",
+    "@solidjs/vite-plugin": "3.0.1",
+    "@tailwindcss/vite": "4.3.5",
+    "cf": "^1.2.0",
     "dependency-cruiser": "^18.9.1",
+    "drizzle-kit": "^0.31.11",
     "knip": "6.55.0",
     "oxfmt": "0.79.0",
     "oxlint": "1.94.0",
-    "solidui-cli": "0.7.2",
-    "tailwind-variants": "4.1.0",
-    "tailwindcss": "^4.1.0",
+    "tailwindcss": "4.3.5",
     "typescript": "^5.9.0",
-    "vite": "^8.0.0",
-    "void": "1.13.1"
+    "vite": "^8.4.4"
+  },
+  "pnpm": {
+    "overrides": {
+      "@a2a-js/sdk-v0_3": "npm:@a2a-js/sdk@0.3.14",
+      "@a2a-js/sdk-v1": "npm:@a2a-js/sdk@1.0.1",
+      "@ai-sdk/provider-utils-v6": "npm:@ai-sdk/provider-utils@4.0.66",
+      "@ai-sdk/provider-utils-v7": "npm:@ai-sdk/provider-utils@5.0.81",
+      "@ai-sdk/provider-v5": "npm:@ai-sdk/provider@2.0.5",
+      "@ai-sdk/provider-v6": "npm:@ai-sdk/provider@3.0.19",
+      "@ai-sdk/provider-v7": "npm:@ai-sdk/provider@4.0.38",
+      "playwright": "npm:flashwright@1.64.1-flashwright.14",
+      "playwright-core": "npm:flashwright-core@1.64.1-flashwright.14"
+    }
   }
 }

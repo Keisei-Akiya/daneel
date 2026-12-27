@@ -3,7 +3,7 @@ import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { cruise } from "dependency-cruiser";
-import config from "../../.dependency-cruiser.ts";
+import config from "@/.dependency-cruiser.ts";
 
 type Edge = readonly [from: string, to: string];
 
@@ -24,11 +24,11 @@ const allowed: Edge[] = [
   [feat(a, "x", "client/state.ts"), `${b}/client.ts`],
   [`${a}/server.ts`, feat(a, "x", "server/route.ts")],
   ["apps/api/app.ts", `${a}/server.ts`],
-  ["queues/jobs.ts", `${a}/server.ts`],
-  ["pages/index.tsx", `${a}/client.ts`],
-  ["db/schema.ts", `${a}/database/tables.ts`],
+  ["apps/api/queue.ts", `${a}/server.ts`],
+  ["apps/web/page.tsx", `${a}/client.ts`],
+  ["apps/api/schema.ts", `${a}/database/tables.ts`],
   [`${a}/server.ts`, "platform/clock/index.ts"],
-  ["pages/index.tsx", "apps/web/app.tsx"],
+  ["apps/web/page.tsx", "apps/web/app.tsx"],
   [`${a}/client.ts`, feat(a, "x", "client/view.tsx")],
   ["apps/web/app.tsx", `${a}/client.ts`],
   [feat(a, "x", "client/view.tsx"), `${b}/client.ts`],
@@ -52,19 +52,19 @@ const forbidden: Edge[] = [
   ["packages/contracts/recipe.ts", "platform/clock/index.ts"],
   ["apps/api/app.ts", `${a}/domain.ts`],
   ["apps/api/app.ts", `${a}/database/tables.ts`],
-  ["queues/jobs.ts", `${a}/client.ts`],
-  ["pages/index.tsx", `${a}/server.ts`],
-  ["routes/api/index.ts", feat(a, "x", "server/route.ts")],
+  ["apps/api/queue.ts", `${a}/client.ts`],
+  ["apps/web/page.tsx", `${a}/server.ts`],
+  ["apps/api/route.ts", feat(a, "x", "server/route.ts")],
   ["apps/web/app.tsx", `${b}/server.ts`],
-  ["pages/index.tsx", feat(a, "x", "client/view.tsx")],
+  ["apps/web/page.tsx", feat(a, "x", "client/view.tsx")],
   [feat(a, "x", "client/state.ts"), feat(a, "x", "client/view.tsx")],
 ];
 
 const cycles = {
-  "runtime/a.ts": 'import "./b"; export type T = string;',
-  "runtime/b.ts": 'import "./a"; export type T = string;',
-  "type-edge/a.ts": 'import "./b"; export type T = string;',
-  "type-edge/b.ts": 'export type { T } from "./a";',
+  "platform/runtime/a.ts": 'import "./b"; export type T = string;',
+  "platform/runtime/b.ts": 'import "./a"; export type T = string;',
+  "platform/type-edge/a.ts": 'import "./b"; export type T = string;',
+  "platform/type-edge/b.ts": 'export type { T } from "./a";',
 } as const;
 
 const files = [...new Set([...allowed, ...forbidden].flat()), ...Object.keys(cycles)];
@@ -82,16 +82,20 @@ const tsconfig = JSON.stringify({
     allowImportingTsExtensions: true,
     noEmit: true,
     baseUrl: ".",
-    paths: { "@/*": ["./src/*"] },
+    paths: { "@/*": ["./*"] },
   },
-  include: ["src"],
+  include: ["apps", "modules", "platform", "packages"],
 });
 
 const cruiseIn = async (cwd: string, ruleSet: unknown) => {
   const previous = process.cwd();
   process.chdir(cwd);
   try {
-    const { output } = await cruise(["src"], { validate: true, ruleSet } as never, {});
+    const { output } = await cruise(
+      ["apps", "modules", "platform", "packages"],
+      { validate: true, ruleSet } as never,
+      {},
+    );
     return (typeof output === "string" ? JSON.parse(output) : output) as {
       summary: {
         violations: {
@@ -107,7 +111,7 @@ const cruiseIn = async (cwd: string, ruleSet: unknown) => {
   }
 };
 
-const edgeKey = ([from, to]: Edge): string => `src/${from}->src/${to}`;
+const edgeKey = ([from, to]: Edge): string => `${from}->${to}`;
 
 let fixtureRoot = "";
 
@@ -116,7 +120,7 @@ beforeAll(async () => {
   await writeFile(join(fixtureRoot, "tsconfig.json"), tsconfig);
   await Promise.all(
     files.map(async (file) => {
-      const target = join(fixtureRoot, "src", file);
+      const target = join(fixtureRoot, file);
       await mkdir(dirname(target), { recursive: true });
       await writeFile(
         target,
@@ -157,6 +161,6 @@ test("runtime import loops fail but type-only back edges do not", async () => {
     options: { ...config.options, tsConfig: { fileName: "tsconfig.json" } },
   });
   const reported = result.summary.violations.filter((v) => v.rule.name === "no-runtime-cycles");
-  expect(reported.some((v) => v.from.startsWith("src/runtime/"))).toBe(true);
-  expect(reported.some((v) => v.from.startsWith("src/type-edge/"))).toBe(false);
+  expect(reported.some((v) => v.from.startsWith("platform/runtime/"))).toBe(true);
+  expect(reported.some((v) => v.from.startsWith("platform/type-edge/"))).toBe(false);
 });
