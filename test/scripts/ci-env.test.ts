@@ -4,6 +4,8 @@ import { envForDeploy } from "@/tooling/ci-env";
 const env = {
   CLOUDFLARE_CI_OVERRIDE_WORKER_NAME: "daneel",
   CLOUDFLARE_CI_MATCH_WORKER_TAG: "tag",
+  WRANGLER_CI_OVERRIDE_NAME: "daneel",
+  WRANGLER_CI_MATCH_TAG: "tag",
   PATH: "/bin",
 };
 
