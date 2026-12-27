@@ -4,6 +4,8 @@
 holds a "<...>" placeholder; they take the image slots in ascending node id order.
 """
 
+from typing import cast
+
 from pydantic import JsonValue
 
 from app.domains.workflow.schemes import ALLOWED_CLASS_TYPES, WorkflowGraph
@@ -61,3 +63,21 @@ def build_workflow(
         if key in files:
             node["inputs"]["image"] = files[key]
     return built
+
+
+def with_output_prefix(
+    graph: dict[str, dict[str, JsonValue]], prefix: str
+) -> dict[str, dict[str, JsonValue]]:
+    """Make SaveImage run again when ComfyUI has the rest of the graph cached."""
+    return {
+        key: {
+            **node,
+            "inputs": {
+                **cast(dict[str, JsonValue], node["inputs"]),
+                "filename_prefix": prefix,
+            },
+        }
+        if node["class_type"] == "SaveImage"
+        else node
+        for key, node in graph.items()
+    }
