@@ -100,3 +100,12 @@ test("新しいチャットでは選択が外れ、一覧は残る", () => {
   expect(state.recipeName).toBeNull();
   expect(state.recipes).toHaveLength(1);
 });
+
+test("スレッドを離れると空の画面に戻り、下書きと履歴は残る", () => {
+  const sent = transition(initialState(), { type: "send", text: "猫", sequence: 1 });
+  const typed = transition(sent, { type: "query", value: "下書き", suggestOpen: false });
+  const left = transition(typed, { type: "leave-thread" });
+  expect(left.activeId).toBeNull();
+  expect(left.query).toBe("下書き");
+  expect(left.drafts).toEqual(sent.drafts);
+});

@@ -1,3 +1,5 @@
 export * from "./domain";
-export type { View } from "./features/conversation/client/state";
-export { ChatApp } from "./screen";
+export { useThreadSession } from "./features/conversation/client/store";
+export { Conversation } from "./features/conversation/client/ui";
+export { RecentThreads } from "./features/view-history/client/recent-threads";
+export { HistoryView } from "./features/view-history/client/ui";

@@ -4,7 +4,6 @@ import { Show, type JSX } from "solid-js";
 export function AppLayout(props: {
   sidebar: JSX.Element;
   children: JSX.Element;
-  footer: JSX.Element;
   backdrop: boolean;
   open: boolean;
   menuRef: (element: HTMLButtonElement) => void;
@@ -38,7 +37,6 @@ export function AppLayout(props: {
         )}
       </button>
       <main class="main">{props.children}</main>
-      {props.footer}
     </div>
   );
 }

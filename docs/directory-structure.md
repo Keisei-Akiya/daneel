@@ -55,6 +55,9 @@ migration は `void db generate` が単一ディレクトリに出すため、mo
 矢印にない import はすべて違反である。
 
 - 実行時 import の循環を禁止する。型だけの参照は循環判定から外す。
+- 画面の組み合わせは `pages` が行う。共通の枠は `pages/layout.tsx` が module の公開口と `platform/ui` を組み合わせる。
+- 設定は機能ではなく画面である。各項目は持ち主（module か `platform/ui`）に置き、`pages/settings.tsx` が並べる。
+- Thread の状態は `conversation/client/store.ts` のストアが持つ。Void はページを layout より先に生成するため、context では渡せない。書き換えはブラウザの `onMount` とイベントだけで、サーバーでは初期値のままにする。
 - 共通の画面枠・ドロワー・テーマは `platform/ui`、機能固有の表示・CSS・保存キーは feature に置く。
 - module は他 module の `server.ts` と `client.ts` だけを import できる。
 - 画面の実装は feature の `client/ui.tsx` に置く。`.tsx` は `.tsx` とモジュール直下の `client.ts` からだけ import できる。
