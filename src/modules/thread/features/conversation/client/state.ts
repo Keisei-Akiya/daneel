@@ -2,7 +2,6 @@ import type { RecipeListItem } from "@/packages/contracts/recipe";
 import type { FieldValue, Plugin } from "@/modules/plugin/client";
 import { normalResponse, type Drafts, type Message } from "@/modules/thread/domain";
 
-export type View = "chat" | "history" | "settings";
 export type State = {
   activeId: string | null;
   drafts: Drafts;
@@ -15,6 +14,7 @@ export type State = {
 };
 export type Event =
   | { type: "new-chat" }
+  | { type: "leave-thread" }
   | { type: "open-chat"; id: string }
   | { type: "select-plugin"; id: string }
   | { type: "deselect-plugin" }
@@ -56,6 +56,13 @@ export const createTransition =
     switch (event.type) {
       case "new-chat":
         return { ...initialState(), drafts: state.drafts, recipes: state.recipes };
+      case "leave-thread":
+        return {
+          ...initialState(),
+          drafts: state.drafts,
+          recipes: state.recipes,
+          query: state.query,
+        };
       case "open-chat":
         return {
           ...state,

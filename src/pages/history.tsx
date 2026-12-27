@@ -1,6 +1,6 @@
-import IndexPage from "./index";
-import type { Props } from "./index.server";
+import { HistoryView, useThreadSession } from "@/modules/thread/client";
 
-export default function HistoryPage(props: Props) {
-  return <IndexPage {...props} view="history" />;
+export default function HistoryPage() {
+  const session = useThreadSession();
+  return <HistoryView drafts={session.state.drafts} onOpen={session.open} />;
 }

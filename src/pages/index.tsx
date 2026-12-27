@@ -1,7 +1,13 @@
-import { ChatApp, type View } from "@/modules/thread/client";
+import { Conversation } from "@/modules/thread/client";
 import type { Props } from "./index.server";
-import "@/platform/ui/styles.css";
 
-export default function IndexPage(props: Props & { view?: View; threadId?: string }) {
-  return <ChatApp renderedAt={props.renderedAt} view={props.view} threadId={props.threadId} />;
+export default function IndexPage(props: Props & { threadId?: string }) {
+  return (
+    <>
+      <Conversation threadId={props.threadId} />
+      <span class="sr-only" data-testid="rendered-at">
+        {props.renderedAt?.toISOString()}
+      </span>
+    </>
+  );
 }
