@@ -14,6 +14,7 @@ export function RecipeRunCard(props: {
   onStarted: (jobId: string) => void;
 }) {
   const [files, setFiles] = createSignal<Record<string, File>>({});
+  const [previews, setPreviews] = createSignal<Record<string, string>>({});
   const [busy, setBusy] = createSignal(false);
   const [error, setError] = createSignal("");
   const [job, setJob] = createSignal<JobView | undefined>(undefined);
@@ -23,6 +24,12 @@ export function RecipeRunCard(props: {
   };
   const ready = () => !!slots()?.every((slot) => slot.min === 0 || slot.name in files());
   const finished = () => job()?.status === "done" || job()?.status === "failed";
+
+  const pick = (slot: string, file: File | undefined) => {
+    if (!file) return;
+    setFiles((current) => ({ ...current, [slot]: file }));
+    setPreviews((current) => ({ ...current, [slot]: URL.createObjectURL(file) }));
+  };
 
   createEffect(
     () => props.jobId,
@@ -69,15 +76,18 @@ export function RecipeRunCard(props: {
             <form class="recipe-run" onSubmit={submit}>
               <For each={slots()}>
                 {(slot) => (
-                  <label class="file-pick">
-                    {slot.label}
+                  <label class="slot">
+                    <span>{slot.label}</span>
+                    <span class="slot-drop">
+                      <Show when={previews()[slot.name]} fallback="＋ 画像を選ぶ">
+                        {(url) => <img src={url()} alt={`${slot.label}のプレビュー`} />}
+                      </Show>
+                    </span>
                     <input
+                      class="sr-only"
                       type="file"
                       accept="image/*"
-                      onChange={(e) => {
-                        const file = e.currentTarget.files?.[0];
-                        if (file) setFiles((current) => ({ ...current, [slot.name]: file }));
-                      }}
+                      onChange={(e) => pick(slot.name, e.currentTarget.files?.[0])}
                     />
                   </label>
                 )}
