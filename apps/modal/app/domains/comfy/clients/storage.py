@@ -7,6 +7,7 @@ MODELS = (
     ("qwen_image_edit_2509_fp8_e4m3fn.safetensors", "diffusion_models"),
     ("qwen_2.5_vl_7b_fp8_scaled.safetensors", "text_encoders"),
     ("qwen_image_vae.safetensors", "vae"),
+    ("Qwen-Image-Lightning-4steps-V1.0.safetensors", "loras"),
 )
 
 

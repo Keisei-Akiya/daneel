@@ -2,11 +2,21 @@ import type { Drafts } from "@/modules/thread/domain";
 
 type DraftSnapshot = { drafts: Drafts; query: string };
 
+const withoutRetiredMessages = (drafts: Drafts): Drafts =>
+  Object.fromEntries(
+    Object.entries(drafts).map(([id, messages]) => [
+      id,
+      messages.filter(
+        (message) => message.role === "user" || (message.kind as string) !== "image-input",
+      ),
+    ]),
+  );
+
 export const readDrafts = (): Partial<DraftSnapshot> => {
   const snapshot: Partial<DraftSnapshot> = {};
   try {
     const drafts = localStorage.getItem("daneel-drafts");
-    if (drafts) snapshot.drafts = JSON.parse(drafts);
+    if (drafts) snapshot.drafts = withoutRetiredMessages(JSON.parse(drafts));
   } catch {}
   try {
     const query = sessionStorage.getItem("daneel-query");

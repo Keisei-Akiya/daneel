@@ -10,3 +10,5 @@ export const putArtifact = async (ref: unknown, body: ArrayBuffer, contentType: 
 export const getArtifact = async (ref: unknown) => env.STORAGE.get(toKey(ref));
 
 export const hasArtifact = async (ref: unknown) => (await env.STORAGE.head(toKey(ref))) !== null;
+
+export const readStoredBytes = async (key: string) => (await env.STORAGE.get(key))?.arrayBuffer();

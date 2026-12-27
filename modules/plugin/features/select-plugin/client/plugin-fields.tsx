@@ -23,7 +23,6 @@ export function PluginFields(props: {
               <input
                 type={field.type}
                 value={props.values[field.id] ?? field.value}
-                placeholder={field.type === "text" ? field.placeholder : undefined}
                 min={field.type === "number" ? field.min : undefined}
                 max={field.type === "number" ? field.max : undefined}
                 onChange={(e) =>

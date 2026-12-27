@@ -38,6 +38,7 @@ const harness = (
   const stored = new Map<string, ArrayBuffer>();
   let modalCalls = 0;
   const ports: ProcessJobPorts = {
+    loadImage: async () => bytes,
     loadJob: async () => job,
     saveJob: async (next) => {
       job = next;
@@ -130,4 +131,17 @@ test("R2 put failure never marks job done", async () => {
   });
   await expect(processJob(h.ports, "job-1", 1)).rejects.toThrow("R2 unavailable");
   expect(h.getJob().status).toBe("running");
+});
+
+test("画像のキーは中身に置き換えて Modal に渡す", async () => {
+  let sent: unknown;
+  const { ports } = harness(
+    async (workflow) => {
+      sent = workflow;
+      return { ok: true, bytes };
+    },
+    { initial: { input: JSON.stringify({ prompt: "p", images: { image_1: "k" } }) } },
+  );
+  expect(await processJob(ports, "job-1", 1)).toBe("done");
+  expect(sent).toMatchObject({ nodes: [{ inputs: { images: { image_1: "AQID" } } }] });
 });

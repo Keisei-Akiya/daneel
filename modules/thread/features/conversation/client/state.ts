@@ -7,7 +7,6 @@ export type State = {
   drafts: Drafts;
   pluginId: Plugin["id"] | null;
   recipes: readonly RecipeListItem[];
-  recipeName: string | null;
   fieldValues: Record<string, FieldValue>;
   query: string;
   suggestOpen: boolean;
@@ -19,20 +18,18 @@ export type Event =
   | { type: "select-plugin"; id: string }
   | { type: "deselect-plugin" }
   | { type: "recipes-loaded"; recipes: readonly RecipeListItem[] }
-  | { type: "select-recipe"; name: string }
-  | { type: "deselect-recipe" }
+  | { type: "choose-recipe"; index: number; recipeName: string }
+  | { type: "job-started"; threadId: string; index: number; jobId: string }
   | { type: "field"; id: string; value: FieldValue }
   | { type: "query"; value: string; suggestOpen: boolean }
   | { type: "suggestions"; open: boolean }
-  | { type: "send"; text: string; threadId: string }
-  | { type: "image-file"; index: number; fileName: string; previewUrl: string };
+  | { type: "send"; text: string; threadId: string };
 
 export const initialState = (): State => ({
   activeId: null,
   drafts: {},
   pluginId: null,
   recipes: [],
-  recipeName: null,
   fieldValues: {},
   query: "",
   suggestOpen: false,
@@ -68,7 +65,6 @@ export const createTransition =
           ...state,
           activeId: event.id,
           pluginId: null,
-          recipeName: null,
           fieldValues: {},
           query: "",
           suggestOpen: false,
@@ -78,32 +74,32 @@ export const createTransition =
         return {
           ...state,
           pluginId: plugin?.id ?? null,
-          recipeName: null,
           fieldValues: plugin ? fieldDefaults(plugin) : {},
           suggestOpen: false,
         };
       }
       case "deselect-plugin":
         return { ...state, pluginId: null, fieldValues: {}, suggestOpen: false };
-      case "recipes-loaded": {
-        const stillOk = event.recipes.some(
-          (recipe) => recipe.name === state.recipeName && recipe.validation === 1,
+      case "recipes-loaded":
+        return { ...state, recipes: event.recipes };
+      case "choose-recipe": {
+        const message = currentMessages(state)[event.index];
+        const recipe = state.recipes.find((item) => item.name === event.recipeName);
+        if (!state.activeId || recipe?.validation !== 1) return state;
+        if (message?.role !== "assistant" || message.kind !== "recipe-choice") return state;
+        return withThread(state, state.activeId, [
+          ...currentMessages(state),
+          { role: "assistant", kind: "recipe-run", recipeName: recipe.name, text: message.text },
+        ]);
+      }
+      case "job-started": {
+        const messages = (state.drafts[event.threadId] ?? []).map((message, index): Message =>
+          index === event.index && message.role === "assistant" && message.kind === "recipe-run"
+            ? { ...message, jobId: event.jobId }
+            : message,
         );
-        return { ...state, recipes: event.recipes, recipeName: stillOk ? state.recipeName : null };
+        return withThread(state, event.threadId, messages);
       }
-      case "select-recipe": {
-        const recipe = state.recipes.find((item) => item.name === event.name);
-        if (!recipe || recipe.validation !== 1) return state;
-        return {
-          ...state,
-          recipeName: recipe.name,
-          pluginId: null,
-          fieldValues: {},
-          suggestOpen: false,
-        };
-      }
-      case "deselect-recipe":
-        return { ...state, recipeName: null };
       case "field":
         return { ...state, fieldValues: { ...state.fieldValues, [event.id]: event.value } };
       case "query":
@@ -112,19 +108,17 @@ export const createTransition =
         return { ...state, suggestOpen: event.open };
       case "send": {
         const text = event.text.trim();
-        const command = text.match(/^\/image\s+name\s*:\s*(.+)$/i);
-        const plugin = command ? pluginById("image") : pluginById(state.pluginId);
-        const name = command ? command[1].trim() : String(state.fieldValues.name ?? "").trim();
-        if ((!text && !plugin) || (plugin?.id === "image" && !name)) return state;
+        const plugin = pluginById(state.pluginId);
+        if (!text && !plugin) return state;
         const id = state.activeId ?? event.threadId;
         const user: Message = {
           role: "user",
-          text: command ? `画像を追加: ${name}` : text || `画像を追加: ${name}`,
+          text: text || `${plugin?.name}を依頼`,
           pluginId: plugin?.id ?? null,
         };
         const response: Message =
           plugin?.id === "image"
-            ? { role: "assistant", kind: "image-input", pluginId: "image", name }
+            ? { role: "assistant", kind: "recipe-choice", text }
             : plugin?.id === "research"
               ? {
                   role: "assistant",
@@ -138,20 +132,10 @@ export const createTransition =
           ...withThread(state, id, [...(state.drafts[id] ?? []), user, response]),
           activeId: id,
           pluginId: null,
-          recipeName: null,
           fieldValues: {},
           query: "",
           suggestOpen: false,
         };
-      }
-      case "image-file": {
-        if (!state.activeId) return state;
-        const messages = currentMessages(state).map((message, index): Message =>
-          index === event.index && message.role === "assistant" && message.kind === "image-input"
-            ? { ...message, fileName: event.fileName, previewUrl: event.previewUrl }
-            : message,
-        );
-        return withThread(state, state.activeId, messages);
       }
     }
   };

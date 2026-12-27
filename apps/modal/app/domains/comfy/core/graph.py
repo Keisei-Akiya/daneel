@@ -1,83 +1,63 @@
-"""Workflow graph validation and slot substitution."""
+"""Parse a ComfyUI graph carried by a recipe and fill its placeholders.
 
-import copy
-import re
+"<PROMPT>" and "<SEED>" mark where the prompt and the seed go. Every LoadImage node
+holds a "<...>" placeholder; they take the image slots in ascending node id order.
+"""
 
 from pydantic import JsonValue
 
-from app.domains.workflow.schemes import (
-    GraphInputs,
-    GraphNode,
-    SlotTarget,
-    WORKFLOW_NAME_PATTERN,
-    WorkflowData,
-    WorkflowGraph,
-)
+from app.domains.workflow.schemes import ALLOWED_CLASS_TYPES, WorkflowGraph
 
-WORKFLOW_NAME = re.compile(WORKFLOW_NAME_PATTERN)
+PROMPT = "<PROMPT>"
+SEED = "<SEED>"
 
 
-def _target(graph: WorkflowGraph, target: SlotTarget) -> tuple[str, str]:
-    node = (graph.model_extra or {}).get(target.node)
-    if node is None:
-        raise ValueError("workflow slot target is invalid")
-    parsed = GraphNode.model_validate(node)
-    if target.input not in (parsed.inputs.model_extra or {}):
-        raise ValueError("workflow slot target is invalid")
-    return target.node, target.input
-
-
-def validate_workflow_data(graph: object, slots: object) -> WorkflowData:
-    from app.domains.workflow.schemes import parse_workflow_data
-
+def parse_graph(raw: str) -> WorkflowGraph:
     try:
-        return parse_workflow_data(graph, slots)
-    except Exception as exc:
-        message = str(exc)
-        if "class_type" in message:
-            raise ValueError(
-                "ComfyUI workflow contains a disallowed class_type"
-            ) from exc
-        if "unique" in message:
-            raise ValueError("workflow slot targets must be unique") from exc
-        if "workflow graph" in message or "graph" in message:
-            raise ValueError("ComfyUI workflow graph is invalid") from exc
-        if "slot target" in message:
-            raise ValueError("workflow slot target is invalid") from exc
-        raise ValueError("workflow slots are invalid") from exc
+        graph = WorkflowGraph.model_validate_json(raw)
+    except ValueError as exc:
+        raise ValueError("ComfyUI workflow graph is invalid") from exc
+    if not graph.root:
+        raise ValueError("ComfyUI workflow graph is invalid")
+    if any(node.class_type not in ALLOWED_CLASS_TYPES for node in graph.root.values()):
+        raise ValueError("ComfyUI workflow contains a disallowed class_type")
+    return graph
+
+
+def _image_nodes(graph: WorkflowGraph) -> list[str]:
+    loaders = [
+        key for key, node in graph.root.items() if node.class_type == "LoadImage"
+    ]
+    for key in loaders:
+        value = graph.root[key].inputs.get("image")
+        if not (
+            isinstance(value, str) and value.startswith("<") and value.endswith(">")
+        ):
+            raise ValueError("every LoadImage node needs an image placeholder")
+    return sorted(loaders, key=lambda key: (len(key), key))
 
 
 def build_workflow(
-    data: WorkflowData, prompt: str, seed: int, images: dict[str, bytes]
+    raw: str, prompt: str, seed: int, images: dict[str, bytes]
 ) -> dict[str, dict[str, JsonValue]]:
-    slots = data.slots
-    if set(images) != set(slots.images):
+    graph = parse_graph(raw)
+    loaders = _image_nodes(graph)
+    values = [value for node in graph.root.values() for value in node.inputs.values()]
+    if values.count(PROMPT) != 1 or values.count(SEED) != 1:
+        raise ValueError("workflow needs exactly one <PROMPT> and one <SEED>")
+    if len(loaders) != len(images):
         raise ValueError("image slots do not match workflow")
-    graph = copy.deepcopy(data.graph)
-    targets = (
-        (slots.prompt, prompt),
-        (slots.seed, seed),
-        *((slots.images[name], f"daneel-{name}.png") for name in images),
-    )
-    updated_nodes = tuple(
-        _updated_node(entry, targets) for entry in (graph.model_extra or {}).items()
-    )
-    return WorkflowGraph.model_validate(dict(updated_nodes)).model_dump()
-
-
-def _updated_node(
-    entry: tuple[str, object], targets: tuple[tuple[SlotTarget, object], ...]
-) -> tuple[str, GraphNode]:
-    node_id, raw_node = entry
-    node = GraphNode.model_validate(raw_node)
-    values = node.inputs.model_extra or {}
-    node_targets = tuple(
-        (target.input, value) for target, value in targets if target.node == node_id
-    )
-    if any(key not in values for key, _ in node_targets):
-        raise ValueError("workflow slot target is invalid")
-    updated_inputs = GraphInputs.model_validate({**values, **dict(node_targets)})
-    updated_node = GraphNode.model_validate(
-        {**(node.model_extra or {}), "inputs": updated_inputs}
-    )
-    return node_id, updated_node
+    files = {
+        node: f"daneel-{slot}.png"
+        for node, slot in zip(loaders, sorted(images), strict=True)
+    }
+    fill: dict[str, JsonValue] = {PROMPT: prompt, SEED: seed}
+    built = graph.model_dump()
+    for key, node in built.items():
+        node["inputs"] = {
+            name: fill.get(value, value) if isinstance(value, str) else value
+            for name, value in node["inputs"].items()
+        }
+        if key in files:
+            node["inputs"]["image"] = files[key]
+    return built

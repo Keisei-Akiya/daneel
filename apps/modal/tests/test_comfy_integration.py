@@ -2,6 +2,7 @@ import base64
 import os
 import struct
 import zlib
+from pathlib import Path
 
 import modal
 import pytest
@@ -12,6 +13,7 @@ pytestmark = pytest.mark.skipif(
 )
 
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
+GRAPH = (Path(__file__).parent / "fixtures" / "two_images.json").read_text()
 
 
 def chunk(kind: bytes, data: bytes) -> bytes:
@@ -55,7 +57,7 @@ def test_two_images_in_produce_a_decodable_png() -> None:
     executor = modal.Cls.from_name("daneel-exec", "ComfyExecutor")()
     out = executor.run.remote(
         workflow(
-            "two_images",
+            GRAPH,
             {
                 "image_1": solid_png(512, (200, 160, 140)),
                 "image_2": solid_png(512, (40, 60, 160)),
@@ -72,7 +74,7 @@ def test_invalid_image_is_rejected_without_generation() -> None:
     with pytest.raises(Exception, match="PNG|base64"):
         executor.run.remote(
             workflow(
-                "two_images",
+                GRAPH,
                 {"image_1": b"not a png", "image_2": solid_png(64, (0, 0, 0))},
             )
         )

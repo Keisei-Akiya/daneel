@@ -3,14 +3,8 @@ import type { FieldValue, Plugin } from "@/modules/plugin/client";
 export type Message =
   | { role: "user"; text: string; pluginId: Plugin["id"] | null }
   | { role: "assistant"; kind: "text"; text: string }
-  | {
-      role: "assistant";
-      kind: "image-input";
-      pluginId: "image";
-      name: string;
-      fileName?: string;
-      previewUrl?: string;
-    }
+  | { role: "assistant"; kind: "recipe-choice"; text: string }
+  | { role: "assistant"; kind: "recipe-run"; recipeName: string; text: string; jobId?: string }
   | {
       role: "assistant";
       kind: "research";

@@ -2,7 +2,6 @@
 
 import contextlib
 import json
-import re
 import urllib.parse
 import urllib.request
 import uuid
@@ -10,14 +9,6 @@ from pathlib import Path
 from typing import TypeAlias
 
 from app.domains.comfy.core.request import MAX_IMAGE_BYTES
-from app.domains.workflow.schemes import (
-    WORKFLOW_NAME_PATTERN,
-    WorkflowData,
-    parse_slot_mapping,
-    parse_workflow_document,
-)
-
-MODELS_ROOT = "/models"
 
 JsonValue: TypeAlias = (
     None | bool | int | float | str | list["JsonValue"] | dict[str, "JsonValue"]
@@ -26,20 +17,6 @@ JsonValue: TypeAlias = (
 BASE_URL = "http://127.0.0.1:8188"
 COMFY_INPUT = Path("/root/comfy/input")
 COMFY_OUTPUT = Path("/root/comfy/output")
-WORKFLOW_ROOT = Path(MODELS_ROOT) / "daneel" / "workflows"
-
-
-def load_workflow(name: str, root: Path | None = None) -> WorkflowData:
-    if not re.fullmatch(WORKFLOW_NAME_PATTERN, name):
-        raise ValueError("unsupported workflow identifier")
-    workflow_root = root or WORKFLOW_ROOT
-    graph = parse_workflow_document(
-        json.loads((workflow_root / f"{name}.json").read_text())
-    )
-    slots = parse_slot_mapping(
-        json.loads((workflow_root / f"{name}.slots.json").read_text())
-    )
-    return WorkflowData(graph=graph, slots=slots)
 
 
 def unlink(path: Path | None) -> None:

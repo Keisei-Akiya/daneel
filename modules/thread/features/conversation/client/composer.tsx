@@ -1,6 +1,5 @@
 import { Show } from "solid-js";
 import { PlusIcon, SendIcon } from "@/platform/ui/icons";
-import { RecipeSelect } from "@/modules/imagine/client";
 import { PluginFields, PluginPill, PluginSuggestions } from "@/modules/plugin/client";
 import type { State } from "@/modules/thread/features/conversation/client/state";
 import type { transition } from "@/modules/thread/features/conversation/client/store";
@@ -27,7 +26,6 @@ export function Composer(props: {
     event.preventDefault();
     const text = prompt?.value ?? "";
     if (!text.trim() && !props.state.pluginId) return;
-    if (/^\/image\b/i.test(text.trim()) && !/^\/image\s+name\s*:\s*.+$/i.test(text.trim())) return;
     const next = props.dispatch({ type: "send", text, threadId: props.newThreadId() });
     if (prompt) prompt.value = "";
     if (next.activeId) props.onSent(next.activeId);
@@ -39,27 +37,11 @@ export function Composer(props: {
     props.dispatch({ type: "select-plugin", id });
     input?.focus();
   };
-  const suggestion = (action: string, value?: string) => {
-    if (!prompt) return;
-    if (action === "plugin") {
-      choosePlugin(value ?? "");
-      return;
-    }
-    prompt.value =
-      action === "complete-image"
-        ? "/image name:"
-        : action === "example"
-          ? `/image name:${value}`
-          : `/${value}`;
-    prompt.focus();
-    props.dispatch({ type: "query", value: prompt.value, suggestOpen: action !== "example" });
-  };
-
   return (
     <div class="composer-wrap">
       <form class="composer" onSubmit={send} autocomplete="off">
         <Show when={props.state.suggestOpen}>
-          <PluginSuggestions onPick={suggestion} />
+          <PluginSuggestions onPick={choosePlugin} />
         </Show>
         <textarea
           ref={(element) => {
@@ -95,12 +77,6 @@ export function Composer(props: {
             >
               <PlusIcon size={18} />
             </button>
-            <RecipeSelect
-              recipes={props.state.recipes}
-              selected={props.state.recipeName}
-              onSelect={(name) => props.dispatch({ type: "select-recipe", name })}
-              onDeselect={() => props.dispatch({ type: "deselect-recipe" })}
-            />
             <PluginPill
               pluginId={props.state.pluginId}
               onRemove={() => props.dispatch({ type: "deselect-plugin" })}
