@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
 
 const cf = (args: readonly string[]) => {
-  const result = spawnSync(process.execPath, ["node_modules/cf/bin/cf", ...args], {
+  const result = spawnSync("node", ["node_modules/cf/bin/cf", ...args], {
     stdio: "inherit",
   });
   if (result.error) throw result.error;
