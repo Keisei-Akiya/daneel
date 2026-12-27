@@ -111,10 +111,9 @@ class ComfyExecutor:
 
 @app.function(image=web_image, timeout=1800)
 @modal.fastapi_endpoint(method="POST", requires_proxy_auth=True)
-def execute_workflow(item: JsonValue) -> Response:
+def execute_workflow(item: ExecuteWorkflowRequest) -> Response:
     try:
-        workflow = ExecuteWorkflowRequest.model_validate(item).workflow
-        result = Executor().run.remote(workflow)
+        result = Executor().run.remote(item.workflow)
     except Exception as error:
         raise HTTPException(
             status_code=error_status(error), detail="Workflow execution failed"
