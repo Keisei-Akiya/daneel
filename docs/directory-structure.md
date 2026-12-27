@@ -24,7 +24,7 @@ src/
 │       ├── server.ts       # 他 module、api、queues へ公開する server 側の入口。
 │       ├── features/<operation>/
 │       │   ├── contract.ts # ブラウザ安全な入出力の型。
-│       │   ├── client/     # api.ts、state.ts など。
+│       │   ├── client/     # ui.tsx と固有 CSS、純粋な state.ts、接続用の store.ts / api.ts。
 │       │   ├── server/     # rules.ts、persistence.ts、handler.ts、route.ts。
 │       │   └── tests/      # この feature のテスト。
 │       └── tests/          # module 共有のテスト。
@@ -54,6 +54,8 @@ migration は `void db generate` が単一ディレクトリに出すため、mo
 規則は [`.dependency-cruiser.ts`](../.dependency-cruiser.ts) に、検査の確認は `test/scripts/dependency-boundaries.test.ts` にある。
 矢印にない import はすべて違反である。
 
+- 実行時 import の循環を禁止する。型だけの参照は循環判定から外す。
+- 共通の画面枠・ドロワー・テーマは `platform/ui`、機能固有の表示・CSS・保存キーは feature に置く。
 - module は他 module の `server.ts` と `client.ts` だけを import できる。
 - 画面の実装は feature の `client/ui.tsx` に置く。`.tsx` は `.tsx` とモジュール直下の `client.ts` からだけ import できる。
 - feature は同じ module の別 feature を import できない。

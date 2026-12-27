@@ -3,10 +3,7 @@ import type { FieldValue, Plugin } from "@/modules/plugin/client";
 import { normalResponse, type Drafts, type Message } from "@/modules/thread/domain";
 
 export type View = "chat" | "history" | "settings";
-type Theme = "light" | "dark";
 export type State = {
-  view: View;
-  theme: Theme;
   activeId: string | null;
   drafts: Drafts;
   pluginId: Plugin["id"] | null;
@@ -15,14 +12,10 @@ export type State = {
   fieldValues: Record<string, FieldValue>;
   query: string;
   suggestOpen: boolean;
-  menuOpen: boolean;
 };
 export type Event =
   | { type: "new-chat" }
   | { type: "open-chat"; id: string }
-  | { type: "view"; view: View }
-  | { type: "menu" }
-  | { type: "close-menu" }
   | { type: "select-plugin"; id: string }
   | { type: "deselect-plugin" }
   | { type: "recipes-loaded"; recipes: readonly RecipeListItem[] }
@@ -32,12 +25,9 @@ export type Event =
   | { type: "query"; value: string; suggestOpen: boolean }
   | { type: "suggestions"; open: boolean }
   | { type: "send"; text: string; sequence: number }
-  | { type: "image-file"; index: number; fileName: string; previewUrl: string }
-  | { type: "theme"; theme: Theme };
+  | { type: "image-file"; index: number; fileName: string; previewUrl: string };
 
 export const initialState = (): State => ({
-  view: "chat",
-  theme: "light",
   activeId: null,
   drafts: {},
   pluginId: null,
@@ -46,7 +36,6 @@ export const initialState = (): State => ({
   fieldValues: {},
   query: "",
   suggestOpen: false,
-  menuOpen: false,
 });
 export const currentMessages = (state: State): Message[] =>
   state.activeId ? (state.drafts[state.activeId] ?? []) : [];
@@ -70,21 +59,13 @@ export const createTransition =
       case "open-chat":
         return {
           ...state,
-          view: "chat",
           activeId: event.id,
           pluginId: null,
           recipeName: null,
           fieldValues: {},
           query: "",
           suggestOpen: false,
-          menuOpen: false,
         };
-      case "view":
-        return { ...state, view: event.view, suggestOpen: false, menuOpen: false };
-      case "menu":
-        return { ...state, menuOpen: !state.menuOpen };
-      case "close-menu":
-        return { ...state, menuOpen: false };
       case "select-plugin": {
         const plugin = pluginById(event.id);
         return {
@@ -154,7 +135,6 @@ export const createTransition =
           fieldValues: {},
           query: "",
           suggestOpen: false,
-          view: "chat",
         };
       }
       case "image-file": {
@@ -166,7 +146,5 @@ export const createTransition =
         );
         return withThread(state, state.activeId, messages);
       }
-      case "theme":
-        return { ...state, theme: event.theme };
     }
   };

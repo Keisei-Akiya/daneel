@@ -1,0 +1,29 @@
+.thread {
+  display: block;
+  border: 0;
+  background: none;
+  text-align: left;
+  text-decoration: none;
+  padding: 10px 12px;
+  border-radius: 8px;
+  color: var(--fg-2);
+}
+.thread:hover {
+  background: var(--bg);
+}
+.threads {
+  overflow: auto;
+  padding: 0 12px 16px;
+  flex: 1;
+}
+.thread {
+  width: 100%;
+  font-size: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.thread[aria-current="true"] {
+  background: var(--bg);
+  color: var(--fg);
+}

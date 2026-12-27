@@ -1,0 +1,39 @@
+.settings {
+  flex: 1;
+  overflow: auto;
+  padding: 24px;
+}
+.settings-inner {
+  max-width: 900px;
+  margin: 0 auto;
+}
+.settings h1 {
+  font-size: 28px;
+  margin-bottom: 8px;
+}
+.settings-intro {
+  color: var(--muted);
+  margin: 0 0 20px;
+}
+.theme-options {
+  display: grid;
+  gap: 12px;
+  border: 0;
+  padding: 0;
+}
+.theme-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--border-soft);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.theme-option:has(input:checked) {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.theme-option input {
+  accent-color: var(--accent);
+}

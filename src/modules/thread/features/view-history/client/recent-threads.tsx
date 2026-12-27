@@ -1,3 +1,4 @@
+import "./recent-threads.css";
 import { For } from "solid-js";
 import { titleFor, type Drafts } from "@/modules/thread/domain";
 
