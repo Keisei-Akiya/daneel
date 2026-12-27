@@ -1,4 +1,5 @@
 import { spawnSync } from "node:child_process";
+import { environmentFor } from "@/platform/config/environments";
 
 const cf = (args: readonly string[]) => {
   const result = spawnSync("node", ["node_modules/cf/bin/cf", ...args], {
@@ -8,12 +9,14 @@ const cf = (args: readonly string[]) => {
   if (result.status !== 0) process.exit(result.status ?? 1);
 };
 
+const mode = process.argv[2] === "preview" ? "preview" : "production";
+
 cf([
   "d1",
   "migrations",
   "apply",
-  "83714e9c-c20b-45dd-8467-f968efcc60e2",
+  environmentFor(mode).database.id,
   "--dir",
   "platform/database/migrations",
 ]);
-cf(["deploy"]);
+cf(["deploy", "--mode", mode]);

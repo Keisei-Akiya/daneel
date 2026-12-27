@@ -13,7 +13,7 @@
     "fmt:check": "oxfmt --check",
     "typecheck": "tsc --noEmit",
     "deploy": "bun tooling/deploy.ts",
-    "preview": "cf workers versions create"
+    "preview": "bun tooling/deploy.ts preview"
   },
   "dependencies": {
     "@mastra/core": "1.86.0",

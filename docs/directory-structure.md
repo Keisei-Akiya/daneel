@@ -82,5 +82,8 @@ Python は `apps/modal` で `ruff`、`ty`、`pytest` を実行する。
 - `aube run build`: SPA と Worker を `.cloudflare/output` に出す。
 - `aube run deploy`: 本番 D1 に未適用の migration を適用してから `cf deploy` する。
 - Workers Builds の deploy command は、本番が `pnpm run deploy`、本番以外のブランチが `pnpm run preview` である。
-- `pnpm run preview` は版を作るだけで、本番の配信と D1 の migration を変えない。binding は本番と同じものを使う。
+- `pnpm run preview` はプレビュー専用の Worker `daneel-preview` にデプロイする。D1、R2、Queue も専用で、本番のデータに触れない。定義は `platform/config/environments.ts` にある。
+- プレビューは1つだけである。本番以外のブランチは同じ場所に上書きされ、最後に push した版が残る。
+- Modal のプレビューは `apps/modal` で `uv run modal deploy --name daneel-exec-preview -m app.main` を実行して作る。Workers Builds は Modal をデプロイしないので、Modal を変えた PR では手で実行する。
+- 順番は、テスト、プレビューでの確認、マージである。
 - 依存の override は、pnpm でも読めるように `package.json` の `pnpm.overrides` に書く。
