@@ -24,6 +24,7 @@ export function Layout() {
           items={[
             item("/", "チャット", path() === "/" || path().startsWith("/chat/")),
             item("/history", "履歴", path() === "/history"),
+            item("/profiles", "プロファイル", path() === "/profiles"),
           ]}
           listTitle="最近"
           list={

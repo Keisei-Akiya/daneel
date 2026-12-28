@@ -1,0 +1,78 @@
+.profile-page {
+  width: min(100%, 820px);
+  margin: 0 auto;
+  padding: 24px;
+}
+.profile-page h1,
+.profile-card h2 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 500;
+}
+.profile-form {
+  display: grid;
+  gap: 14px;
+  padding: 20px;
+  border: 1px solid var(--border-soft);
+  border-radius: 16px;
+  background: var(--surface);
+}
+.profile-form label {
+  display: grid;
+  gap: 6px;
+}
+.profile-form input,
+.profile-form textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 10px;
+  color: var(--fg);
+  background: var(--bg);
+  border: 1px solid var(--border-soft);
+  border-radius: 8px;
+  font: inherit;
+}
+.profile-form button {
+  justify-self: start;
+  min-height: 44px;
+  padding: 8px 16px;
+  color: var(--accent-on);
+  background: var(--accent);
+  border: 0;
+  border-radius: 12px;
+  font: inherit;
+  cursor: pointer;
+}
+.profile-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  gap: 16px;
+  margin-top: 24px;
+}
+.profile-card {
+  overflow: hidden;
+  border: 1px solid var(--border-soft);
+  border-radius: 16px;
+  background: var(--surface);
+}
+.profile-card img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+.profile-card div {
+  padding: 12px 16px;
+}
+.profile-card h2,
+.profile-card p {
+  margin: 0 0 8px;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 480px) {
+  .profile-page {
+    padding: 16px;
+  }
+  .profile-form {
+    padding: 16px;
+  }
+}
