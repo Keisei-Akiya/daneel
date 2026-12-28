@@ -29,6 +29,7 @@ export function Layout() {
           list={
             <RecentThreads
               drafts={session.state.drafts}
+              titles={session.state.titles}
               activeId={session.state.activeId}
               onOpen={(id) => {
                 drawer.dismiss();

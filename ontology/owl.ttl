@@ -13,7 +13,7 @@
 # --- クラス ---
 :スレッド a owl:Class ;
     rdfs:label "スレッド"@ja ;
-    rdfs:comment "削除すると、中のメッセージとジョブも一緒に消える。成果物は残り、単独で参照できる"@ja .
+    rdfs:comment "削除すると、中のメッセージとジョブも一緒に消える。成果物は残り、単独で参照できる。持ち主は名前を変えられる。変えていないときは最初の依頼文を名前にする"@ja .
 
 :メッセージ a owl:Class ;
     rdfs:subClassOf prov:Entity ;

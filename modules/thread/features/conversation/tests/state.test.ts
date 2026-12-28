@@ -10,7 +10,7 @@ import {
 const transition = createTransition({
   fieldDefaults: () => ({}),
   pluginById: (id) =>
-    id === "image" || id === "research" || id === "profile"
+    id === "image" || id === "research" || id === "profile" || id === "rename"
       ? { id, name: id, slash: `/${id}`, fields: [] }
       : null,
 });
@@ -194,4 +194,20 @@ test("再読み込みでは端末の画像を落とし、プロファイルの�
     images: { image_2: { kind: "profile" } },
   });
   expect(upgradeDrafts(drafts).t?.[0]).not.toHaveProperty("images.image_1");
+});
+
+test("スレッド名を変えると、名前と会話の記録が残り、新しいチャットへ移っても消えない", () => {
+  const before = requested(ok("合成"));
+  const picked = transition(before, { type: "select-plugin", id: "rename" });
+  const renamed = transition(picked, { type: "send", text: " 猫の\n絵 ", threadId: "unused" });
+  expect(renamed.titles).toEqual({ "thread-1": "猫の 絵" });
+  expect(renamed.drafts["thread-1"]?.at(-1)).toMatchObject({
+    text: "スレッド名を「猫の 絵」に変更しました。",
+  });
+  expect(transition(renamed, { type: "new-chat" }).titles).toEqual(renamed.titles);
+});
+
+test("開いているスレッドが無いと、名前の変更は何もしない", () => {
+  const picked = transition(initialState(), { type: "select-plugin", id: "rename" });
+  expect(transition(picked, { type: "send", text: "名前", threadId: "thread-1" })).toBe(picked);
 });

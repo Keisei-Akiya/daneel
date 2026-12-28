@@ -8,6 +8,7 @@ Daneel のドメイン語。
 1 つの会話。
 Message の並びを持つ。
 ID は UUIDv7。
+名前は変えられる。変えていないときは、最初の user の Message を名前にする。
 画面や日本語 UI では「チャット」と呼んでよい。
 
 _避ける語_: Conversation、Session（認証セッション、ADR 0009・0019 と衝突する）。

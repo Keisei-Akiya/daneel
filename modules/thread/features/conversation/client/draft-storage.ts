@@ -1,7 +1,7 @@
 import type { SlotImages } from "@/modules/imagine/client";
-import type { Drafts, Message } from "@/modules/thread/domain";
+import type { Drafts, Message, Titles } from "@/modules/thread/domain";
 
-type DraftSnapshot = { drafts: Drafts; query: string };
+type DraftSnapshot = { drafts: Drafts; titles: Titles; query: string };
 
 const storable = (images: SlotImages): SlotImages =>
   Object.fromEntries(Object.entries(images).filter(([, image]) => image.kind === "profile"));
@@ -38,15 +38,22 @@ export const readDrafts = (): Partial<DraftSnapshot> => {
     if (drafts) snapshot.drafts = upgradeDrafts(JSON.parse(drafts));
   } catch {}
   try {
+    const titles = localStorage.getItem("daneel-titles");
+    if (titles) snapshot.titles = JSON.parse(titles);
+  } catch {}
+  try {
     const query = sessionStorage.getItem("daneel-query");
     if (query) snapshot.query = query;
   } catch {}
   return snapshot;
 };
 
-export const writeDrafts = ({ drafts, query }: DraftSnapshot): void => {
+export const writeDrafts = ({ drafts, titles, query }: DraftSnapshot): void => {
   try {
     localStorage.setItem("daneel-drafts", JSON.stringify(drafts));
+  } catch {}
+  try {
+    localStorage.setItem("daneel-titles", JSON.stringify(titles));
   } catch {}
   try {
     sessionStorage.setItem("daneel-query", query);
