@@ -7,6 +7,9 @@ mock.module("@/modules/imagine/features/edit-recipe/server/persistence", () => (
     const body = rows.get(name);
     return body === undefined ? undefined : { name, body };
   },
+  insertRecipe: async (recipe: Recipe) => {
+    rows.set(recipe.name, JSON.stringify(recipe));
+  },
   replaceRecipe: async (currentName: string, recipe: Recipe) => {
     rows.delete(currentName);
     rows.set(recipe.name, JSON.stringify(recipe));
@@ -47,4 +50,13 @@ test("他と同じ名前、崩れた JSON、無いレシピは何も変えない
   expect((await put("r1", "{ x")).status).toBe(400);
   expect((await put("none", JSON.stringify(recipe("none")))).status).toBe(404);
   expect([...rows]).toEqual(before);
+});
+
+test("新規登録は追加し、同じ名前は上書きしない", async () => {
+  const post = (body: unknown) =>
+    editRecipeRoutes.request("/recipes", { method: "POST", body: JSON.stringify(body) });
+  expect((await post(recipe("r3"))).status).toBe(201);
+  const before = rows.get("r1");
+  expect((await post({ ...recipe("r1"), promptTemplate: "y" })).status).toBe(409);
+  expect(rows.get("r1")).toBe(before!);
 });

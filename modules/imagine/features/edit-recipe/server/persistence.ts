@@ -11,6 +11,12 @@ export const findEditableRecipe = async (name: string) => {
   return row;
 };
 
+export const insertRecipe = async (recipe: Recipe) => {
+  await db()
+    .insert(recipes)
+    .values({ name: recipe.name, body: JSON.stringify(recipe), validation: VALID });
+};
+
 export const replaceRecipe = async (currentName: string, recipe: Recipe) => {
   await db()
     .update(recipes)

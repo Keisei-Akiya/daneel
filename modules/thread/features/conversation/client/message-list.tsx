@@ -17,7 +17,7 @@ export function MessageList(props: {
   recipes: readonly RecipeListItem[];
   onChoose: (index: number, recipeName: string) => void;
   onStarted: (index: number, jobId: string) => void;
-  onEdit: (index: number, recipeName: string) => void;
+  onEdit: (index: number, recipeName: string | null) => void;
   onSaved: (index: number, recipeName: string) => void;
   onProfileList: () => void;
   onProfileCreate: () => void;
@@ -83,7 +83,7 @@ function renderMessage(props: {
   recipes: readonly RecipeListItem[];
   onChoose: (index: number, recipeName: string) => void;
   onStarted: (index: number, jobId: string) => void;
-  onEdit: (index: number, recipeName: string) => void;
+  onEdit: (index: number, recipeName: string | null) => void;
   onSaved: (index: number, recipeName: string) => void;
   onProfileList: () => void;
   onProfileCreate: () => void;
@@ -168,6 +168,7 @@ function renderMessage(props: {
           recipes={props.recipes}
           onChoose={(name) => props.onChoose(props.index, name)}
           onEdit={(name) => props.onEdit(props.index, name)}
+          onCreate={() => props.onEdit(props.index, null)}
         />
       </div>
     );

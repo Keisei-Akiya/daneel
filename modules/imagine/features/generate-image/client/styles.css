@@ -3,6 +3,9 @@
   flex-wrap: wrap;
   gap: 8px;
 }
+.recipe-head {
+  justify-content: space-between;
+}
 .recipe-list {
   margin: 0;
   padding: 0;

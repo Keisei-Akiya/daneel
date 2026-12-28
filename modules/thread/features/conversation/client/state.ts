@@ -28,7 +28,7 @@ export type Event =
   | { type: "deselect-plugin" }
   | { type: "recipes-loaded"; recipes: readonly RecipeListItem[] }
   | { type: "choose-recipe"; index: number; recipeName: string }
-  | { type: "edit-recipe"; index: number; recipeName: string }
+  | { type: "edit-recipe"; index: number; recipeName: string | null }
   | { type: "recipe-saved"; threadId: string; index: number; recipeName: string }
   | { type: "job-started"; threadId: string; index: number; jobId: string }
   | {

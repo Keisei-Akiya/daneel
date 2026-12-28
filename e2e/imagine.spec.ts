@@ -112,3 +112,39 @@ test("レシピを一覧から編集し、崩れた JSON は弾いて、直す�
   expect(JSON.parse(stored.body).description).toBe("編集した説明");
   expect((await request.get("/api/recipes/e2e-edit")).status()).toBe(404);
 });
+
+test("一覧の追加ボタンからファイルで登録し、編集でファイルに置き換える", async ({
+  page,
+  request,
+}) => {
+  const file = (body: unknown) => ({
+    name: "r.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(body)),
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: "機能を選択" }).click();
+  await page.getByRole("button", { name: /画像生成/ }).click();
+  await page.getByRole("textbox", { name: "メッセージ" }).fill("猫");
+  await page.getByRole("button", { name: "送信" }).click();
+  await page.getByRole("button", { name: "レシピを追加" }).click();
+
+  const created = page.getByTestId("recipe-edit-card").last();
+  await created
+    .getByLabel("ファイルから読み込む")
+    .setInputFiles(file({ ...recipe, name: "e2e-added" }));
+  await expect(created.getByLabel("名前")).toHaveValue("e2e-added");
+  await created.getByRole("button", { name: "保存" }).click();
+  await expect(page.getByText("レシピ「e2e-added」を保存しました。")).toBeVisible();
+
+  await page.getByRole("button", { name: "e2e-addedを編集" }).last().click();
+  const edited = page.getByTestId("recipe-edit-card").last();
+  await edited
+    .getByLabel("ファイルで置き換える")
+    .setInputFiles(file({ ...recipe, name: "ignored", promptTemplate: "置き換え後" }));
+  await expect(edited.getByLabel("名前")).toHaveValue("e2e-added");
+  await edited.getByRole("button", { name: "保存" }).click();
+  await expect(edited.getByText("保存しました。")).toBeVisible();
+  const stored = await (await request.get("/api/recipes/e2e-added")).json();
+  expect(JSON.parse(stored.body).promptTemplate).toBe("置き換え後");
+});
