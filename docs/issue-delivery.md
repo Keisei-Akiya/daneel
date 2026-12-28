@@ -5,12 +5,14 @@ Issue の進行を Temporal の Workflow で管理する。
 
 ## 起動
 
-この順に、別々の端末で起動する。
+サーバーは、このマシンの `~/repo/temporal` が systemd の `temporal.service` として常駐させる。
+起動するのは Worker だけでよい。
 
 ```sh
-aube run issue:delivery:server
 aube run issue:delivery:worker
 ```
+
+常駐サーバーが無いマシンでは、先に `aube run issue:delivery:server` を起動する。
 
 接続先は `TEMPORAL_ADDRESS`（既定は `localhost:7233`）で変える。
 Worker は main の作業ツリーから起動する。
