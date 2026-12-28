@@ -6,6 +6,8 @@ export type Message =
   | { role: "user"; text: string; pluginId: Plugin["id"] | null }
   | { role: "assistant"; kind: "text"; text: string }
   | { role: "assistant"; kind: "recipe-choice"; text: string }
+  | { role: "assistant"; kind: "recipe-edit"; recipeName: string | null }
+  | { role: "assistant"; kind: "recipe-saved"; recipeName: string; text: string }
   | { role: "assistant"; kind: "profile-menu" }
   | {
       role: "assistant";

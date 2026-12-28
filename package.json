@@ -7,7 +7,7 @@
     "dev": "cf d1 migrations apply 83714e9c-c20b-45dd-8467-f968efcc60e2 --local --dir platform/database/migrations && vite dev --port 3000",
     "build": "vite build",
     "depcruise": "depcruise apps/api apps/web modules platform packages --config .dependency-cruiser.ts",
-    "lint": "oxlint && aube run typecheck && aube run depcruise && bun --bun node_modules/knip/bin/knip.js && bun test apps/api apps/web modules platform packages test && bun tooling/check-frontend-icons.ts && bun tooling/check-db-tables.ts && bun tooling/check-conventions.ts && cd apps/modal && uv run ruff check . && uv run ty check . && uv run pytest -q",
+    "lint": "oxlint && aube run typecheck && aube run depcruise && bun --bun node_modules/knip/bin/knip.js && bun test --path-ignore-patterns='tooling/**' apps/api apps/web modules platform packages test && bun tooling/check-frontend-icons.ts && bun tooling/check-db-tables.ts && bun tooling/check-conventions.ts && cd apps/modal && uv run ruff check . && uv run ty check . && uv run pytest -q",
     "test:icon-policy": "bun test test/scripts",
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check",

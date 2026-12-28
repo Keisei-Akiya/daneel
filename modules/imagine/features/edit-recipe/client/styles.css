@@ -1,0 +1,22 @@
+.recipe-edit {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.recipe-edit label {
+  display: grid;
+  gap: 6px;
+}
+.recipe-edit input,
+.recipe-edit textarea {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid var(--border-soft);
+  border-radius: 10px;
+  background: var(--bg);
+  color: inherit;
+}
+.recipe-edit .recipe-json {
+  font-family: monospace;
+  font-size: 13px;
+}

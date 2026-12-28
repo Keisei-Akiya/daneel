@@ -1,5 +1,10 @@
 import { For, Show } from "solid-js";
-import { RecipeChoiceCard, RecipeJobCard, RecipeRunCard } from "@/modules/imagine/client";
+import {
+  RecipeChoiceCard,
+  RecipeEditCard,
+  RecipeJobCard,
+  RecipeRunCard,
+} from "@/modules/imagine/client";
 import type { ImagePick } from "@/modules/imagine/client";
 import { ProfileCard } from "@/modules/profile/client";
 import type { ProfileCardItem } from "@/modules/profile/client";
@@ -12,6 +17,8 @@ export function MessageList(props: {
   recipes: readonly RecipeListItem[];
   onChoose: (index: number, recipeName: string) => void;
   onStarted: (index: number, jobId: string) => void;
+  onEdit: (index: number, recipeName: string | null) => void;
+  onSaved: (index: number, recipeName: string) => void;
   onProfileList: () => void;
   onProfileCreate: () => void;
   onProfileCategory: (id: string | null, name: string, pick?: ImagePick) => void;
@@ -39,6 +46,9 @@ export function MessageList(props: {
                 recipes={props.recipes}
                 onChoose={props.onChoose}
                 onStarted={props.onStarted}
+                onEdit={props.onEdit}
+                onSaved={props.onSaved}
+                saved={saved(props.messages[index() + 1])}
                 onProfileList={props.onProfileList}
                 onProfileCreate={props.onProfileCreate}
                 onProfileCategory={props.onProfileCategory}
@@ -57,6 +67,9 @@ export function MessageList(props: {
 const started = (next: Message | undefined) =>
   next?.role === "assistant" && next.kind === "recipe-job";
 
+const saved = (next: Message | undefined) =>
+  next?.role === "assistant" && next.kind === "recipe-saved";
+
 const selectFor = (
   pick: ImagePick | undefined,
   onPicked: (pick: ImagePick, profileId: string) => void,
@@ -66,9 +79,12 @@ function renderMessage(props: {
   message: Message;
   index: number;
   started: boolean;
+  saved: boolean;
   recipes: readonly RecipeListItem[];
   onChoose: (index: number, recipeName: string) => void;
   onStarted: (index: number, jobId: string) => void;
+  onEdit: (index: number, recipeName: string | null) => void;
+  onSaved: (index: number, recipeName: string) => void;
   onProfileList: () => void;
   onProfileCreate: () => void;
   onProfileCategory: (id: string | null, name: string, pick?: ImagePick) => void;
@@ -151,7 +167,25 @@ function renderMessage(props: {
         <RecipeChoiceCard
           recipes={props.recipes}
           onChoose={(name) => props.onChoose(props.index, name)}
+          onEdit={(name) => props.onEdit(props.index, name)}
+          onCreate={() => props.onEdit(props.index, null)}
         />
+      </div>
+    );
+  if (message.kind === "recipe-edit")
+    return (
+      <div class="msg assistant">
+        <RecipeEditCard
+          recipeName={message.recipeName}
+          saved={props.saved}
+          onSaved={(name) => props.onSaved(props.index, name)}
+        />
+      </div>
+    );
+  if (message.kind === "recipe-saved")
+    return (
+      <div class="msg assistant">
+        <p>レシピ「{message.recipeName}」を保存しました。</p>
       </div>
     );
   if (message.kind === "recipe-job")

@@ -16,7 +16,8 @@ const inspect = (row: StoredRow): RecipeListItem => {
     return { name: row.name, validation: INVALID, error: parsed.issues[0]?.message ?? "invalid" };
   if (row.validation !== VALID)
     return { name: row.name, validation: INVALID, error: "検証に失敗した状態で保存されている" };
-  return { name: row.name, validation: VALID, slots: parsed.output.slots, ui: parsed.output.ui };
+  const { description, slots, ui } = parsed.output;
+  return { name: row.name, description, validation: VALID, slots, ui };
 };
 
 export const toListItems = (rows: readonly StoredRow[]): RecipeListItem[] =>

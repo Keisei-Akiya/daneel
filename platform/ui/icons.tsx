@@ -24,6 +24,12 @@ export const MenuIcon = (props: { size: number }) => (
   </Icon>
 );
 
+export const PencilIcon = (props: { size: number }) => (
+  <Icon size={props.size}>
+    <path d="M17 3a2.8 2.8 0 0 1 4 4L7.5 20.5 3 21l.5-4.5Z" />
+  </Icon>
+);
+
 export const XIcon = (props: { size: number }) => (
   <Icon size={props.size}>
     <path d="M18 6 6 18" />
