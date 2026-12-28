@@ -45,7 +45,31 @@
 :レシピ a owl:Class ;
     rdfs:subClassOf prov:Entity ;
     rdfs:label "レシピ"@ja ;
-    rdfs:comment "画像生成ジョブが参照する定義（設計図）。例：アニメ→実写変換／服の着せ替え。名前は一意で、持ち主は名前、説明、定義を編集できる"@ja .
+    rdfs:comment "画像生成ジョブが参照する定義（設計図）。モデル宣言には許可された提供元、40桁のコミットSHA、safetensorsファイルのパス、ComfyUIフォルダを含む。例：アニメ→実写変換／服の着せ替え。名前は一意で、持ち主は名前、説明、定義を編集できる"@ja .
+
+:モデル宣言 a owl:Class ;
+    rdfs:label "モデル宣言"@ja ;
+    rdfs:comment "レシピが使うモデルの提供元、固定revision、ファイルパス、ComfyUIフォルダ"@ja .
+
+:モデル提供元 a owl:DatatypeProperty ;
+    rdfs:label "モデル提供元"@ja ;
+    rdfs:domain :モデル宣言 ;
+    rdfs:range xsd:string .
+
+:モデルrevision a owl:DatatypeProperty ;
+    rdfs:label "モデルrevision"@ja ;
+    rdfs:domain :モデル宣言 ;
+    rdfs:range xsd:string .
+
+:モデルファイル a owl:DatatypeProperty ;
+    rdfs:label "モデルファイル"@ja ;
+    rdfs:domain :モデル宣言 ;
+    rdfs:range xsd:string .
+
+:ComfyUIモデルフォルダ a owl:DatatypeProperty ;
+    rdfs:label "ComfyUIモデルフォルダ"@ja ;
+    rdfs:domain :モデル宣言 ;
+    rdfs:range xsd:string .
 
 # --- 関係 ---
 :含む a owl:ObjectProperty ;

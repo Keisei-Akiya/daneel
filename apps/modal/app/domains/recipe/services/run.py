@@ -12,7 +12,10 @@ from app.domains.recipe.core.planning import comfy_request
 
 def run_comfy(workflow: JsonValue) -> bytes:
     request = comfy_request(workflow)
-    ensure_comfy_models()
+    from app.domains.recipe.schemes import Recipe
+
+    recipe = Recipe.model_validate(workflow)
+    ensure_comfy_models(tuple(recipe.models))
     proc = ensure_comfy()
     return upload_and_generate(
         request.model_dump_json(), process_alive=lambda: proc.poll() is None

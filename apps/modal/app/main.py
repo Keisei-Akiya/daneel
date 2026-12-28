@@ -74,16 +74,20 @@ def fetch_models() -> None:
     models.commit()
 
 
-@app.function(image=image, volumes={MODELS: comfy_models}, timeout=1800)
-def fetch_comfy_models() -> None:
+@app.function(image=comfy_image, volumes={MODELS: comfy_models}, timeout=1800)
+def prepare_comfy_models(models: list[dict]) -> None:
     from huggingface_hub import hf_hub_download
 
+    from app.domains.comfy.schemes import ModelDeclaration
+
+    declarations = tuple(ModelDeclaration.model_validate(model) for model in models)
     retrieve_comfy_models(
         lambda repository, path, revision: hf_hub_download(
             repo_id=repository,
             filename=path,
             revision=revision,
-        )
+        ),
+        declarations,
     )
     comfy_models.commit()
 
@@ -126,14 +130,26 @@ class ComfyExecutor:
         return run_comfy(workflow)
 
 
+@app.function(image=comfy_image, volumes={MODELS: comfy_models}, timeout=1800)
+def run_comfy_recipe(workflow: dict) -> bytes:
+    from app.domains.recipe.schemes import Recipe
+
+    recipe = Recipe.model_validate(workflow)
+    prepare_comfy_models.remote([model.model_dump() for model in recipe.models])
+    return ComfyExecutor().run.remote(workflow)
+
+
 @app.function(image=web_image, timeout=60)
 @modal.fastapi_endpoint(method="POST", requires_proxy_auth=True)
 def execute_workflow(item: ExecuteWorkflowRequest) -> Response:
     try:
         if item.workflow is not None:
             comfy = output_node(item.workflow).type == "comfy_workflow"
-            runner = ComfyExecutor() if comfy else Executor()
-            call = runner.run.spawn(item.workflow)
+            call = (
+                run_comfy_recipe.spawn(item.workflow)
+                if comfy
+                else Executor().run.spawn(item.workflow)
+            )
             return JSONResponse({"callId": call.object_id}, status.HTTP_202_ACCEPTED)
         result = modal.FunctionCall.from_id(str(item.callId)).get(timeout=0)
     except TimeoutError:

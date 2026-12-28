@@ -75,7 +75,7 @@
 - プロンプトは `promptTemplate` と依頼の本文を改行でつなぐ。seed は Job の作成時に決める。
 - `comfy_workflow` のグラフはレシピが持つ。`<PROMPT>` と `<SEED>` を 1 つずつ置く。
 - すべての `LoadImage` は `<...>` の形のプレースホルダを持ち、ノード id の小さい順にスロット名順の画像が入る。
-- 使えるノードは `apps/modal/app/domains/workflow/schemes.py` の許可リスト、モデルは `storage.py` の一覧で決まる。
+- 使えるノードは `apps/modal/app/domains/workflow/schemes.py` の許可リストで制限する。使うモデルはレシピの `models` に宣言し、提供元、40桁のrevision SHA、repo内のsafetensorsパス、ComfyUIフォルダを指定する。daneel は宣言を検証し、Volume にないファイルだけを取得する。
 
 ## 認可の前提
 

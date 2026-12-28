@@ -79,7 +79,9 @@ export const startGeneration = async (ports: ProcessJobPorts, jobId: string): Pr
   if (!parsed) return { status: "failed", error: "job data is invalid" };
   const input = await resolveImages(ports, parsed.input);
   if (!input) return { status: "failed", error: "input image is missing" };
-  const started = await ports.startModal(workflowForInput(parsed.recipe.workflow, input));
+  const started = await ports.startModal(
+    workflowForInput(parsed.recipe.workflow, input, parsed.recipe.models ?? []),
+  );
   return started.ok ? { status: "started", callId: started.callId } : failedOrThrow(started);
 };
 

@@ -1,6 +1,54 @@
 @prefix sh: <http://www.w3.org/ns/shacl#> .
 @prefix :   <https://daneel.example/ontology#> .
 
+:RecipeModelDeclaration a sh:NodeShape ;
+    sh:targetClass :モデル宣言 ;
+    sh:property [
+        sh:path :モデル提供元 ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:pattern "^(Comfy-Org|lightx2v)/[A-Za-z0-9._-]+$"
+    ] ;
+    sh:property [
+        sh:path :モデルrevision ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:pattern "^[0-9a-f]{40}$"
+    ] ;
+    sh:property [
+        sh:path :モデルファイル ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:pattern "^[A-Za-z0-9._/-]+\\.safetensors$" ;
+        sh:not [ sh:pattern "^/" ] ;
+        sh:not [ sh:pattern "(^|/)\\.\\.?(/|$)" ] ;
+        sh:message "モデルファイルは相対パスのsafetensorsに限る"
+    ] ;
+    sh:property [
+        sh:path :ComfyUIモデルフォルダ ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:in (
+            "checkpoints"
+            "clip"
+            "clip_vision"
+            "configs"
+            "controlnet"
+            "diffusers"
+            "diffusion_models"
+            "embeddings"
+            "gligen"
+            "hypernetworks"
+            "loras"
+            "photomaker"
+            "style_models"
+            "text_encoders"
+            "unet"
+            "upscale_models"
+            "vae"
+        )
+    ] .
+
 :ProfileOnlyImageShape a sh:NodeShape ;
     sh:targetSubjectsOf :プロファイルになる ;
     sh:class :画像の成果物 ;

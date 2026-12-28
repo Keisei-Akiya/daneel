@@ -7,12 +7,21 @@ import {
 } from "@/modules/imagine/features/edit-recipe/client/form";
 
 test("名前と説明は専用の欄に分け、保存時に戻す", () => {
-  const form = toForm("r1", JSON.stringify({ name: "r1", description: "説明", ui: {} }));
+  const models = [
+    {
+      repository: "Comfy-Org/Qwen-Image",
+      revision: "a".repeat(40),
+      path: "vae.safetensors",
+      folder: "vae",
+    },
+  ];
+  const form = toForm("r1", JSON.stringify({ name: "r1", description: "説明", models, ui: {} }));
   expect(form.description).toBe("説明");
-  expect(JSON.parse(form.json)).toEqual({ ui: {} });
+  expect(JSON.parse(form.json)).toEqual({ models, ui: {} });
   expect(JSON.parse(toBody({ ...form, name: "r2" })!)).toEqual({
     name: "r2",
     description: "説明",
+    models,
     ui: {},
   });
 });

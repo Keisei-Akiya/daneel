@@ -1,6 +1,6 @@
 """Pydantic schemas for ComfyUI requests and history responses."""
 
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import (
     BaseModel,
@@ -13,50 +13,47 @@ from pydantic import (
 
 from app.domains.workflow.schemes import MAX_GRAPH_CHARS, MAX_IMAGE_SLOTS, SlotName
 
-OutputFilename = Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9_.-]{1,180}$")]
 
-
-class ComfyModel(BaseModel):
+class ModelDeclaration(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
-    repository: str
-    revision: Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{40}$")]
-    path: str
-    folder: str
+    repository: Annotated[str, Field(pattern=r"^(Comfy-Org|lightx2v)/[A-Za-z0-9._-]+$")]
+    revision: Annotated[str, Field(pattern=r"^[0-9a-f]{40}$")]
+    path: Annotated[str, Field(pattern=r"^[A-Za-z0-9._/-]+\.safetensors$")]
+    folder: Literal[
+        "checkpoints",
+        "clip",
+        "clip_vision",
+        "configs",
+        "controlnet",
+        "diffusers",
+        "diffusion_models",
+        "embeddings",
+        "gligen",
+        "hypernetworks",
+        "loras",
+        "photomaker",
+        "style_models",
+        "text_encoders",
+        "unet",
+        "upscale_models",
+        "vae",
+    ]
+
+    @field_validator("path")
+    @classmethod
+    def safe_path(cls, value: str) -> str:
+        from pathlib import PurePosixPath
+
+        path = PurePosixPath(value)
+        if path.is_absolute() or any(part in {".", ".."} for part in path.parts):
+            raise ValueError(
+                "model path must be relative and cannot traverse directories"
+            )
+        return value
 
 
-COMFY_MODELS = (
-    ComfyModel(
-        repository="Comfy-Org/Qwen-Image-Edit",
-        revision="f68ace85e60b4a02a323e394253731947657b7d2",
-        path="split_files/diffusion_models/qwen_image_edit_2509_fp8_e4m3fn.safetensors",
-        folder="diffusion_models",
-    ),
-    ComfyModel(
-        repository="Comfy-Org/Qwen-Image",
-        revision="1f12b17be14c89b026c51a91d67c32f84bb047bc",
-        path="split_files/text_encoders/qwen_2.5_vl_7b_fp8_scaled.safetensors",
-        folder="text_encoders",
-    ),
-    ComfyModel(
-        repository="Comfy-Org/Qwen-Image",
-        revision="1f12b17be14c89b026c51a91d67c32f84bb047bc",
-        path="split_files/vae/qwen_image_vae.safetensors",
-        folder="vae",
-    ),
-    ComfyModel(
-        repository="lightx2v/Qwen-Image-Lightning",
-        revision="d468c534b360e0754c6bf9e38ed49e1e09cd2e2a",
-        path="Qwen-Image-Lightning-4steps-V1.0.safetensors",
-        folder="loras",
-    ),
-    ComfyModel(
-        repository="Comfy-Org/sam3.1",
-        revision="7bb8374780a725b4353ed31f3a9395c9742b5621",
-        path="checkpoints/sam3.1_multiplex_fp16.safetensors",
-        folder="checkpoints",
-    ),
-)
+OutputFilename = Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9_.-]{1,180}$")]
 
 
 class ImageInfo(BaseModel):
