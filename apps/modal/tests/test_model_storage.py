@@ -46,7 +46,39 @@ def test_retrieve_comfy_models_downloads_only_missing_files(
     assert storage.model_volume_path(models[1]).read_bytes() == b"downloaded"
 
 
-def test_comfy_links_are_derived_from_manifest(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_interrupted_copy_does_not_leave_a_final_file(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(storage, "VOLUME_MODELS_ROOT", tmp_path / "volume")
+    model = schemes.COMFY_MODELS[0]
+    source = tmp_path / "source"
+    source.write_bytes(b"complete model")
+    destination = storage.model_volume_path(model)
+    temporary = destination.with_name(f".{destination.name}.tmp")
+    original_copyfile = storage.shutil.copyfile
+
+    def interrupted_copy(_: str, target: Path) -> None:
+        target.write_bytes(b"partial")
+        raise OSError("interrupted")
+
+    monkeypatch.setattr(storage.shutil, "copyfile", interrupted_copy)
+
+    with pytest.raises(OSError, match="interrupted"):
+        storage.retrieve_comfy_models(lambda *_: str(source), (model,))
+
+    assert not destination.exists()
+    assert temporary.read_bytes() == b"partial"
+
+    monkeypatch.setattr(storage.shutil, "copyfile", original_copyfile)
+    storage.retrieve_comfy_models(lambda *_: str(source), (model,))
+
+    assert destination.read_bytes() == b"complete model"
+    assert not temporary.exists()
+
+
+def test_comfy_links_are_derived_from_manifest(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     monkeypatch.setattr(storage, "VOLUME_MODELS_ROOT", tmp_path / "volume")
     monkeypatch.setattr(storage, "COMFY_ROOT", tmp_path / "comfy")
     for model in schemes.COMFY_MODELS:
