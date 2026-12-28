@@ -4,6 +4,14 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 GRAPH_WORKFLOW = {
+    "models": [
+        {
+            "repository": "Comfy-Org/Qwen-Image",
+            "revision": "1f12b17be14c89b026c51a91d67c32f84bb047bc",
+            "path": "split_files/vae/qwen_image_vae.safetensors",
+            "folder": "vae",
+        }
+    ],
     "nodes": [{"id": "n", "type": "comfy_workflow", "inputs": {}}],
     "output": {"node": "n", "output": "image"},
 }

@@ -12,6 +12,14 @@ TEXT_WORKFLOW = {
     "output": {"node": "generate", "output": "image"},
 }
 COMFY_WORKFLOW = {
+    "models": [
+        {
+            "repository": "Comfy-Org/Qwen-Image",
+            "revision": "1f12b17be14c89b026c51a91d67c32f84bb047bc",
+            "path": "split_files/vae/qwen_image_vae.safetensors",
+            "folder": "vae",
+        }
+    ],
     "nodes": [
         {
             "id": "edit",
@@ -87,14 +95,28 @@ class ExecutorDispatchTests(unittest.TestCase):
             )
         )
 
-    def test_comfy_output_dispatches_to_comfy_executor(self) -> None:
+    def test_comfy_recipe_prepares_declared_models_before_running(self) -> None:
         expected = b"comfy image"
-        with patch.object(self.app, "comfy_runner", return_value=expected) as runner:
-            result = cast("Callable[..., bytes]", self.app.Executor.run)(
-                object(), COMFY_WORKFLOW
+        with (
+            patch.object(self.app, "prepare_comfy_models") as prepare,
+            patch.object(self.app, "ComfyExecutor") as executor,
+        ):
+            executor.return_value.run.remote.return_value = expected
+            result = cast("Callable[..., bytes]", self.app.run_comfy_recipe)(
+                COMFY_WORKFLOW
             )
-            self.assertEqual(result, expected)
-            runner.assert_called_once_with(COMFY_WORKFLOW)
+        self.assertEqual(result, expected)
+        prepare.remote.assert_called_once_with(COMFY_WORKFLOW["models"])
+        executor.return_value.run.remote.assert_called_once_with(COMFY_WORKFLOW)
+
+    def test_comfy_recipe_rejects_missing_model_declarations(self) -> None:
+        from app.domains.recipe.schemes import Recipe
+
+        invalid = {
+            key: value for key, value in COMFY_WORKFLOW.items() if key != "models"
+        }
+        with self.assertRaises(ValueError):
+            Recipe.model_validate(invalid)
 
     def test_error_status_classifies_validation_and_infrastructure(self) -> None:
         self.assertEqual(self.app.error_status(ValueError("bad workflow")), 400)

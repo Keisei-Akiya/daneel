@@ -37,6 +37,8 @@ test("モデル宣言は許可された提供元、SHA、相対safetensorsパス
     folder: "vae",
   };
   expect(parseRecipe({ ...minimal, models: [model] }).success).toBe(true);
+  expect(parseRecipe(withNodeType("comfy_workflow")).success).toBe(false);
+  expect(parseRecipe({ ...withNodeType("comfy_workflow"), models: [model] }).success).toBe(true);
   for (const invalid of [
     { ...model, repository: "unknown/model" },
     { ...model, revision: "main" },

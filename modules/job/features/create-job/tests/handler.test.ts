@@ -8,6 +8,14 @@ const recipe = {
     nodes: [{ id: "image", type: "comfy_workflow", inputs: { workflow: "{}" } }],
     output: { node: "image", output: "image" },
   },
+  models: [
+    {
+      repository: "Comfy-Org/Qwen-Image",
+      revision: "1f12b17be14c89b026c51a91d67c32f84bb047bc",
+      path: "split_files/vae/qwen_image_vae.safetensors",
+      folder: "vae",
+    },
+  ],
   promptTemplate: "template",
   slots: [{ name: "image_1", label: "元の画像", min: 1, max: 1 }],
   ui: { fields: [] },

@@ -81,15 +81,23 @@ const RecipeModel = v.strictObject({
 
 export type RecipeModel = v.InferOutput<typeof RecipeModel>;
 
-export const Recipe = v.strictObject({
-  name: v.pipe(v.string(), v.minLength(1), v.maxLength(120)),
-  description: v.optional(v.pipe(v.string(), v.maxLength(1000))),
-  workflow: RecipeWorkflow,
-  models: v.optional(v.pipe(v.array(RecipeModel), v.maxLength(64))),
-  promptTemplate: v.pipe(v.string(), v.maxLength(8000)),
-  slots: v.pipe(v.array(RecipeSlot), v.maxLength(16)),
-  ui: RecipeUi,
-});
+export const Recipe = v.pipe(
+  v.strictObject({
+    name: v.pipe(v.string(), v.minLength(1), v.maxLength(120)),
+    description: v.optional(v.pipe(v.string(), v.maxLength(1000))),
+    workflow: RecipeWorkflow,
+    models: v.optional(v.pipe(v.array(RecipeModel), v.maxLength(64))),
+    promptTemplate: v.pipe(v.string(), v.maxLength(8000)),
+    slots: v.pipe(v.array(RecipeSlot), v.maxLength(16)),
+    ui: RecipeUi,
+  }),
+  v.check(
+    ({ workflow, models }) =>
+      workflow.nodes.find((node) => node.id === workflow.output.node)?.type !== "comfy_workflow" ||
+      (models?.length ?? 0) > 0,
+    "comfy_workflow レシピにはモデル宣言が必要",
+  ),
+);
 
 export type Recipe = v.InferOutput<typeof Recipe>;
 
