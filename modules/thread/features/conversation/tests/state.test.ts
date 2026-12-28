@@ -1,5 +1,7 @@
 import type { RecipeListItem } from "@/packages/contracts/recipe";
 import { expect, test } from "bun:test";
+import type { Message } from "@/modules/thread/domain";
+import { upgradeDrafts } from "@/modules/thread/features/conversation/client/draft-storage";
 import {
   initialState,
   createTransition,
@@ -52,7 +54,7 @@ test("使えないレシピは選んでも何も起きない", () => {
   expect(transition(before, { type: "choose-recipe", index: 1, recipeName: "b" })).toBe(before);
 });
 
-test("生成を始めると、そのカードに Job が残る", () => {
+test("生成を始めると、入力カードはそのままで生成カードが直後に増える", () => {
   const chosen = transition(requested(ok("a")), {
     type: "choose-recipe",
     index: 1,
@@ -64,7 +66,16 @@ test("生成を始めると、そのカードに Job が残る", () => {
     index: 2,
     jobId: "job-1",
   });
-  expect(state.drafts["thread-1"]?.[2]).toMatchObject({ jobId: "job-1" });
+  expect(kinds(state)).toEqual(["user", "recipe-choice", "recipe-run", "recipe-job"]);
+  expect(state.drafts["thread-1"]?.[2]).toBe(chosen.drafts["thread-1"]?.[2]);
+  expect(state.drafts["thread-1"]?.[3]).toMatchObject({ recipeName: "a", jobId: "job-1" });
+});
+
+test("保存済みの生成中カードは、入力カードと生成カードに分かれる", () => {
+  const saved = { role: "assistant", kind: "recipe-run", recipeName: "a", text: "猫" } as const;
+  expect(upgradeDrafts({ t: [{ ...saved, jobId: "job-1" } as Message] })).toEqual({
+    t: [saved, { role: "assistant", kind: "recipe-job", recipeName: "a", jobId: "job-1" }],
+  });
 });
 
 test("スレッドを離れると空の画面に戻り、下書きと履歴は残る", () => {

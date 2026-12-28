@@ -1,5 +1,5 @@
 import { For, Show } from "solid-js";
-import { RecipeChoiceCard, RecipeRunCard } from "@/modules/imagine/client";
+import { RecipeChoiceCard, RecipeJobCard, RecipeRunCard } from "@/modules/imagine/client";
 import type { Message } from "@/modules/thread/domain";
 import type { RecipeListItem } from "@/packages/contracts/recipe";
 
@@ -26,6 +26,7 @@ export function MessageList(props: {
               <MessageView
                 message={message}
                 index={index()}
+                started={started(props.messages[index() + 1])}
                 recipes={props.recipes}
                 onChoose={props.onChoose}
                 onStarted={props.onStarted}
@@ -38,9 +39,13 @@ export function MessageList(props: {
   );
 }
 
+const started = (next: Message | undefined) =>
+  next?.role === "assistant" && next.kind === "recipe-job";
+
 function renderMessage(props: {
   message: Message;
   index: number;
+  started: boolean;
   recipes: readonly RecipeListItem[];
   onChoose: (index: number, recipeName: string) => void;
   onStarted: (index: number, jobId: string) => void;
@@ -84,13 +89,19 @@ function renderMessage(props: {
         />
       </div>
     );
+  if (message.kind === "recipe-job")
+    return (
+      <div class="msg assistant">
+        <RecipeJobCard recipeName={message.recipeName} jobId={message.jobId} />
+      </div>
+    );
   return (
     <div class="msg assistant">
       <RecipeRunCard
         recipes={props.recipes}
         recipeName={message.recipeName}
         text={message.text}
-        jobId={message.jobId}
+        started={props.started}
         onStarted={(jobId) => props.onStarted(props.index, jobId)}
       />
     </div>

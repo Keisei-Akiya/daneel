@@ -1,22 +1,28 @@
-import type { Drafts } from "@/modules/thread/domain";
+import type { Drafts, Message } from "@/modules/thread/domain";
 
 type DraftSnapshot = { drafts: Drafts; query: string };
 
-const withoutRetiredMessages = (drafts: Drafts): Drafts =>
+const upgraded = (message: Message): Message[] => {
+  if (message.role === "user") return [message];
+  if ((message.kind as string) === "image-input") return [];
+  if (message.kind !== "recipe-run" || !("jobId" in message)) return [message];
+  const { jobId, ...run } = message;
+  return [
+    run,
+    { role: "assistant", kind: "recipe-job", recipeName: run.recipeName, jobId: String(jobId) },
+  ];
+};
+
+export const upgradeDrafts = (drafts: Drafts): Drafts =>
   Object.fromEntries(
-    Object.entries(drafts).map(([id, messages]) => [
-      id,
-      messages.filter(
-        (message) => message.role === "user" || (message.kind as string) !== "image-input",
-      ),
-    ]),
+    Object.entries(drafts).map(([id, messages]) => [id, messages.flatMap(upgraded)]),
   );
 
 export const readDrafts = (): Partial<DraftSnapshot> => {
   const snapshot: Partial<DraftSnapshot> = {};
   try {
     const drafts = localStorage.getItem("daneel-drafts");
-    if (drafts) snapshot.drafts = withoutRetiredMessages(JSON.parse(drafts));
+    if (drafts) snapshot.drafts = upgradeDrafts(JSON.parse(drafts));
   } catch {}
   try {
     const query = sessionStorage.getItem("daneel-query");
