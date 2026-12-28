@@ -1,6 +1,19 @@
+import type { SlotImages } from "@/modules/imagine/client";
 import type { Drafts, Message } from "@/modules/thread/domain";
 
 type DraftSnapshot = { drafts: Drafts; query: string };
+
+const storable = (images: SlotImages): SlotImages =>
+  Object.fromEntries(Object.entries(images).filter(([, image]) => image.kind === "profile"));
+
+const restored = (message: Message): Message => {
+  if (message.role === "user") return message;
+  if (message.kind === "recipe-run" && message.images)
+    return { ...message, images: storable(message.images) };
+  if ((message.kind === "profile-categories" || message.kind === "profile-list") && message.pick)
+    return { ...message, pick: { ...message.pick, images: storable(message.pick.images) } };
+  return message;
+};
 
 const upgraded = (message: Message): Message[] => {
   if (message.role === "user") return [message];
@@ -15,7 +28,7 @@ const upgraded = (message: Message): Message[] => {
 
 export const upgradeDrafts = (drafts: Drafts): Drafts =>
   Object.fromEntries(
-    Object.entries(drafts).map(([id, messages]) => [id, messages.flatMap(upgraded)]),
+    Object.entries(drafts).map(([id, messages]) => [id, messages.flatMap(upgraded).map(restored)]),
   );
 
 export const readDrafts = (): Partial<DraftSnapshot> => {

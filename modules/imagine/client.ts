@@ -1,3 +1,4 @@
+export type { ImagePick, SlotImage, SlotImages } from "./domain";
 export { listRecipes } from "./features/list-recipes/client/api";
 export { RecipeChoiceCard } from "./features/generate-image/client/choice";
 export { RecipeJobCard, RecipeRunCard } from "./features/generate-image/client/run";

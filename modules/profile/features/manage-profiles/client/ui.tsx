@@ -10,7 +10,12 @@ type ProfileCardProps =
       categories: ProfileCategoryItem[];
       onChoose: (id: string | null, name: string) => void;
     }
-  | { kind: "list"; categoryName: string; profiles: ProfileCardItem[] }
+  | {
+      kind: "list";
+      categoryName: string;
+      profiles: ProfileCardItem[];
+      onSelect?: ((profile: ProfileCardItem) => void) | undefined;
+    }
   | { kind: "upload"; onCreated: (profile: ProfileCardItem) => void }
   | { kind: "created"; profile: ProfileCardItem };
 
@@ -56,7 +61,7 @@ export function ProfileCard(props: ProfileCardProps) {
       ) : props.kind === "list" ? (
         <>
           <div class="result-head">{props.categoryName}</div>
-          <ProfileList profiles={props.profiles} />
+          <ProfileList profiles={props.profiles} onSelect={props.onSelect} />
         </>
       ) : props.kind === "upload" ? (
         <UploadProfile onCreated={props.onCreated} />

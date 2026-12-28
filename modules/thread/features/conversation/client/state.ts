@@ -1,3 +1,4 @@
+import type { ImagePick } from "@/modules/imagine/client";
 import type { ProfileCategoryItem, ProfileCardItem } from "@/modules/profile/client";
 import type { RecipeListItem } from "@/packages/contracts/recipe";
 import type { FieldValue, Plugin } from "@/modules/plugin/client";
@@ -21,13 +22,19 @@ export type Event =
   | { type: "recipes-loaded"; recipes: readonly RecipeListItem[] }
   | { type: "choose-recipe"; index: number; recipeName: string }
   | { type: "job-started"; threadId: string; index: number; jobId: string }
-  | { type: "profile-categories-loaded"; categories: ProfileCategoryItem[] }
+  | {
+      type: "profile-categories-loaded";
+      categories: ProfileCategoryItem[];
+      pick?: ImagePick | undefined;
+    }
   | {
       type: "profile-list-loaded";
       categoryId: string | null;
       categoryName: string;
       profiles: ProfileCardItem[];
+      pick?: ImagePick | undefined;
     }
+  | { type: "profile-picked"; pick: ImagePick; profileId: string }
   | { type: "profile-create-requested" }
   | { type: "profile-created"; profile: ProfileCardItem }
   | { type: "field"; id: string; value: FieldValue }
@@ -119,7 +126,12 @@ export const createTransition =
         if (!state.activeId) return state;
         const message: Message =
           event.type === "profile-categories-loaded"
-            ? { role: "assistant", kind: "profile-categories", categories: event.categories }
+            ? {
+                role: "assistant",
+                kind: "profile-categories",
+                categories: event.categories,
+                pick: event.pick,
+              }
             : event.type === "profile-list-loaded"
               ? {
                   role: "assistant",
@@ -127,11 +139,27 @@ export const createTransition =
                   categoryId: event.categoryId,
                   categoryName: event.categoryName,
                   profiles: event.profiles,
+                  pick: event.pick,
                 }
               : event.type === "profile-created"
                 ? { role: "assistant", kind: "profile-created", profile: event.profile }
                 : { role: "assistant", kind: "profile-upload" };
         return withThread(state, state.activeId, [...currentMessages(state), message]);
+      }
+      case "profile-picked": {
+        if (!state.activeId) return state;
+        const { recipeName, text, slot, images } = event.pick;
+        const url = `/api/profiles/${event.profileId}/image`;
+        return withThread(state, state.activeId, [
+          ...currentMessages(state),
+          {
+            role: "assistant",
+            kind: "recipe-run",
+            recipeName,
+            text,
+            images: { ...images, [slot]: { kind: "profile", url } },
+          },
+        ]);
       }
       case "field":
         return { ...state, fieldValues: { ...state.fieldValues, [event.id]: event.value } };

@@ -151,3 +151,47 @@ test("スレッドを離れると空の画面に戻り、下書きと履歴は�
   expect(left.query).toBe("下書き");
   expect(left.drafts).toEqual(sent.drafts);
 });
+
+test("プロファイルの画像を選ぶと、先に入れた画像を引き継いだ生成カードを下に追加する", () => {
+  const before = requested(ok("合成"));
+  const file = new File(["x"], "a.png", { type: "image/png" });
+  const pick = {
+    recipeName: "合成",
+    text: "猫",
+    slot: "image_2",
+    images: { image_1: { kind: "device" as const, file } },
+  };
+  const after = transition(before, { type: "profile-picked", pick, profileId: "p-1" });
+  expect(after.drafts["thread-1"]?.slice(0, -1)).toEqual(before.drafts["thread-1"]!);
+  expect(after.drafts["thread-1"]?.at(-1)).toEqual({
+    role: "assistant",
+    kind: "recipe-run",
+    recipeName: "合成",
+    text: "猫",
+    images: {
+      image_1: { kind: "device", file },
+      image_2: { kind: "profile", url: "/api/profiles/p-1/image" },
+    },
+  });
+});
+
+test("再読み込みでは端末の画像を落とし、プロファイルの画像を残す", () => {
+  const drafts = {
+    t: [
+      {
+        role: "assistant",
+        kind: "recipe-run",
+        recipeName: "合成",
+        text: "",
+        images: {
+          image_1: { kind: "device", file: {} },
+          image_2: { kind: "profile", url: "/api/profiles/p-1/image" },
+        },
+      },
+    ] as unknown as Message[],
+  };
+  expect(upgradeDrafts(drafts).t?.[0]).toMatchObject({
+    images: { image_2: { kind: "profile" } },
+  });
+  expect(upgradeDrafts(drafts).t?.[0]).not.toHaveProperty("images.image_1");
+});

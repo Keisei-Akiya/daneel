@@ -21,6 +21,10 @@
   grid-template-columns: minmax(0, 1fr);
   gap: 12px;
 }
+.slot-field {
+  display: grid;
+  gap: 6px;
+}
 .slot {
   display: grid;
   gap: 6px;
