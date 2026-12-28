@@ -67,7 +67,8 @@
 
 :OwnerRequired_プロファイル a sh:NodeShape ;
     sh:targetClass :プロファイル ;
-    sh:property [ sh:path :持ち主 ; sh:minCount 1 ; sh:maxCount 1 ; sh:message "プロファイルの持ち主は必ず1人" ] .
+    sh:property [ sh:path :持ち主 ; sh:minCount 1 ; sh:maxCount 1 ; sh:message "プロファイルの持ち主は必ず1人" ] ;
+    sh:property [ sh:path :画像 ; sh:minCount 1 ; sh:maxCount 1 ; sh:message "プロファイルの画像は必ず1枚" ] .
 
 :OwnerRequired_分類 a sh:NodeShape ;
     sh:targetClass :分類 ;
