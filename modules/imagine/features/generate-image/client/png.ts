@@ -1,6 +1,6 @@
 const MAX_SIDE = 1536;
 
-export const toPng = async (file: File): Promise<Blob> => {
+export const toPng = async (file: Blob): Promise<Blob> => {
   const bitmap = await createImageBitmap(file);
   const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
   const canvas = document.createElement("canvas");

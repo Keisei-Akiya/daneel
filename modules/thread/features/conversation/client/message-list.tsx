@@ -1,5 +1,6 @@
 import { For, Show } from "solid-js";
 import { RecipeChoiceCard, RecipeJobCard, RecipeRunCard } from "@/modules/imagine/client";
+import type { ImagePick } from "@/modules/imagine/client";
 import { ProfileCard } from "@/modules/profile/client";
 import type { ProfileCardItem } from "@/modules/profile/client";
 import type { Message } from "@/modules/thread/domain";
@@ -13,7 +14,9 @@ export function MessageList(props: {
   onStarted: (index: number, jobId: string) => void;
   onProfileList: () => void;
   onProfileCreate: () => void;
-  onProfileCategory: (id: string | null, name: string) => void;
+  onProfileCategory: (id: string | null, name: string, pick?: ImagePick) => void;
+  onPickProfile: (pick: ImagePick) => void;
+  onProfilePicked: (pick: ImagePick, profileId: string) => void;
   onProfileCreated: (profile: ProfileCardItem) => void;
 }) {
   return (
@@ -40,6 +43,8 @@ export function MessageList(props: {
                 onProfileCreate={props.onProfileCreate}
                 onProfileCategory={props.onProfileCategory}
                 onProfileCreated={props.onProfileCreated}
+                onPickProfile={props.onPickProfile}
+                onProfilePicked={props.onProfilePicked}
               />
             )}
           </For>
@@ -52,6 +57,11 @@ export function MessageList(props: {
 const started = (next: Message | undefined) =>
   next?.role === "assistant" && next.kind === "recipe-job";
 
+const selectFor = (
+  pick: ImagePick | undefined,
+  onPicked: (pick: ImagePick, profileId: string) => void,
+) => pick && ((profile: ProfileCardItem) => onPicked(pick, profile.id));
+
 function renderMessage(props: {
   message: Message;
   index: number;
@@ -61,7 +71,9 @@ function renderMessage(props: {
   onStarted: (index: number, jobId: string) => void;
   onProfileList: () => void;
   onProfileCreate: () => void;
-  onProfileCategory: (id: string | null, name: string) => void;
+  onProfileCategory: (id: string | null, name: string, pick?: ImagePick) => void;
+  onPickProfile: (pick: ImagePick) => void;
+  onProfilePicked: (pick: ImagePick, profileId: string) => void;
   onProfileCreated: (profile: ProfileCardItem) => void;
 }) {
   const message = props.message;
@@ -106,14 +118,19 @@ function renderMessage(props: {
         <ProfileCard
           kind="categories"
           categories={message.categories}
-          onChoose={props.onProfileCategory}
+          onChoose={(id, name) => props.onProfileCategory(id, name, message.pick)}
         />
       </div>
     );
   if (message.kind === "profile-list")
     return (
       <div class="msg assistant">
-        <ProfileCard kind="list" categoryName={message.categoryName} profiles={message.profiles} />
+        <ProfileCard
+          kind="list"
+          categoryName={message.categoryName}
+          profiles={message.profiles}
+          onSelect={selectFor(message.pick, props.onProfilePicked)}
+        />
       </div>
     );
   if (message.kind === "profile-upload")
@@ -150,6 +167,15 @@ function renderMessage(props: {
         recipeName={message.recipeName}
         text={message.text}
         started={props.started}
+        images={message.images}
+        onPickProfile={(slot, images) =>
+          props.onPickProfile({
+            recipeName: message.recipeName,
+            text: message.text,
+            slot,
+            images,
+          })
+        }
         onStarted={(jobId) => props.onStarted(props.index, jobId)}
       />
     </div>

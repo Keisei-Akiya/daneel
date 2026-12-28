@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 
 const recipe = {
@@ -41,4 +42,39 @@ test("画像生成を送り、レシピを選んで画像を渡すと生成が�
   await expect(page.getByRole("img", { name: "元の画像のプレビュー" })).toBeVisible();
   await page.reload();
   await expect(page.getByText(/生成中|生成に失敗しました/)).toBeVisible();
+});
+
+test("画像の枠でプロファイルを選ぶと、その画像を入れた生成カードが下に追加される", async ({
+  page,
+  request,
+}) => {
+  const created = await request.post("/api/profiles", {
+    multipart: {
+      name: "e2e-pick",
+      description: "",
+      image: {
+        name: "a.png",
+        mimeType: "image/png",
+        buffer: readFileSync("apps/modal/tests/fixtures/image_1.png"),
+      },
+    },
+  });
+  expect(created.ok()).toBe(true);
+
+  await page.goto("/");
+  await page.getByRole("button", { name: "機能を選択" }).click();
+  await page.getByRole("button", { name: /画像生成/ }).click();
+  await page.getByRole("textbox", { name: "メッセージ" }).fill("猫");
+  await page.getByRole("button", { name: "送信" }).click();
+  await page.getByRole("button", { name: "e2e-ok" }).click();
+  await page.getByRole("button", { name: "プロファイルから選ぶ" }).click();
+  await page.getByTestId("profile-categories-card").getByRole("button", { name: "未分類" }).click();
+  await page.getByRole("button", { name: "e2e-pickを使う" }).first().click();
+
+  const generate = page.getByRole("button", { name: "生成", exact: true });
+  await expect(generate).toHaveCount(2);
+  await expect(generate.first()).toBeDisabled();
+  await expect(generate.last()).toBeEnabled();
+  await generate.last().click();
+  await expect(page.getByText(/生成中|生成に失敗しました/)).toBeVisible({ timeout: 30_000 });
 });

@@ -1,6 +1,6 @@
 import "./styles.css";
 import { createEffect, onSettled, untrack } from "solid-js";
-import { listRecipes } from "@/modules/imagine/client";
+import { listRecipes, type ImagePick } from "@/modules/imagine/client";
 import { listCategories, listProfiles } from "@/modules/profile/client";
 import { Composer } from "@/modules/thread/features/conversation/client/composer";
 import { MessageList } from "@/modules/thread/features/conversation/client/message-list";
@@ -22,6 +22,15 @@ export function Conversation(props: { threadId?: string | undefined }) {
       });
     },
   );
+  const scrollToEnd = () => requestAnimationFrame(() => (log.scrollTop = log.scrollHeight));
+  const showCategories = (pick?: ImagePick) => {
+    void listCategories()
+      .then((categories) => {
+        session.dispatch({ type: "profile-categories-loaded", categories, pick });
+        scrollToEnd();
+      })
+      .catch((error: unknown) => console.error("profile categories failed", error));
+  };
   onSettled(() => {
     void listRecipes().then((recipes) => session.dispatch({ type: "recipes-loaded", recipes }));
   });
@@ -45,21 +54,25 @@ export function Conversation(props: { threadId?: string | undefined }) {
             log.scrollTop = log.scrollHeight;
           });
         }}
-        onProfileList={() => {
-          void listCategories()
-            .then((categories) => {
-              session.dispatch({ type: "profile-categories-loaded", categories });
-              requestAnimationFrame(() => (log.scrollTop = log.scrollHeight));
-            })
-            .catch((error: unknown) => console.error("profile categories failed", error));
+        onProfileList={() => showCategories()}
+        onPickProfile={showCategories}
+        onProfilePicked={(pick, profileId) => {
+          session.dispatch({ type: "profile-picked", pick, profileId });
+          scrollToEnd();
         }}
         onProfileCreate={() => {
           session.dispatch({ type: "profile-create-requested" });
           requestAnimationFrame(() => (log.scrollTop = log.scrollHeight));
         }}
-        onProfileCategory={(categoryId, categoryName) => {
+        onProfileCategory={(categoryId, categoryName, pick) => {
           void listProfiles(categoryId ?? undefined).then((profiles) => {
-            session.dispatch({ type: "profile-list-loaded", categoryId, categoryName, profiles });
+            session.dispatch({
+              type: "profile-list-loaded",
+              categoryId,
+              categoryName,
+              profiles,
+              pick,
+            });
             requestAnimationFrame(() => (log.scrollTop = log.scrollHeight));
           });
         }}
