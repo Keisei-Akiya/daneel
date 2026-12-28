@@ -12,7 +12,8 @@
 
 # --- クラス ---
 :スレッド a owl:Class ;
-    rdfs:label "スレッド"@ja .
+    rdfs:label "スレッド"@ja ;
+    rdfs:comment "削除すると、中のメッセージとジョブも一緒に消える。成果物は残り、単独で参照できる"@ja .
 
 :メッセージ a owl:Class ;
     rdfs:subClassOf prov:Entity ;
@@ -147,7 +148,7 @@
 
 :分類 a owl:Class ;
     rdfs:label "分類"@ja ;
-    rdfs:comment "利用者が作るプロファイルのグループ。見られるのは自分のものだけ"@ja .
+    rdfs:comment "利用者が作るプロファイルのグループ。見られるのは自分のものだけ。削除しても、属していたプロファイルは残る"@ja .
 
 :属する a owl:ObjectProperty ;
     rdfs:label "属する"@ja ;
