@@ -10,6 +10,7 @@ from pydantic import (
     StrictInt,
     StrictStr,
     field_validator,
+    model_validator,
 )
 
 from app.domains.comfy.schemes import ModelDeclaration
@@ -41,6 +42,13 @@ class Recipe(BaseModel):
         if len(destinations) != len(set(destinations)):
             raise ValueError("model destination is declared more than once")
         return models
+
+    @model_validator(mode="after")
+    def comfy_workflow_requires_models(self) -> "Recipe":
+        output = next(node for node in self.nodes if node.id == self.output.node)
+        if output.type == "comfy_workflow" and not self.models:
+            raise ValueError("comfy_workflow recipes must declare their models")
+        return self
 
 
 class TextToImageInputs(BaseModel):

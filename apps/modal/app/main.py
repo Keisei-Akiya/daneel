@@ -6,7 +6,7 @@ The recipe carries the graph; model files live on the hermes-models Volume.
 import modal
 from fastapi import HTTPException, Response, status
 from fastapi.responses import JSONResponse
-from pydantic import JsonValue, ValidationError
+from pydantic import ValidationError
 
 from app.domains.comfy.clients.storage import retrieve_comfy_models
 from app.domains.recipe.core.planning import output_node, plan
@@ -107,13 +107,7 @@ class Executor:
 
     @modal.method()
     def run(self, workflow: dict) -> bytes:
-        if output_node(workflow).type == "comfy_workflow":
-            return comfy_runner(workflow)
         return run_text_to_image(self.pipe, plan(workflow))
-
-
-def comfy_runner(workflow: dict[str, JsonValue]) -> bytes:
-    return ComfyExecutor().run.remote(workflow)
 
 
 @app.cls(

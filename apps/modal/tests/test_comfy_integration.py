@@ -48,14 +48,22 @@ def workflow(name: str, slots: dict[str, bytes]) -> dict[str, object]:
         "images": {name: encode(image) for name, image in slots.items()},
     }
     return {
+        "models": [
+            {
+                "repository": "Comfy-Org/Qwen-Image-Edit",
+                "revision": "f68ace85e60b4a02a323e394253731947657b7d2",
+                "path": "split_files/diffusion_models/qwen_image_edit_2509_fp8_e4m3fn.safetensors",
+                "folder": "diffusion_models",
+            }
+        ],
         "nodes": [{"id": "n1", "type": "comfy_workflow", "inputs": inputs}],
         "output": {"node": "n1"},
     }
 
 
 def test_two_images_in_produce_a_decodable_png() -> None:
-    executor = modal.Cls.from_name("daneel-exec", "ComfyExecutor")()
-    out = executor.run.remote(
+    runner = modal.Function.from_name("daneel-exec", "run_comfy_recipe")
+    out = runner.remote(
         workflow(
             GRAPH,
             {
