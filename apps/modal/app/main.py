@@ -75,19 +75,30 @@ def fetch_models() -> None:
 
 
 @app.function(image=comfy_image, volumes={MODELS: comfy_models}, timeout=1800)
-def prepare_comfy_models(models: list[dict]) -> None:
-    from huggingface_hub import hf_hub_download
+def prepare_comfy_models(models: list[dict], verify_existing: bool = False) -> None:
+    from huggingface_hub import get_hf_file_metadata, hf_hub_download, hf_hub_url
 
     from app.domains.comfy.schemes import ModelDeclaration
 
     declarations = tuple(ModelDeclaration.model_validate(model) for model in models)
+
+    def file_metadata(repository: str, path: str, revision: str) -> tuple[str, int]:
+        metadata = get_hf_file_metadata(
+            hf_hub_url(repo_id=repository, filename=path, revision=revision)
+        )
+        if metadata.etag is None or metadata.size is None:
+            raise ValueError("Hugging Face metadata is missing LFS sha256 or size")
+        return metadata.etag.strip('"'), metadata.size
+
     retrieve_comfy_models(
         lambda repository, path, revision: hf_hub_download(
             repo_id=repository,
             filename=path,
             revision=revision,
         ),
+        file_metadata,
         declarations,
+        verify_existing=verify_existing,
     )
     comfy_models.commit()
 
@@ -124,7 +135,7 @@ class ComfyExecutor:
         return run_comfy(workflow)
 
 
-@app.function(image=comfy_image, volumes={MODELS: comfy_models}, timeout=1800)
+@app.function(image=comfy_image, volumes={MODELS: comfy_models}, timeout=2700)
 def run_comfy_recipe(workflow: dict) -> bytes:
     from app.domains.recipe.schemes import Recipe
 

@@ -1,3 +1,4 @@
+from hashlib import sha256
 from pathlib import Path
 
 import pytest
@@ -83,7 +84,11 @@ def test_retrieve_comfy_models_downloads_only_missing_files(
         file.write_bytes(b"downloaded")
         return str(file)
 
-    storage.retrieve_comfy_models(download, models)
+    storage.retrieve_comfy_models(
+        download,
+        lambda *_: (sha256(b"existing").hexdigest(), 8),
+        models,
+    )
 
     assert downloaded == [(models[1].repository, models[1].path, models[1].revision)]
     assert existing.read_bytes() == b"existing"
@@ -97,11 +102,17 @@ def test_existing_destination_rejects_a_different_model_identity(
     model = MODELS[0]
     source = tmp_path / "source"
     source.write_bytes(b"model")
-    storage.retrieve_comfy_models(lambda *_: str(source), (model,))
+    storage.retrieve_comfy_models(
+        lambda *_: str(source), lambda *_: (sha256(b"model").hexdigest(), 5), (model,)
+    )
     different = model.model_copy(update={"revision": "0" * 40})
 
     with pytest.raises(ValueError, match="conflicts"):
-        storage.retrieve_comfy_models(lambda *_: str(source), (different,))
+        storage.retrieve_comfy_models(
+            lambda *_: str(source),
+            lambda *_: (sha256(b"model").hexdigest(), 5),
+            (different,),
+        )
 
 
 def test_interrupted_copy_does_not_leave_a_final_file(
@@ -112,7 +123,6 @@ def test_interrupted_copy_does_not_leave_a_final_file(
     source = tmp_path / "source"
     source.write_bytes(b"complete model")
     destination = storage.model_volume_path(model)
-    temporary = destination.with_name(f".{destination.name}.tmp")
     original_copyfile = storage.shutil.copyfile
 
     def interrupted_copy(_: str, target: Path) -> None:
@@ -122,16 +132,69 @@ def test_interrupted_copy_does_not_leave_a_final_file(
     monkeypatch.setattr(storage.shutil, "copyfile", interrupted_copy)
 
     with pytest.raises(OSError, match="interrupted"):
-        storage.retrieve_comfy_models(lambda *_: str(source), (model,))
+        storage.retrieve_comfy_models(
+            lambda *_: str(source),
+            lambda *_: (sha256(b"complete model").hexdigest(), 13),
+            (model,),
+        )
 
     assert not destination.exists()
-    assert temporary.read_bytes() == b"partial"
+    assert list(destination.parent.glob(f".{destination.name}.*.tmp")) == []
 
     monkeypatch.setattr(storage.shutil, "copyfile", original_copyfile)
-    storage.retrieve_comfy_models(lambda *_: str(source), (model,))
+    storage.retrieve_comfy_models(
+        lambda *_: str(source),
+        lambda *_: (sha256(b"complete model").hexdigest(), 13),
+        (model,),
+    )
 
     assert destination.read_bytes() == b"complete model"
-    assert not temporary.exists()
+
+
+def test_legacy_destination_is_checked_before_identity_is_recorded(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(storage, "VOLUME_MODELS_ROOT", tmp_path / "volume")
+    model = MODELS[0]
+    destination = storage.model_volume_path(model)
+    destination.parent.mkdir(parents=True)
+    destination.write_bytes(b"legacy model")
+    metadata_calls: list[tuple[str, str, str]] = []
+
+    def file_metadata(repository: str, path: str, revision: str) -> tuple[str, int]:
+        metadata_calls.append((repository, path, revision))
+        return sha256(b"legacy model").hexdigest(), 12
+
+    storage.retrieve_comfy_models(lambda *_: pytest.fail("downloaded"), file_metadata, (model,))
+
+    manifest = destination.with_name(f".{destination.name}.json")
+    assert manifest.is_file()
+    assert metadata_calls == [(model.repository, model.path, model.revision)]
+
+
+def test_legacy_destination_mismatch_does_not_record_identity(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(storage, "VOLUME_MODELS_ROOT", tmp_path / "volume")
+    model = MODELS[0]
+    destination = storage.model_volume_path(model)
+    destination.parent.mkdir(parents=True)
+    destination.write_bytes(b"other model")
+
+    with pytest.raises(ValueError, match="does not match"):
+        storage.retrieve_comfy_models(
+            lambda *_: pytest.fail("downloaded"),
+            lambda *_: (sha256(b"wrong model").hexdigest(), 11),
+            (model,),
+        )
+
+    assert not destination.with_name(f".{destination.name}.json").exists()
+
+
+def test_temporary_model_paths_are_unique(tmp_path: Path) -> None:
+    destination = tmp_path / "model.safetensors"
+
+    assert storage._temporary_path(destination) != storage._temporary_path(destination)
 
 
 def test_comfy_links_are_derived_from_manifest(
