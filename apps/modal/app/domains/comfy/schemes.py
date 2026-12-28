@@ -50,6 +50,12 @@ COMFY_MODELS = (
         path="Qwen-Image-Lightning-4steps-V1.0.safetensors",
         folder="loras",
     ),
+    ComfyModel(
+        repository="Comfy-Org/sam3.1",
+        revision="7bb8374780a725b4353ed31f3a9395c9742b5621",
+        path="checkpoints/sam3.1_multiplex_fp16.safetensors",
+        folder="checkpoints",
+    ),
 )
 
 

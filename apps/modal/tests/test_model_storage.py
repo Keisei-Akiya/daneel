@@ -7,10 +7,11 @@ from app.domains.comfy.clients import storage
 
 
 def test_comfy_model_manifest_has_fixed_sources_and_volume_paths() -> None:
-    assert len(schemes.COMFY_MODELS) == 4
+    assert len(schemes.COMFY_MODELS) == 5
     assert {model.repository for model in schemes.COMFY_MODELS} == {
         "Comfy-Org/Qwen-Image-Edit",
         "Comfy-Org/Qwen-Image",
+        "Comfy-Org/sam3.1",
         "lightx2v/Qwen-Image-Lightning",
     }
     assert [
@@ -20,6 +21,7 @@ def test_comfy_model_manifest_has_fixed_sources_and_volume_paths() -> None:
         "/models/hf/split_files/text_encoders/qwen_2.5_vl_7b_fp8_scaled.safetensors",
         "/models/hf/split_files/vae/qwen_image_vae.safetensors",
         "/models/hf/split_files/loras/Qwen-Image-Lightning-4steps-V1.0.safetensors",
+        "/models/hf/split_files/checkpoints/sam3.1_multiplex_fp16.safetensors",
     ]
 
 
