@@ -40,6 +40,9 @@ export function Conversation(props: { threadId?: string | undefined }) {
         onStarted={(index, jobId) => {
           const threadId = session.state.activeId;
           if (threadId) session.dispatch({ type: "job-started", threadId, index, jobId });
+          requestAnimationFrame(() => {
+            log.scrollTop = log.scrollHeight;
+          });
         }}
       />
       <Composer
