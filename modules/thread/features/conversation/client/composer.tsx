@@ -95,7 +95,11 @@ export function Composer(props: {
               onInput={onInput}
               onKeyDown={(event) => {
                 if (event.key === "Escape") props.dispatch({ type: "suggestions", open: false });
-                if (event.key === "Enter" && !event.shiftKey) {
+                if (
+                  event.key === "Enter" &&
+                  (event.ctrlKey || event.metaKey) &&
+                  !event.isComposing
+                ) {
                   event.preventDefault();
                   event.currentTarget.form?.requestSubmit();
                 }
