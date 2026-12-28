@@ -1,26 +1,43 @@
-"""Link the model files held on the Modal Volume into the ComfyUI tree."""
+"""Link and retrieve the models declared for ComfyUI."""
 
 import os
+import shutil
+from collections.abc import Callable
+from pathlib import Path
 
-COMFY_ROOT = "/root/comfy"
-MODELS = (
-    ("qwen_image_edit_2509_fp8_e4m3fn.safetensors", "diffusion_models"),
-    ("qwen_2.5_vl_7b_fp8_scaled.safetensors", "text_encoders"),
-    ("qwen_image_vae.safetensors", "vae"),
-    ("Qwen-Image-Lightning-4steps-V1.0.safetensors", "loras"),
-)
+from app.domains.comfy.schemes import COMFY_MODELS, ComfyModel
+
+COMFY_ROOT = Path("/root/comfy")
+VOLUME_MODELS_ROOT = Path("/models/hf/split_files")
 
 
-def _link(model: str, folder: str) -> None:
-    src = f"/models/hf/split_files/{folder}/{model}"
-    dst_dir = f"{COMFY_ROOT}/models/{folder}"
-    os.makedirs(dst_dir, exist_ok=True)
-    if not os.path.exists(src):
-        raise RuntimeError(f"required model missing from Volume: {model}")
-    dst = f"{dst_dir}/{model}"
-    if not os.path.lexists(dst):
-        os.symlink(src, dst)
+def model_volume_path(model: ComfyModel) -> Path:
+    return VOLUME_MODELS_ROOT / model.folder / Path(model.path).name
+
+
+def _link(model: ComfyModel) -> None:
+    source = model_volume_path(model)
+    destination_directory = COMFY_ROOT / "models" / model.folder
+    destination = destination_directory / source.name
+    destination_directory.mkdir(parents=True, exist_ok=True)
+    if not source.exists():
+        raise RuntimeError(f"required model missing from Volume: {source.name}")
+    if not os.path.lexists(destination):
+        destination.symlink_to(source)
 
 
 def ensure_comfy_models() -> None:
-    tuple(map(_link, *zip(*MODELS, strict=True)))
+    tuple(map(_link, COMFY_MODELS))
+
+
+def retrieve_comfy_models(
+    download: Callable[[str, str, str], str],
+    models: tuple[ComfyModel, ...] = COMFY_MODELS,
+) -> None:
+    for model in models:
+        destination = model_volume_path(model)
+        if destination.is_file():
+            continue
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        downloaded = download(model.repository, model.path, model.revision)
+        shutil.copyfile(downloaded, destination)

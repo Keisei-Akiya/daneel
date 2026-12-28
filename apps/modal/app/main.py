@@ -8,13 +8,14 @@ from fastapi import HTTPException, Response, status
 from fastapi.responses import JSONResponse
 from pydantic import JsonValue, ValidationError
 
+from app.domains.comfy.clients.storage import retrieve_comfy_models
 from app.domains.recipe.core.planning import output_node, plan
 from app.domains.recipe.services.run import run_comfy, run_text_to_image
 from app.domains.workflow.schemes import ExecuteWorkflowRequest
 
 app = modal.App("daneel-exec")
 models = modal.Volume.from_name("daneel-models", create_if_missing=True)
-comfy_models = modal.Volume.from_name("hermes-models")
+comfy_models = modal.Volume.from_name("hermes-models", create_if_missing=True)
 MODELS = "/models"
 REPO = "stabilityai/stable-diffusion-xl-base-1.0"
 LOCAL_DIR = f"{MODELS}/sdxl-base-1.0"
@@ -71,6 +72,20 @@ def fetch_models() -> None:
         ignore_patterns=["*.onnx*", "*.ckpt", "sd_xl_*"],
     )
     models.commit()
+
+
+@app.function(image=image, volumes={MODELS: comfy_models}, timeout=1800)
+def fetch_comfy_models() -> None:
+    from huggingface_hub import hf_hub_download
+
+    retrieve_comfy_models(
+        lambda repository, path, revision: hf_hub_download(
+            repo_id=repository,
+            filename=path,
+            revision=revision,
+        )
+    )
+    comfy_models.commit()
 
 
 @app.cls(
