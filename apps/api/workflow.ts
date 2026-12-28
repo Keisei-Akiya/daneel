@@ -1,12 +1,13 @@
 import { WorkflowEntrypoint, type WorkflowEvent, type WorkflowStep } from "cloudflare:workers";
 import { findArtifactKey, putArtifact, readStoredBytes } from "@/modules/artifact/server";
 import { jobQueries, runGeneration } from "@/modules/job/server";
-import { runModal } from "@/platform/modal";
+import { pollModal, startModal } from "@/platform/modal";
 
 const ports = {
   loadJob: jobQueries.loadJob,
   saveJob: jobQueries.saveJob,
-  runModal,
+  startModal,
+  pollModal,
   loadImage: readStoredBytes,
   hasArtifact: findArtifactKey,
   putArtifact,
@@ -17,7 +18,10 @@ export class GenerateImage extends WorkflowEntrypoint<Cloudflare.Env, { jobId: s
   override async run(event: Readonly<WorkflowEvent<{ jobId: string }>>, step: WorkflowStep) {
     await runGeneration(
       ports,
-      (name, config, work) => step.do(name, config, work),
+      {
+        do: (name, config, work) => step.do(name, config, work),
+        sleep: (name, duration) => step.sleep(name, duration),
+      },
       event.payload.jobId,
     );
   }
