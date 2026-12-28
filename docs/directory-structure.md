@@ -9,7 +9,7 @@ Python の実行系は `apps/modal` に分ける。
 
 ```text
 apps/
-├── api/              # Worker の組み立て。app.ts、main.ts、queue.ts、middleware、schema.ts。業務判断を置かない。
+├── api/              # Worker の組み立て。app.ts、main.ts、workflow.ts、middleware、schema.ts。業務判断を置かない。
 ├── web/              # SPA の組み立て。ルーター、共通の枠（layout.tsx）、routes。
 └── modal/            # Python の実行系。aube のワークスペースの外で modal deploy により管理する。
 modules/
@@ -63,7 +63,7 @@ migration は drizzle-kit が単一ディレクトリに出すため、module �
 - `packages` は `modules`、`platform`、`apps` を import できない。
 - `modules` は `apps` を import できない。ただし `client/api.ts` と `tests/` は除く。
 - テーブル定義は、その module と `apps/api/schema.ts` だけが import できる。
-- `apps/web` は `client.ts` だけを、`routes`、`queues`、`apps/api` は `server.ts` だけを import できる。
+- `apps/web` は `client.ts` だけを、`apps/api` は `server.ts` だけを import できる。
 
 加えて Oxlint が、コードでの親ディレクトリへの相対参照（`../`）を禁止する。
 `./` は許可する。
@@ -82,5 +82,8 @@ Python は `apps/modal` で `ruff`、`ty`、`pytest` を実行する。
 - `aube run build`: SPA と Worker を `.cloudflare/output` に出す。
 - `aube run deploy`: 本番 D1 に未適用の migration を適用してから `cf deploy` する。
 - Workers Builds の deploy command は、本番が `pnpm run deploy`、本番以外のブランチが `pnpm run preview` である。
-- `pnpm run preview` は版を作るだけで、本番の配信と D1 の migration を変えない。binding は本番と同じものを使う。
+- `pnpm run preview` は `daneel` の Worker Preview を作る。URL は `<ブランチ名>-daneel.keisei-akiya.workers.dev` である。D1 と R2 は本番と別で、`cloudflare.config.ts` の `isPreview` で切り替える。定義は `platform/config/environments.ts` にある。
+- Workflow は Preview ごとに分かれないため、プレビュー用の生成は別の Worker `daneel-preview` が受け持つ。`pnpm run preview` がこの Worker もデプロイする。この Worker は1つだけなので、生成の処理は最後に push したブランチのコードで動く。Cloudflare が Preview ごとの Workflow に対応したら、この Worker を消す。
+- Modal のプレビューは `apps/modal` で `uv run modal deploy --name daneel-exec-preview -m app.main` を実行して作る。Workers Builds は Modal をデプロイしないので、Modal を変えた PR では手で実行する。
+- 順番は、テスト、プレビューでの確認、マージである。
 - 依存の override は、pnpm でも読めるように `package.json` の `pnpm.overrides` に書く。

@@ -1,29 +1,33 @@
-import { bindings, defineConfig, triggers } from "cf/config";
+import { bindings, defineConfig, exports } from "cf/config";
 import * as entrypoint from "./apps/api/main.ts" with { type: "cf-worker" };
+import { environmentFor } from "./platform/config/environments.ts";
 
-export default defineConfig({
-  worker: {
-    name: "daneel",
-    compatibilityDate: "2026-02-24",
-    entrypoint,
-    workersDev: true,
-    previewUrls: true,
-    assets: { notFoundHandling: "single-page-application", runWorkerFirst: ["/api/*"] },
-    triggers: [
-      triggers.queue({
-        name: "daneel-jobs",
-        maxBatchSize: 10,
-        maxBatchTimeout: 5,
-        maxRetries: 5,
-        retryDelay: 15,
-      }),
-    ],
-    env: {
-      DB: bindings.d1({ name: "daneel-db", id: "83714e9c-c20b-45dd-8467-f968efcc60e2" }),
-      STORAGE: bindings.r2({ name: "daneel-storage" }),
-      JOBS: bindings.queue({ name: "daneel-jobs" }),
-      MODAL_URL: bindings.secret(),
-      MODAL_TOKEN: bindings.secret(),
+export default defineConfig(({ mode, isPreview }) => {
+  const target = environmentFor(isPreview ? "preview" : mode);
+  const isRunnerOnly = !isPreview && mode === "preview";
+  const storage = {
+    DB: bindings.d1(target.database),
+    STORAGE: bindings.r2({ name: target.bucket }),
+    GENERATE: bindings.workflow({
+      name: target.workflow,
+      worker: target.runner,
+      exportName: "GenerateImage",
+    }),
+  };
+  return {
+    worker: {
+      name: isPreview ? "daneel" : target.runner,
+      compatibilityDate: "2026-02-24",
+      entrypoint,
+      workersDev: !isRunnerOnly,
+      previewUrls: !isRunnerOnly,
+      assets: { notFoundHandling: "single-page-application", runWorkerFirst: ["/api/*"] },
+      ...(isPreview
+        ? { env: storage }
+        : {
+            exports: { GenerateImage: exports.workflow({ name: target.workflow }) },
+            env: { ...storage, MODAL_URL: bindings.secret(), MODAL_TOKEN: bindings.secret() },
+          }),
     },
-  },
+  };
 });

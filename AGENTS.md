@@ -19,4 +19,4 @@ Default five-role vocabulary (`needs-triage`, `needs-info`, `ready-for-agent`, `
 ### Deploy
 
 画面は Solid 2.0 の SPA（TanStack Router）、API は Hono の Worker。ビルドとデプロイは `cf` と Vite で、Void は使わない。Node 24 と aube は `mise.toml` で固定する。デプロイは `aube run deploy`（D1 の migration を適用してから `cf deploy`）。
-DB は drizzle-orm（`platform/database/client.ts`）、R2 と Queue は `cloudflare:workers` の `env` から使う。binding は `cloudflare.config.ts` に書く。マイグレーションは `aube exec drizzle-kit generate`。
+DB は drizzle-orm（`platform/database/client.ts`）、R2 と Workflows は `cloudflare:workers` の `env` から使う。binding は `cloudflare.config.ts` に書く。マイグレーションは `aube exec drizzle-kit generate`。

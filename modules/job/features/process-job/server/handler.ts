@@ -1,12 +1,6 @@
 import { parseRecipe } from "@/packages/contracts/recipe";
 import type { ModalResult } from "@/platform/modal";
-import {
-  isTerminal,
-  MAX_JOB_ATTEMPTS,
-  transitionJob,
-  workflowForInput,
-  type Job,
-} from "@/modules/job/domain";
+import { isTerminal, transitionJob, workflowForInput, type Job } from "@/modules/job/domain";
 
 export type ProcessJobPorts = {
   loadJob(id: string): Promise<Job | undefined>;
@@ -18,6 +12,7 @@ export type ProcessJobPorts = {
     body: ArrayBuffer,
     contentType: string,
   ): Promise<string>;
+  hasArtifact(ref: { jobId: string; name: string }): Promise<string | undefined>;
   saveArtifact(jobId: string, mediaType: string, storageKey: string): Promise<void>;
 };
 
@@ -45,50 +40,53 @@ const resolveImages = async (
     : undefined;
 };
 
-export const processJob = async (
-  ports: ProcessJobPorts,
-  jobId: string,
-  deliveryAttempt: number,
-  maxAttempts = MAX_JOB_ATTEMPTS,
-) => {
-  const job = await ports.loadJob(jobId);
-  if (!job || isTerminal(job)) return "skipped" as const;
-  const running = transitionJob(job, { type: "start", attempts: deliveryAttempt });
-  await ports.saveJob(running);
-  let snapshot: unknown;
-  let input: unknown;
+export type Generation =
+  | { status: "generated"; storageKey: string }
+  | { status: "failed"; error: string }
+  | { status: "skipped" };
+
+const parseJob = (job: Job) => {
   try {
-    snapshot = JSON.parse(running.recipeSnapshot);
-    input = JSON.parse(running.input);
+    const recipe = parseRecipe(JSON.parse(job.recipeSnapshot));
+    const input: unknown = JSON.parse(job.input);
+    return recipe.success && input && typeof input === "object" && !Array.isArray(input)
+      ? { recipe: recipe.output, input: input as Record<string, unknown> }
+      : undefined;
   } catch {
-    await ports.saveJob(transitionJob(running, { type: "fail", error: "job data is invalid" }));
-    return "failed" as const;
+    return undefined;
   }
-  const recipe = parseRecipe(snapshot);
-  if (!recipe.success || !input || typeof input !== "object" || Array.isArray(input)) {
-    await ports.saveJob(transitionJob(running, { type: "fail", error: "job data is invalid" }));
-    return "failed" as const;
-  }
-  const resolved = await resolveImages(ports, input as Record<string, unknown>);
-  if (!resolved) {
-    await ports.saveJob(transitionJob(running, { type: "fail", error: "input image is missing" }));
-    return "failed" as const;
-  }
-  const result = await ports.runModal(workflowForInput(recipe.output.workflow, resolved));
-  if (!result.ok) {
-    if (result.classification === "permanent" || deliveryAttempt >= maxAttempts) {
-      await ports.saveJob(transitionJob(running, { type: "fail", error: result.error }));
-      return "failed" as const;
-    }
-    await ports.saveJob({ ...running, error: result.error });
-    return "retry" as const;
-  }
-  const storageKey = await ports.putArtifact(
-    { jobId, name: "result.png" },
-    result.bytes,
-    "image/png",
-  );
+};
+
+export const generateImage = async (ports: ProcessJobPorts, jobId: string): Promise<Generation> => {
+  const job = await ports.loadJob(jobId);
+  if (!job || isTerminal(job)) return { status: "skipped" };
+  const running = transitionJob(job, { type: "start", attempts: job.attempts + 1 });
+  await ports.saveJob(running);
+  const ref = { jobId, name: "result.png" };
+  const stored = await ports.hasArtifact(ref);
+  if (stored) return { status: "generated", storageKey: stored };
+  const parsed = parseJob(running);
+  if (!parsed) return { status: "failed", error: "job data is invalid" };
+  const input = await resolveImages(ports, parsed.input);
+  if (!input) return { status: "failed", error: "input image is missing" };
+  const result = await ports.runModal(workflowForInput(parsed.recipe.workflow, input));
+  if (result.ok)
+    return {
+      status: "generated",
+      storageKey: await ports.putArtifact(ref, result.bytes, "image/png"),
+    };
+  if (result.classification === "permanent") return { status: "failed", error: result.error };
+  throw new Error(result.error);
+};
+
+export const recordResult = async (ports: ProcessJobPorts, jobId: string, storageKey: string) => {
+  const job = await ports.loadJob(jobId);
+  if (!job || isTerminal(job)) return;
   await ports.saveArtifact(jobId, "image/png", storageKey);
-  await ports.saveJob(transitionJob(running, { type: "succeed" }));
-  return "done" as const;
+  await ports.saveJob(transitionJob(job, { type: "succeed" }));
+};
+
+export const recordFailure = async (ports: ProcessJobPorts, jobId: string, error: string) => {
+  const job = await ports.loadJob(jobId);
+  if (job && !isTerminal(job)) await ports.saveJob(transitionJob(job, { type: "fail", error }));
 };

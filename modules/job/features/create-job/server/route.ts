@@ -30,7 +30,7 @@ export const createJobRoutes = new Hono().post("/jobs", async (c) => {
         putArtifact({ jobId: uploadId, name: `${slot}.png` }, body, "image/png"),
       insertJob,
       enqueue: async (jobId) => {
-        await env.JOBS.send({ jobId });
+        await env.GENERATE.create({ id: jobId, params: { jobId } });
       },
       newUploadId: () => uuidv7(),
       newSeed: () => crypto.getRandomValues(new Uint32Array(1))[0],

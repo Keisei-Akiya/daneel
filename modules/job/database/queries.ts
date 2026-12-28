@@ -43,5 +43,10 @@ export const saveJob = async (job: Job) => {
 };
 
 export const saveArtifactRecord = async (jobId: string, mediaType: string, storageKey: string) => {
+  const saved = await db()
+    .select({ jobId: artifacts.jobId })
+    .from(artifacts)
+    .where(eq(artifacts.storageKey, storageKey));
+  if (saved.length) return;
   await db().insert(artifacts).values({ jobId, mediaType, storageKey });
 };
