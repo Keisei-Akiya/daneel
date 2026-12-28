@@ -3,6 +3,14 @@ import * as v from "valibot";
 export const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 const IMAGE_TYPES = ["image/png", "image/jpeg", "image/webp"] as const;
 export type ProfileImageType = (typeof IMAGE_TYPES)[number];
+export type ProfileCategoryItem = { id: string; name: string };
+export type ProfileCardItem = {
+  id: string;
+  name: string;
+  description: string;
+  mediaType: string;
+  createdAt: string;
+};
 
 const ProfileInputSchema = v.object({
   name: v.pipe(v.string(), v.trim(), v.minLength(1), v.maxLength(100)),

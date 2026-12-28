@@ -1,20 +1,12 @@
 import "./styles.css";
-import { For, onSettled, Show } from "solid-js";
-import { createProfilesStore } from "./profile-list-store";
+import { For, Show } from "solid-js";
+import type { ProfileCardItem } from "@/modules/profile/domain";
 
-export function ProfileList(props: {
-  categoryId?: string;
-  refresh?: (refresh: () => Promise<void>) => void;
-}) {
-  const store = createProfilesStore(props.categoryId);
-  props.refresh?.(store.refresh);
-  onSettled(() => {
-    void store.refresh();
-  });
+export function ProfileList(props: { profiles: ProfileCardItem[] }) {
   return (
     <section aria-label="プロファイル一覧" class="profile-list">
-      <Show when={store.profiles().length > 0} fallback={<p>プロファイルはまだありません。</p>}>
-        <For each={store.profiles()}>
+      <Show when={props.profiles.length > 0} fallback={<p>プロファイルはまだありません。</p>}>
+        <For each={props.profiles}>
           {(profile) => (
             <article class="profile-card">
               <img src={`/api/profiles/${profile.id}/image`} alt={profile.name} />

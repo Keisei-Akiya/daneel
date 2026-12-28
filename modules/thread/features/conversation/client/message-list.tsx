@@ -1,6 +1,7 @@
 import { For, Show } from "solid-js";
 import { RecipeChoiceCard, RecipeJobCard, RecipeRunCard } from "@/modules/imagine/client";
 import { ProfileCard } from "@/modules/profile/client";
+import type { ProfileCardItem } from "@/modules/profile/client";
 import type { Message } from "@/modules/thread/domain";
 import type { RecipeListItem } from "@/packages/contracts/recipe";
 
@@ -10,6 +11,10 @@ export function MessageList(props: {
   recipes: readonly RecipeListItem[];
   onChoose: (index: number, recipeName: string) => void;
   onStarted: (index: number, jobId: string) => void;
+  onProfileList: () => void;
+  onProfileCreate: () => void;
+  onProfileCategory: (id: string | null, name: string) => void;
+  onProfileCreated: (profile: ProfileCardItem) => void;
 }) {
   return (
     <div class="log" ref={(element) => props.ref(element)}>
@@ -31,6 +36,10 @@ export function MessageList(props: {
                 recipes={props.recipes}
                 onChoose={props.onChoose}
                 onStarted={props.onStarted}
+                onProfileList={props.onProfileList}
+                onProfileCreate={props.onProfileCreate}
+                onProfileCategory={props.onProfileCategory}
+                onProfileCreated={props.onProfileCreated}
               />
             )}
           </For>
@@ -50,6 +59,10 @@ function renderMessage(props: {
   recipes: readonly RecipeListItem[];
   onChoose: (index: number, recipeName: string) => void;
   onStarted: (index: number, jobId: string) => void;
+  onProfileList: () => void;
+  onProfileCreate: () => void;
+  onProfileCategory: (id: string | null, name: string) => void;
+  onProfileCreated: (profile: ProfileCardItem) => void;
 }) {
   const message = props.message;
   if (message.role === "user")
@@ -81,10 +94,38 @@ function renderMessage(props: {
         </div>
       </div>
     );
-  if (message.kind === "profile")
+  if (message.kind === "profile-menu")
     return (
       <div class="msg assistant">
-        <ProfileCard />
+        <ProfileCard kind="menu" onList={props.onProfileList} onCreate={props.onProfileCreate} />
+      </div>
+    );
+  if (message.kind === "profile-categories")
+    return (
+      <div class="msg assistant">
+        <ProfileCard
+          kind="categories"
+          categories={message.categories}
+          onChoose={props.onProfileCategory}
+        />
+      </div>
+    );
+  if (message.kind === "profile-list")
+    return (
+      <div class="msg assistant">
+        <ProfileCard kind="list" categoryName={message.categoryName} profiles={message.profiles} />
+      </div>
+    );
+  if (message.kind === "profile-upload")
+    return (
+      <div class="msg assistant">
+        <ProfileCard kind="upload" onCreated={props.onProfileCreated} />
+      </div>
+    );
+  if (message.kind === "profile-created")
+    return (
+      <div class="msg assistant">
+        <ProfileCard kind="created" profile={message.profile} />
       </div>
     );
   if (message.kind === "recipe-choice")

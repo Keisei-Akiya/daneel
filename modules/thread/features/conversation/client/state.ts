@@ -1,3 +1,4 @@
+import type { ProfileCategoryItem, ProfileCardItem } from "@/modules/profile/client";
 import type { RecipeListItem } from "@/packages/contracts/recipe";
 import type { FieldValue, Plugin } from "@/modules/plugin/client";
 import { normalResponse, type Drafts, type Message } from "@/modules/thread/domain";
@@ -20,6 +21,15 @@ export type Event =
   | { type: "recipes-loaded"; recipes: readonly RecipeListItem[] }
   | { type: "choose-recipe"; index: number; recipeName: string }
   | { type: "job-started"; threadId: string; index: number; jobId: string }
+  | { type: "profile-categories-loaded"; categories: ProfileCategoryItem[] }
+  | {
+      type: "profile-list-loaded";
+      categoryId: string | null;
+      categoryName: string;
+      profiles: ProfileCardItem[];
+    }
+  | { type: "profile-create-requested" }
+  | { type: "profile-created"; profile: ProfileCardItem }
   | { type: "field"; id: string; value: FieldValue }
   | { type: "query"; value: string; suggestOpen: boolean }
   | { type: "suggestions"; open: boolean }
@@ -102,6 +112,27 @@ export const createTransition =
           ...messages.slice(event.index + 1),
         ]);
       }
+      case "profile-categories-loaded":
+      case "profile-list-loaded":
+      case "profile-create-requested":
+      case "profile-created": {
+        if (!state.activeId) return state;
+        const message: Message =
+          event.type === "profile-categories-loaded"
+            ? { role: "assistant", kind: "profile-categories", categories: event.categories }
+            : event.type === "profile-list-loaded"
+              ? {
+                  role: "assistant",
+                  kind: "profile-list",
+                  categoryId: event.categoryId,
+                  categoryName: event.categoryName,
+                  profiles: event.profiles,
+                }
+              : event.type === "profile-created"
+                ? { role: "assistant", kind: "profile-created", profile: event.profile }
+                : { role: "assistant", kind: "profile-upload" };
+        return withThread(state, state.activeId, [...currentMessages(state), message]);
+      }
       case "field":
         return { ...state, fieldValues: { ...state.fieldValues, [event.id]: event.value } };
       case "query":
@@ -122,7 +153,7 @@ export const createTransition =
           plugin?.id === "image"
             ? { role: "assistant", kind: "recipe-choice", text }
             : plugin?.id === "profile"
-              ? { role: "assistant", kind: "profile", text }
+              ? { role: "assistant", kind: "profile-menu" }
               : plugin?.id === "research"
                 ? {
                     role: "assistant",

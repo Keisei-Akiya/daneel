@@ -1,22 +1,40 @@
 import { expect, test } from "@playwright/test";
 
-test("チャットのプロファイルカードから作成し、分類別一覧を表示する", async ({ page, request }) => {
+test("プロファイルカードを会話に追加し、作成した分類の一覧を表示する", async ({
+  page,
+  request,
+}) => {
   await page.goto("/");
   await page.getByRole("button", { name: "機能を選択" }).click();
   await page.getByRole("button", { name: /プロファイル/ }).click();
   await page.getByRole("button", { name: "送信" }).click();
-  await page.getByRole("button", { name: "作成する" }).click();
-  await page.getByLabel("名前").fill("e2e-profile");
-  await page.getByLabel("説明").fill("e2e description");
-  await page.getByLabel("分類（任意）").fill("e2e-category");
-  await page.getByLabel("画像").setInputFiles("apps/modal/tests/fixtures/image_1.png");
-  await page.getByRole("button", { name: "アップロードして作成" }).click();
 
-  await page.getByRole("button", { name: "一覧を見る" }).click();
-  await page.getByRole("button", { name: "e2e-category" }).click();
-  const card = page.locator(".profile-card").filter({ hasText: "e2e-profile" });
-  await expect(card).toBeVisible();
-  await expect(card.getByRole("img", { name: "e2e-profile" })).toHaveAttribute(
+  const menuCard = page.getByTestId("profile-menu-card");
+  await expect(menuCard).toBeVisible();
+  await menuCard.getByRole("button", { name: "作成する" }).click();
+  const uploadCard = page.getByTestId("profile-upload-card");
+  await expect(menuCard).toBeVisible();
+  await uploadCard.getByLabel("名前").fill("e2e-profile");
+  await uploadCard.getByLabel("説明").fill("e2e description");
+  await uploadCard.getByLabel("分類（任意）").fill("e2e-category");
+  await uploadCard.getByLabel("画像").setInputFiles("apps/modal/tests/fixtures/image_1.png");
+  await uploadCard.getByRole("button", { name: "アップロードして作成" }).click();
+
+  const createdCard = page.getByTestId("profile-created-card");
+  await expect(createdCard.getByRole("img", { name: "e2e-profile" })).toHaveAttribute(
+    "src",
+    /^\/api\/profiles\/.+\/image$/,
+  );
+  await expect(menuCard).toBeVisible();
+  await menuCard.getByRole("button", { name: "一覧を見る" }).click();
+  const categoriesCard = page.getByTestId("profile-categories-card");
+  await expect(menuCard).toBeVisible();
+  await categoriesCard.getByRole("button", { name: "e2e-category" }).click();
+  const listCard = page.getByTestId("profile-list-card");
+  await expect(listCard.getByText("e2e-category", { exact: true })).toBeVisible();
+  const profile = listCard.locator(".profile-card").filter({ hasText: "e2e-profile" });
+  await expect(profile).toBeVisible();
+  await expect(profile.getByRole("img", { name: "e2e-profile" })).toHaveAttribute(
     "src",
     /^\/api\/profiles\/.+\/image$/,
   );
@@ -26,7 +44,7 @@ test("チャットのプロファイルカードから作成し、分類別一�
   const all = await request.get("/api/profiles");
   expect(all.status()).toBe(200);
   const { profiles } = await all.json();
-  const created = profiles.find((profile: { name: string }) => profile.name === "e2e-profile");
+  const created = profiles.find((item: { name: string }) => item.name === "e2e-profile");
   expect(created).toBeDefined();
   expect(created).not.toHaveProperty("storageKey");
   const image = await request.get(`/api/profiles/${created.id}/image`);

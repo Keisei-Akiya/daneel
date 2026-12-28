@@ -1,8 +1,9 @@
 import { For, Show, onSettled, createSignal } from "solid-js";
+import type { ProfileCardItem } from "@/modules/profile/domain";
 import { createProfileUpload } from "./upload-store";
 import { listCategories } from "./api";
 
-export function UploadProfile(props: { onCreated: () => void }) {
+export function UploadProfile(props: { onCreated: (profile: ProfileCardItem) => void }) {
   const store = createProfileUpload();
   const [categories, setCategories] = createSignal<{ id: string; name: string }[]>([]);
   onSettled(() => void listCategories().then(setCategories));
@@ -10,9 +11,10 @@ export function UploadProfile(props: { onCreated: () => void }) {
     event.preventDefault();
     const form = event.currentTarget;
     if (!(form instanceof HTMLFormElement)) return;
-    if (await store.submit(new FormData(form))) {
+    const profile = await store.submit(new FormData(form));
+    if (profile) {
       form.reset();
-      props.onCreated();
+      props.onCreated(profile);
     }
   };
   return (
