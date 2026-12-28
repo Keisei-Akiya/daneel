@@ -48,7 +48,7 @@ export function Composer(props: {
             prompt = element;
             props.ref(element);
           }}
-          rows={2}
+          rows={1}
           placeholder="メッセージ"
           aria-label="メッセージ"
           onInput={onInput}

@@ -65,9 +65,9 @@
   width: 100%;
   border: 0;
   background: none;
-  resize: vertical;
+  resize: none;
   outline: none;
-  min-height: 58px;
+  field-sizing: content;
   max-height: 180px;
   padding: 8px 0;
 }
