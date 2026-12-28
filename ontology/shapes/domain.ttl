@@ -133,6 +133,7 @@
                       :対象 ?value .
                 FILTER NOT EXISTS { ?value :持ち主 ?user }
                 FILTER NOT EXISTS { ?value a :アカウント連携サービス }
+                FILTER NOT EXISTS { ?user :持つ ?value }
             }
         """
     ] .
@@ -141,3 +142,54 @@
     sh:targetClass :作成 , :参照 , :更新 , :削除 ;
     sh:property [ sh:path :実行者 ; sh:minCount 1 ; sh:maxCount 1 ; sh:message "操作の実行者は必ず1人" ] ;
     sh:property [ sh:path :対象 ; sh:minCount 1 ; sh:message "操作の対象は必ずある" ] .
+
+:ThreadDeletionCascades a sh:NodeShape ;
+    sh:targetClass :削除 ;
+    sh:sparql [
+        sh:message "スレッドを削除すると、中のメッセージとジョブも消える" ;
+        sh:select """
+            PREFIX : <https://daneel.example/ontology#>
+            PREFIX prov: <http://www.w3.org/ns/prov#>
+            SELECT $this ?value
+            WHERE {
+                $this :対象 ?thread .
+                ?thread a :スレッド ;
+                        (:含む|:含む/:登録する) ?value .
+                FILTER NOT EXISTS { ?value prov:wasInvalidatedBy $this }
+            }
+        """
+    ] .
+
+:ThreadDeletionKeepsArtifacts a sh:NodeShape ;
+    sh:targetClass :削除 ;
+    sh:sparql [
+        sh:message "スレッドを削除しても、成果物は残る" ;
+        sh:select """
+            PREFIX : <https://daneel.example/ontology#>
+            PREFIX prov: <http://www.w3.org/ns/prov#>
+            SELECT $this ?value
+            WHERE {
+                $this :対象 ?thread .
+                ?thread a :スレッド ;
+                        :含む/:登録する/:生成する ?value .
+                { $this :対象 ?value } UNION { ?value prov:wasInvalidatedBy $this }
+            }
+        """
+    ] .
+
+:CategoryDeletionKeepsProfiles a sh:NodeShape ;
+    sh:targetClass :削除 ;
+    sh:sparql [
+        sh:message "分類を削除しても、属していたプロファイルは残る" ;
+        sh:select """
+            PREFIX : <https://daneel.example/ontology#>
+            PREFIX prov: <http://www.w3.org/ns/prov#>
+            SELECT $this ?value
+            WHERE {
+                $this :対象 ?category .
+                ?category a :分類 .
+                ?value :属する ?category .
+                { $this :対象 ?value } UNION { ?value prov:wasInvalidatedBy $this }
+            }
+        """
+    ] .
