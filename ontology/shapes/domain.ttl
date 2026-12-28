@@ -1,0 +1,143 @@
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix :   <https://daneel.example/ontology#> .
+
+:ProfileOnlyImageShape a sh:NodeShape ;
+    sh:targetSubjectsOf :プロファイルになる ;
+    sh:class :画像の成果物 ;
+    sh:message "プロファイルになれるのは画像の成果物だけ" .
+
+:ImportNeedsLinkShape a sh:NodeShape ;
+    sh:targetSubjectsOf :連携サービスから取り込む ;
+    sh:sparql [
+        sh:message "連携していない利用者は取り込めない" ;
+        sh:select """
+            PREFIX : <https://daneel.example/ontology#>
+            SELECT $this
+            WHERE {
+                $this :連携サービスから取り込む ?p .
+                FILTER NOT EXISTS { ?l a :作成 ; :実行者 $this ; :対象 ?svc . ?svc a :アカウント連携サービス }
+            }
+        """
+    ] .
+
+:OwnerOnly_連携サービスから取り込む a sh:NodeShape ;
+    sh:targetSubjectsOf :連携サービスから取り込む ;
+    sh:sparql [
+        sh:message "自分のプロファイルだけ対象にできる" ;
+        sh:select """
+            PREFIX : <https://daneel.example/ontology#>
+            SELECT $this ?value
+            WHERE {
+                $this :連携サービスから取り込む ?value .
+                FILTER NOT EXISTS { ?value :持ち主 $this }
+            }
+        """
+    ] .
+
+:LinkedOnly_連携解除 a sh:NodeShape ;
+    sh:targetClass :削除 ;
+    sh:sparql [
+        sh:message "自分が連携したものだけ解除できる" ;
+        sh:select """
+            PREFIX : <https://daneel.example/ontology#>
+            SELECT $this ?value
+            WHERE {
+                $this :実行者 ?user ;
+                      :対象 ?value .
+                ?value a :アカウント連携サービス .
+                FILTER NOT EXISTS { ?l a :作成 ; :実行者 ?user ; :対象 ?value }
+            }
+        """
+    ] .
+
+:LinkedOnly_送り先 a sh:NodeShape ;
+    sh:targetSubjectsOf :送り先 ;
+    sh:sparql [
+        sh:message "連携した写真サービスにだけ送れる" ;
+        sh:select """
+            PREFIX : <https://daneel.example/ontology#>
+            SELECT $this ?value
+            WHERE {
+                $this :実行者 ?user ;
+                      :送り先 ?value .
+                FILTER NOT EXISTS { ?l a :作成 ; :実行者 ?user ; :対象 ?value }
+            }
+        """
+    ] .
+
+:OwnerRequired_プロファイル a sh:NodeShape ;
+    sh:targetClass :プロファイル ;
+    sh:property [ sh:path :持ち主 ; sh:minCount 1 ; sh:maxCount 1 ; sh:message "プロファイルの持ち主は必ず1人" ] .
+
+:OwnerRequired_分類 a sh:NodeShape ;
+    sh:targetClass :分類 ;
+    sh:property [ sh:path :持ち主 ; sh:minCount 1 ; sh:maxCount 1 ; sh:message "分類の持ち主は必ず1人" ] .
+
+:OwnerRequired_レシピ a sh:NodeShape ;
+    sh:targetClass :レシピ ;
+    sh:property [ sh:path :持ち主 ; sh:minCount 1 ; sh:maxCount 1 ; sh:message "レシピの持ち主は必ず1人" ] .
+
+:OwnerRequired_スキル a sh:NodeShape ;
+    sh:targetClass :スキル ;
+    sh:property [ sh:path :持ち主 ; sh:minCount 1 ; sh:maxCount 1 ; sh:message "スキルの持ち主は必ず1人" ] .
+
+:OwnerRequired_成果物 a sh:NodeShape ;
+    sh:targetClass :成果物 ;
+    sh:property [ sh:path :持ち主 ; sh:minCount 1 ; sh:maxCount 1 ; sh:message "成果物の持ち主は必ず1人" ] .
+
+:ThreadOwner a sh:NodeShape ;
+    sh:targetClass :スレッド ;
+    sh:property [
+        sh:path [ sh:inversePath :持つ ] ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "スレッドの持ち主は必ず1人"
+    ] .
+
+:UserMessageJob a sh:NodeShape ;
+    sh:targetClass :ユーザーメッセージ ;
+    sh:property [
+        sh:path :登録する ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "ユーザーメッセージのジョブは必ず1件"
+    ] .
+
+:JobReply a sh:NodeShape ;
+    sh:targetClass :ジョブ ;
+    sh:property [ sh:path :結果として生む ; sh:maxCount 1 ; sh:message "ジョブの返信は多くて1件" ] .
+
+:JobState a sh:NodeShape ;
+    sh:targetClass :ジョブ ;
+    sh:property [
+        sh:path :状態を持つ ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:in ( :待ち :実行中 :完了 :失敗 ) ;
+        sh:message "ジョブの状態は必ず1つ"
+    ] .
+
+:ArtifactOrigin a sh:NodeShape ;
+    sh:targetClass :成果物 ;
+    sh:property [ sh:path :生成元の記録 ; sh:minCount 1 ; sh:message "成果物には生成元の記録が必ず残る" ] .
+
+:OwnerOnly_操作 a sh:NodeShape ;
+    sh:targetClass :作成 , :参照 , :更新 , :削除 ;
+    sh:sparql [
+        sh:message "自分のものだけ対象にできる" ;
+        sh:select """
+            PREFIX : <https://daneel.example/ontology#>
+            SELECT $this ?value
+            WHERE {
+                $this :実行者 ?user ;
+                      :対象 ?value .
+                FILTER NOT EXISTS { ?value :持ち主 ?user }
+                FILTER NOT EXISTS { ?value a :アカウント連携サービス }
+            }
+        """
+    ] .
+
+:OperationShape a sh:NodeShape ;
+    sh:targetClass :作成 , :参照 , :更新 , :削除 ;
+    sh:property [ sh:path :実行者 ; sh:minCount 1 ; sh:maxCount 1 ; sh:message "操作の実行者は必ず1人" ] ;
+    sh:property [ sh:path :対象 ; sh:minCount 1 ; sh:message "操作の対象は必ずある" ] .
