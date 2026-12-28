@@ -5,6 +5,9 @@ mock.module("@/modules/profile/features/upload-profile/server/persistence", () =
   insertProfile: async () => undefined,
   putProfileImage: async () => {},
 }));
+mock.module("@/modules/profile/database/queries", () => ({
+  getCategory: async () => undefined,
+}));
 
 const { uploadProfileRoutes } =
   await import("@/modules/profile/features/upload-profile/server/route");
