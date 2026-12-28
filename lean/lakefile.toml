@@ -1,5 +1,8 @@
 name = "daneel"
 defaultTargets = ["Daneel"]
 
+# 証明は各 module の proofs/ に置く。ここには Lake の設定だけを残す。
 [[lean_lib]]
 name = "Daneel"
+srcDir = "../src"
+roots = ["modules.job.proofs.StatusOnlyMovesForward", "packages.proofs.OnlyOwnerCanTouch"]

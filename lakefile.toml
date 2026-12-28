@@ -1,0 +1,12 @@
+name = "daneel"
+defaultTargets = ["JobProof", "PlatformProof"]
+
+[[lean_lib]]
+name = "JobProof"
+srcDir = "src/modules/job/proof"
+roots = ["StatusOnlyMovesForward"]
+
+[[lean_lib]]
+name = "PlatformProof"
+srcDir = "src/platform/proof"
+roots = ["OnlyOwnerCanTouch"]
