@@ -1,11 +1,11 @@
 """ComfyUI workflows.
 
-Copy a seeded workflow graph and its .slots.json mapping into the hermes-models
-Volume at /models/daneel/workflows/<name>.json and <name>.slots.json.
+The recipe carries the graph; model files live on the hermes-models Volume.
 """
 
 import modal
 from fastapi import HTTPException, Response, status
+from fastapi.responses import JSONResponse
 from pydantic import JsonValue, ValidationError
 
 from app.domains.recipe.core.planning import output_node, plan
@@ -28,13 +28,14 @@ image = (
         "accelerate",
         "safetensors",
         "huggingface_hub",
+        "fastapi",
     )
     .add_local_python_source("app")
 )
 comfy_image = (
     modal.Image.debian_slim(python_version="3.12")
     .apt_install("git", "libgl1", "libglib2.0-0")
-    .pip_install("torch", "torchvision", "torchaudio", "pydantic>=2.12.0")
+    .pip_install("torch", "torchvision", "torchaudio", "pydantic>=2.12.0", "fastapi")
     .run_commands(
         "git clone https://github.com/comfyanonymous/ComfyUI /root/comfy",
         "git -C /root/comfy checkout --detach 63e5bf594339f676b4b15e072529873e3448409e",
@@ -46,9 +47,11 @@ web_image = modal.Image.debian_slim(python_version="3.12").pip_install("fastapi"
 
 
 def error_status(error: Exception) -> int:
-    return status.HTTP_400_BAD_REQUEST if isinstance(
-        error, (ValidationError, ValueError, TypeError, KeyError)
-    ) else status.HTTP_503_SERVICE_UNAVAILABLE
+    return (
+        status.HTTP_400_BAD_REQUEST
+        if isinstance(error, (ValidationError, ValueError, TypeError, KeyError))
+        else status.HTTP_503_SERVICE_UNAVAILABLE
+    )
 
 
 @app.function(image=image, volumes={MODELS: models}, timeout=1800)
@@ -108,12 +111,20 @@ class ComfyExecutor:
         return run_comfy(workflow)
 
 
-@app.function(image=web_image, timeout=1800)
+@app.function(image=web_image, timeout=60)
 @modal.fastapi_endpoint(method="POST", requires_proxy_auth=True)
-def execute_workflow(item: JsonValue) -> Response:
+def execute_workflow(item: ExecuteWorkflowRequest) -> Response:
     try:
-        workflow = ExecuteWorkflowRequest.model_validate(item).workflow
-        result = Executor().run.remote(workflow)
+        if item.workflow is not None:
+            comfy = output_node(item.workflow).type == "comfy_workflow"
+            runner = ComfyExecutor() if comfy else Executor()
+            call = runner.run.spawn(item.workflow)
+            return JSONResponse({"callId": call.object_id}, status.HTTP_202_ACCEPTED)
+        result = modal.FunctionCall.from_id(str(item.callId)).get(timeout=0)
+    except TimeoutError:
+        return Response(status_code=status.HTTP_202_ACCEPTED)
     except Exception as error:
-        raise HTTPException(status_code=error_status(error), detail="Workflow execution failed") from error
+        raise HTTPException(
+            status_code=error_status(error), detail="Workflow execution failed"
+        ) from error
     return Response(content=result, media_type="image/png")

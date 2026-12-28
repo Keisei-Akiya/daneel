@@ -19,7 +19,7 @@ jobs:
       - run: uv run --locked lint-imports
         working-directory: apps/modal
       - run: aube run lint
-      - run: bun src/scripts/test-workers-compat.ts
+      - run: bun tooling/test-workers-compat.ts
       - run: aube run build
 
   ontology:

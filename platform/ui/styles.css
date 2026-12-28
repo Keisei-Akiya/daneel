@@ -1,0 +1,293 @@
+@import "tailwindcss";
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-border-soft: var(--border-soft);
+  --font-display: var(--font-display);
+  --font-body: var(--font-body);
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+}
+:root {
+  color-scheme: light;
+  --solar-base03: #002b36;
+  --solar-base02: #073642;
+  --solar-base01: #586e75;
+  --solar-base00: #657b83;
+  --solar-base0: #839496;
+  --solar-base1: #93a1a1;
+  --solar-base2: #eee8d5;
+  --solar-base3: #fdf6e3;
+  --solar-yellow: #b58900;
+  --solar-orange: #cb4b16;
+  --solar-red: #dc322f;
+  --solar-magenta: #d33682;
+  --solar-violet: #6c71c4;
+  --solar-blue: #268bd2;
+  --solar-cyan: #2aa198;
+  --solar-green: #859900;
+  --bg: var(--solar-base3);
+  --surface: var(--solar-base2);
+  --surface-warm: var(--solar-base2);
+  --fg: var(--solar-base03);
+  --fg-2: var(--solar-base02);
+  --muted: var(--solar-base01);
+  --meta: var(--solar-base03);
+  --border-soft: var(--solar-base1);
+  --accent: var(--solar-blue);
+  --accent-on: var(--solar-base3);
+  --accent-hover: var(--solar-base02);
+  --font-display: Georgia, "Times New Roman", serif;
+  --font-body: Arial, system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --focus-ring: 0 0 0 3px var(--solar-blue);
+  --glass-surface: rgba(238, 232, 213, 0.38);
+  --glass-border: rgba(101, 123, 131, 0.42);
+  --glass-shadow: 0 10px 30px rgba(0, 43, 54, 0.08);
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: var(--solar-base03);
+  --surface: var(--solar-base02);
+  --surface-warm: var(--solar-base01);
+  --fg: var(--solar-base3);
+  --fg-2: var(--solar-base2);
+  --muted: var(--solar-base1);
+  --meta: var(--solar-base1);
+  --border-soft: var(--solar-base01);
+  --accent-on: var(--solar-base03);
+  --accent-hover: var(--solar-cyan);
+  --glass-surface: rgba(7, 54, 66, 0.38);
+  --glass-border: rgba(147, 161, 161, 0.3);
+  --glass-shadow: 0 12px 34px rgba(0, 0, 0, 0.2);
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+}
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font: 16px/1.6 var(--font-body);
+}
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+}
+:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  line-height: 1.2;
+  margin: 0;
+}
+.app {
+  height: 100dvh;
+  min-height: 0;
+}
+.side {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: min(320px, 88vw);
+  z-index: 20;
+  background: var(--glass-surface);
+  border-right: 1px solid var(--glass-border);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  transform: translateX(-105%);
+  visibility: hidden;
+  transition:
+    transform 220ms ease,
+    visibility 220ms;
+  box-shadow: var(--glass-shadow);
+  padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+}
+.side.open {
+  transform: translateX(0);
+  visibility: visible;
+  transition-property: transform;
+}
+.drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 19;
+  border: 0;
+  padding: 0;
+  background: #0005;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 220ms ease,
+    visibility 220ms;
+}
+.drawer-backdrop.open {
+  opacity: 1;
+  visibility: visible;
+}
+.menu-btn {
+  position: fixed;
+  z-index: 21;
+  top: max(8px, env(safe-area-inset-top));
+  left: max(8px, env(safe-area-inset-left));
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--glass-surface);
+  color: var(--fg);
+  font-size: 28px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.menu-btn.open {
+  left: calc(min(320px, 88vw) - 56px);
+  font-size: 32px;
+}
+.side.open .brand {
+  padding-top: 56px;
+}
+.brand {
+  padding: 20px;
+  font: 20px var(--font-display);
+}
+.brand small {
+  display: block;
+  font: 14px var(--font-body);
+  color: var(--meta);
+}
+.new-chat {
+  margin: 0;
+  width: 48px;
+  height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  background: var(--accent);
+  color: var(--accent-on);
+  border: 0;
+  border-radius: 12px;
+  font-weight: 600;
+}
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0 12px;
+}
+.nav-link {
+  display: block;
+  border: 0;
+  background: none;
+  text-align: left;
+  text-decoration: none;
+  padding: 10px 12px;
+  border-radius: 8px;
+  color: var(--fg-2);
+}
+.nav-link:hover {
+  background: var(--bg);
+}
+.nav-link.current {
+  background: var(--surface-warm);
+  color: var(--fg);
+  font-weight: 600;
+}
+.side h3 {
+  font:
+    600 11px/1 Arial,
+    sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--meta);
+  padding: 20px 20px 8px;
+}
+.side-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px;
+  border-top: 1px solid var(--border-soft);
+}
+.settings-button {
+  width: 48px;
+  height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  text-decoration: none;
+  color: var(--fg-2);
+}
+.settings-button:hover,
+.settings-button[aria-current="page"] {
+  background: var(--surface-warm);
+  color: var(--fg);
+}
+.main {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  padding-top: calc(60px + env(safe-area-inset-top));
+}
+@supports (backdrop-filter: blur(1px)) {
+  .side {
+    backdrop-filter: blur(14px) saturate(110%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .side,
+  .drawer-backdrop {
+    transition: none;
+  }
+}
+.settings {
+  flex: 1;
+  overflow: auto;
+  padding: 24px;
+}
+.settings-inner {
+  max-width: 900px;
+  margin: 0 auto;
+}
+.settings h1 {
+  font-size: 28px;
+  margin-bottom: 8px;
+}
+.settings-intro {
+  color: var(--muted);
+  margin: 0 0 20px;
+}
+@media (max-width: 760px) {
+  .settings {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+}

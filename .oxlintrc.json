@@ -1,10 +1,23 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "ignorePatterns": ["**/routeTree.gen.ts"],
-  "plugins": ["import"],
+  "ignorePatterns": [
+    "**/routeTree.gen.ts",
+    "**/*.d.ts"
+  ],
+  "plugins": [
+    "import"
+  ],
   "overrides": [
     {
-      "files": ["src/**/*"],
+      "files": [
+        "apps/api/**",
+        "apps/web/**",
+        "modules/**",
+        "platform/**",
+        "packages/**",
+        "tooling/**",
+        "test/**"
+      ],
       "rules": {
         "no-restricted-imports": [
           "error",
@@ -20,14 +33,15 @@
       }
     },
     {
-      "files": ["src/**"],
+      "files": [
+        "apps/api/**",
+        "apps/web/**",
+        "modules/**",
+        "platform/**",
+        "packages/**"
+      ],
       "excludeFiles": [
-        "src/**/tests/**",
-        "src/scripts/smoke-workflow.ts",
-        "src/scripts/check-conventions.ts",
-        "src/scripts/check-db-tables.ts",
-        "src/scripts/check-frontend-icons.ts",
-        "src/scripts/test-workers-compat.ts"
+        "**/tests/**"
       ],
       "rules": {
         "no-restricted-imports": [

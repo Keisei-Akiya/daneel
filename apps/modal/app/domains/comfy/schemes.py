@@ -11,7 +11,7 @@ from pydantic import (
     field_validator,
 )
 
-from app.domains.workflow.schemes import MAX_IMAGE_SLOTS, WORKFLOW_NAME_PATTERN
+from app.domains.workflow.schemes import MAX_GRAPH_CHARS, MAX_IMAGE_SLOTS, SlotName
 
 OutputFilename = Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9_.-]{1,180}$")]
 
@@ -65,7 +65,7 @@ class PromptResponse(BaseModel):
     prompt_id: str
 
 
-WorkflowIdentifier = Annotated[str, StringConstraints(pattern=WORKFLOW_NAME_PATTERN)]
+GraphText = Annotated[str, StringConstraints(max_length=MAX_GRAPH_CHARS)]
 PromptText = Annotated[str, StringConstraints(min_length=1, max_length=4000)]
 ImageData = Annotated[
     str, StringConstraints(max_length=((8 * 1024 * 1024 + 2) // 3) * 4)
@@ -75,11 +75,11 @@ ImageData = Annotated[
 class GenerateRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    workflow: WorkflowIdentifier
+    workflow: GraphText
     prompt: PromptText
     seed: Annotated[int, Field(ge=0, le=0xFFFFFFFFFFFFFFFF)]
     images: Annotated[
-        dict[WorkflowIdentifier, ImageData],
+        dict[SlotName, ImageData],
         Field(min_length=1, max_length=MAX_IMAGE_SLOTS),
     ]
 

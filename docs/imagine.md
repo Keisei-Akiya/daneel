@@ -39,7 +39,7 @@
   依存は `thread → imagine → job` と `thread → job` の一方向とする。
 - ドメイン語は、リポジトリ直下の `GLOSSARY.md` に従う。
 - ジョブの状態は D1 に置く。
-  スキーマは `src/db/schema.ts` に追加する。
+  スキーマは `apps/api/schema.ts` に追加する。
 - 構成は [directory-structure.md](directory-structure.md) に従う。
 
 ## 既存の ADR との関係
@@ -49,9 +49,11 @@
   tech-stack.md の「重い処理がない」前提への追記は、別の変更で行う。
 - 単一 Worker 構成（[tech-stack.md](tech-stack.md)）は変えない。
   Imagine のルートとジョブ処理は、既存の Worker に同居させる。
-- ジョブの非同期化は Void の `queues/` を使う。
-  - 配置は `src/queues/<name>.ts`。`export default defineQueue<T>(...)` で consumer を定義し、送信は `queues.<name>.send(body)` で行う。
-  - dead-letter queue は構成されないため、`failed` 状態は `jobs.status` で持つ。retry の上限を超えたら consumer が `failed` に更新する。
+- ジョブの非同期化は Cloudflare Workflows を使う。
+  - Workflow は `apps/api/workflow.ts`、binding は `cloudflare.config.ts` に書き、開始は `env.GENERATE.create({ id: jobId, params: { jobId } })` で行う。
+  - 段は、Modal への予約、10秒ごとの確認（最大90回）、結果の記録である。画像は確認の段で R2 に保存する。R2 に結果があれば予約しない。
+  - Modal の受け口は `{workflow}` に 202 と `callId` を返す。`{callId}` には、生成中は 202、完了なら PNG を返す。応答を待ち続けないので、接続の時間切れが起きない。
+  - 一時的な失敗は段ごとに5回まで再実行する。確認の再実行では生成し直さない。使い切ったら `jobs.status` を `failed` にする。
   - consumer はジョブ ID だけを受け取り、状態は D1 から読む。
   - TanStack Solid Start との併用は公式に記載がない。実際の送受信の確認は #25 の実装で行う。
 - Mastra のワークフロー（別 PR で提案中）との関係は、この文書では決めない。
@@ -65,8 +67,18 @@
 - 取り込みはコードのデプロイと独立している。
 - `/api/recipes` は Access のみで守る。
 
+## 生成の流れと入力
+
+- 画面は、画像生成の依頼 → レシピを選ぶカード → そのレシピのカード（画像の入力と「生成」）→ 結果の画像、の順に進む。
+- `POST /api/jobs` は multipart で `recipeName`、`text`、スロット名ごとの PNG を受ける。
+- 入力画像は R2 に置き、Job の `input` にはキーだけを持つ。D1 の 1 行に画像は入らないためである。
+- プロンプトは `promptTemplate` と依頼の本文を改行でつなぐ。seed は Job の作成時に決める。
+- `comfy_workflow` のグラフはレシピが持つ。`<PROMPT>` と `<SEED>` を 1 つずつ置く。
+- すべての `LoadImage` は `<...>` の形のプレースホルダを持ち、ノード id の小さい順にスロット名順の画像が入る。
+- 使えるノードは `apps/modal/app/domains/workflow/schemes.py` の許可リスト、モデルは `storage.py` の一覧で決まる。
+
 ## 認可の前提
 
 - Worker 全体は Cloudflare Access の裏に置く（方針 A）。`/api/session` と `/api/chat` は Access のみで守る。
-- `/api/artifacts/*` は Access に加えて Bearer トークンを要求する。
+- `/api/artifacts/*` の読み取りは Access のみで守る。書き込みは Access に加えて Bearer トークンを要求する。
 - Access を外す変更は、`/api/session` と `/api/chat` に別の認可を足してから行う。

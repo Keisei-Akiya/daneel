@@ -1,0 +1,54 @@
+.recipe-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.recipe-choice {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--border-soft);
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.recipe-choice:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.recipe-run {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.slot {
+  display: grid;
+  gap: 6px;
+  cursor: pointer;
+}
+.slot-drop {
+  display: grid;
+  place-items: center;
+  min-height: 96px;
+  padding: 8px;
+  border: 1px dashed var(--border-soft);
+  border-radius: 12px;
+  background: var(--bg);
+  color: var(--meta);
+}
+.slot:focus-within .slot-drop {
+  outline: 2px solid currentColor;
+}
+.slot-drop img {
+  max-width: 100%;
+  max-height: 200px;
+  object-fit: contain;
+  border-radius: 8px;
+}
+.recipe-run button {
+  width: 100%;
+}
+.generated-image {
+  max-width: 100%;
+  border-radius: 10px;
+}
