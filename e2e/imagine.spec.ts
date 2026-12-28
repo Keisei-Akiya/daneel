@@ -33,7 +33,7 @@ test("画像生成を送り、レシピを選んで画像を渡すと生成が�
   await page.getByRole("button", { name: /画像生成/ }).click();
   await page.getByRole("textbox", { name: "メッセージ" }).fill("猫");
   await page.getByRole("button", { name: "送信" }).click();
-  await page.getByRole("button", { name: "e2e-ok" }).click();
+  await page.getByRole("button", { name: "e2e-ok", exact: true }).click();
   const generate = page.getByRole("button", { name: "生成", exact: true });
   await expect(generate).toBeDisabled();
   await page.getByLabel("元の画像").setInputFiles("apps/modal/tests/fixtures/image_1.png");
@@ -66,7 +66,7 @@ test("画像の枠でプロファイルを選ぶと、その画像を入れた�
   await page.getByRole("button", { name: /画像生成/ }).click();
   await page.getByRole("textbox", { name: "メッセージ" }).fill("猫");
   await page.getByRole("button", { name: "送信" }).click();
-  await page.getByRole("button", { name: "e2e-ok" }).click();
+  await page.getByRole("button", { name: "e2e-ok", exact: true }).click();
   await page.getByRole("button", { name: "プロファイルから選ぶ" }).click();
   await page.getByTestId("profile-categories-card").getByRole("button", { name: "未分類" }).click();
   await page.getByRole("button", { name: "e2e-pickを使う" }).first().click();
@@ -77,4 +77,35 @@ test("画像の枠でプロファイルを選ぶと、その画像を入れた�
   await expect(generate.last()).toBeEnabled();
   await generate.last().click();
   await expect(page.getByText(/生成中|生成に失敗しました/)).toBeVisible({ timeout: 30_000 });
+});
+
+test("レシピを一覧から編集し、崩れた JSON は弾いて、直すと保存できる", async ({
+  page,
+  request,
+}) => {
+  const res = await request.put("/api/recipes", { data: { ...recipe, name: "e2e-edit" } });
+  expect(res.status()).toBe(200);
+
+  await page.goto("/");
+  await page.getByRole("button", { name: "機能を選択" }).click();
+  await page.getByRole("button", { name: /画像生成/ }).click();
+  await page.getByRole("textbox", { name: "メッセージ" }).fill("猫");
+  await page.getByRole("button", { name: "送信" }).click();
+  await page.getByRole("button", { name: "e2e-editを編集" }).click();
+
+  const card = page.getByTestId("recipe-edit-card");
+  const json = card.getByLabel("JSON");
+  const original = await json.inputValue();
+  await json.fill("{ 崩れた");
+  await card.getByRole("button", { name: "保存" }).click();
+  await expect(card.getByRole("alert")).toHaveText("JSON の形式が崩れています。");
+
+  await json.fill(original);
+  await card.getByLabel("名前").fill("e2e-renamed");
+  await card.getByLabel("説明").fill("編集した説明");
+  await card.getByRole("button", { name: "保存" }).click();
+  await expect(page.getByText("レシピ「e2e-renamed」を保存しました。")).toBeVisible();
+  const stored = await (await request.get("/api/recipes/e2e-renamed")).json();
+  expect(JSON.parse(stored.body).description).toBe("編集した説明");
+  expect((await request.get("/api/recipes/e2e-edit")).status()).toBe(404);
 });

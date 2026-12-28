@@ -24,6 +24,14 @@ export const MenuIcon = (props: { size: number }) => (
   </Icon>
 );
 
+export const EllipsisIcon = (props: { size: number }) => (
+  <Icon size={props.size}>
+    <circle cx="12" cy="12" r="1" />
+    <circle cx="19" cy="12" r="1" />
+    <circle cx="5" cy="12" r="1" />
+  </Icon>
+);
+
 export const XIcon = (props: { size: number }) => (
   <Icon size={props.size}>
     <path d="M18 6 6 18" />

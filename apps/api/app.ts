@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import { storeArtifactRoutes } from "@/modules/artifact/server";
-import { listRecipesRoutes, saveRecipeRoutes } from "@/modules/imagine/server";
+import { editRecipeRoutes, listRecipesRoutes, saveRecipeRoutes } from "@/modules/imagine/server";
 import { createJobRoutes, readJobRoutes } from "@/modules/job/server";
 import { streamReplyRoutes } from "@/modules/thread/server";
 import { listProfilesRoutes, uploadProfileRoutes } from "@/modules/profile/server";
@@ -15,6 +15,7 @@ export const app = new Hono()
   .route("/", storeArtifactRoutes)
   .route("/", saveRecipeRoutes)
   .route("/", listRecipesRoutes)
+  .route("/", editRecipeRoutes)
   .route("/", listProfilesRoutes)
   .route("/", uploadProfileRoutes)
   .route("/", streamReplyRoutes);

@@ -51,6 +51,7 @@ const RecipeUi = v.strictObject({
 
 export const Recipe = v.strictObject({
   name: v.pipe(v.string(), v.minLength(1), v.maxLength(120)),
+  description: v.optional(v.pipe(v.string(), v.maxLength(1000))),
   workflow: RecipeWorkflow,
   promptTemplate: v.pipe(v.string(), v.maxLength(8000)),
   slots: v.pipe(v.array(RecipeSlot), v.maxLength(16)),

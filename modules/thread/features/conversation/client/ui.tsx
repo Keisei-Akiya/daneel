@@ -47,6 +47,19 @@ export function Conversation(props: { threadId?: string | undefined }) {
             log.scrollTop = log.scrollHeight;
           });
         }}
+        onEdit={(index, recipeName) => {
+          session.dispatch({ type: "edit-recipe", index, recipeName });
+          scrollToEnd();
+        }}
+        onSaved={(index, recipeName) => {
+          const threadId = session.state.activeId;
+          if (!threadId) return;
+          void listRecipes().then((recipes) => {
+            session.dispatch({ type: "recipes-loaded", recipes });
+            session.dispatch({ type: "recipe-saved", threadId, index, recipeName });
+            scrollToEnd();
+          });
+        }}
         onStarted={(index, jobId) => {
           const threadId = session.state.activeId;
           if (threadId) session.dispatch({ type: "job-started", threadId, index, jobId });

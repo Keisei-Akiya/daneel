@@ -211,3 +211,23 @@ test("開いているスレッドが無いと、名前の変更は何もしな�
   const picked = transition(initialState(), { type: "select-plugin", id: "rename" });
   expect(transition(picked, { type: "send", text: "名前", threadId: "thread-1" })).toBe(picked);
 });
+
+test("レシピを編集して保存すると、前のカードを残して保存の記録と一覧を追加する", () => {
+  const before = requested(ok("合成"));
+  const editing = transition(before, { type: "edit-recipe", index: 1, recipeName: "合成" });
+  expect(kinds(editing)).toEqual(["user", "recipe-choice", "recipe-edit"]);
+  const saved = transition(editing, {
+    type: "recipe-saved",
+    threadId: "thread-1",
+    index: 2,
+    recipeName: "合成2",
+  });
+  expect(kinds(saved)).toEqual([
+    "user",
+    "recipe-choice",
+    "recipe-edit",
+    "recipe-saved",
+    "recipe-choice",
+  ]);
+  expect(saved.drafts["thread-1"]?.at(-1)).toMatchObject({ text: "猫" });
+});

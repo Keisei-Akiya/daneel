@@ -3,6 +3,10 @@
   flex-wrap: wrap;
   gap: 8px;
 }
+.recipe-entry {
+  display: inline-flex;
+  gap: 2px;
+}
 .recipe-choice {
   min-height: 44px;
   padding: 0 16px;

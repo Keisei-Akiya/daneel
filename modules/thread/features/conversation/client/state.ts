@@ -28,6 +28,8 @@ export type Event =
   | { type: "deselect-plugin" }
   | { type: "recipes-loaded"; recipes: readonly RecipeListItem[] }
   | { type: "choose-recipe"; index: number; recipeName: string }
+  | { type: "edit-recipe"; index: number; recipeName: string }
+  | { type: "recipe-saved"; threadId: string; index: number; recipeName: string }
   | { type: "job-started"; threadId: string; index: number; jobId: string }
   | {
       type: "profile-categories-loaded";
@@ -121,6 +123,30 @@ export const createTransition =
         return withThread(state, state.activeId, [
           ...currentMessages(state),
           { role: "assistant", kind: "recipe-run", recipeName: recipe.name, text: message.text },
+        ]);
+      }
+      case "edit-recipe": {
+        const message = currentMessages(state)[event.index];
+        if (!state.activeId) return state;
+        if (message?.role !== "assistant" || message.kind !== "recipe-choice") return state;
+        return withThread(state, state.activeId, [
+          ...currentMessages(state),
+          { role: "assistant", kind: "recipe-edit", recipeName: event.recipeName },
+        ]);
+      }
+      case "recipe-saved": {
+        const messages = state.drafts[event.threadId] ?? [];
+        const editing = messages[event.index];
+        if (editing?.role !== "assistant" || editing.kind !== "recipe-edit") return state;
+        const asked = messages
+          .slice(0, event.index)
+          .findLast((message) => message.role === "assistant" && message.kind === "recipe-choice");
+        const text = asked && "text" in asked ? asked.text : "";
+        return withThread(state, event.threadId, [
+          ...messages.slice(0, event.index + 1),
+          { role: "assistant", kind: "recipe-saved", recipeName: event.recipeName, text },
+          ...messages.slice(event.index + 1),
+          { role: "assistant", kind: "recipe-choice", text },
         ]);
       }
       case "job-started": {
