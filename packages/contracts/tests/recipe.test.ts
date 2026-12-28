@@ -29,6 +29,26 @@ test("許可リスト外のノードは拒否される", () => {
   expect(parseRecipe(withNodeType("shell")).success).toBe(false);
 });
 
+test("モデル宣言は許可された提供元、SHA、相対safetensorsパス、フォルダに限る", () => {
+  const model = {
+    repository: "Comfy-Org/Qwen-Image",
+    revision: "1f12b17be14c89b026c51a91d67c32f84bb047bc",
+    path: "split_files/vae/qwen_image_vae.safetensors",
+    folder: "vae",
+  };
+  expect(parseRecipe({ ...minimal, models: [model] }).success).toBe(true);
+  for (const invalid of [
+    { ...model, repository: "unknown/model" },
+    { ...model, revision: "main" },
+    { ...model, path: "../weights.safetensors" },
+    { ...model, path: "/weights.safetensors" },
+    { ...model, path: "weights.bin" },
+    { ...model, folder: "custom" },
+  ]) {
+    expect(parseRecipe({ ...minimal, models: [invalid] }).success).toBe(false);
+  }
+});
+
 test("コードを載せる余分なキーは拒否される", () => {
   expect(parseRecipe({ ...minimal, code: "print(1)" }).success).toBe(false);
 });

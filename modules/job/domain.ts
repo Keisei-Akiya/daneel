@@ -1,3 +1,5 @@
+import type { RecipeModel } from "@/packages/contracts/recipe";
+
 export const JOB_KINDS = ["reply", "imagine"] as const;
 
 export const JOB_STATUSES = ["pending", "running", "done", "failed"] as const;
@@ -38,8 +40,13 @@ export type RecipeWorkflow = {
   output: { node: string; output: string };
 };
 
-export const workflowForInput = (workflow: RecipeWorkflow, input: Record<string, unknown>) => ({
+export const workflowForInput = (
+  workflow: RecipeWorkflow,
+  input: Record<string, unknown>,
+  models: RecipeModel[] = [],
+) => ({
   ...workflow,
+  models,
   nodes: workflow.nodes.map((node) =>
     node.id === workflow.output.node ? { ...node, inputs: { ...node.inputs, ...input } } : node,
   ),

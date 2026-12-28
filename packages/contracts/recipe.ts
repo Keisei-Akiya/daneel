@@ -49,10 +49,43 @@ const RecipeUi = v.strictObject({
   fields: v.pipe(v.array(UiField), v.maxLength(32)),
 });
 
+const ModelFolder = v.picklist([
+  "checkpoints",
+  "clip",
+  "clip_vision",
+  "configs",
+  "controlnet",
+  "diffusers",
+  "diffusion_models",
+  "embeddings",
+  "gligen",
+  "hypernetworks",
+  "loras",
+  "photomaker",
+  "style_models",
+  "text_encoders",
+  "unet",
+  "upscale_models",
+  "vae",
+]);
+
+const RecipeModel = v.strictObject({
+  repository: v.pipe(v.string(), v.regex(/^(Comfy-Org|lightx2v)\/[A-Za-z0-9._-]+$/)),
+  revision: v.pipe(v.string(), v.regex(/^[0-9a-f]{40}$/)),
+  path: v.pipe(
+    v.string(),
+    v.regex(/^(?!\/)(?!.*(?:^|\/)\.\.?(?:\/|$))[A-Za-z0-9._/-]+\.safetensors$/),
+  ),
+  folder: ModelFolder,
+});
+
+export type RecipeModel = v.InferOutput<typeof RecipeModel>;
+
 export const Recipe = v.strictObject({
   name: v.pipe(v.string(), v.minLength(1), v.maxLength(120)),
   description: v.optional(v.pipe(v.string(), v.maxLength(1000))),
   workflow: RecipeWorkflow,
+  models: v.optional(v.pipe(v.array(RecipeModel), v.maxLength(64))),
   promptTemplate: v.pipe(v.string(), v.maxLength(8000)),
   slots: v.pipe(v.array(RecipeSlot), v.maxLength(16)),
   ui: RecipeUi,

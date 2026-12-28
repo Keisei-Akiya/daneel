@@ -2,7 +2,17 @@
 
 from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, Field, JsonValue, StrictInt, StrictStr
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    JsonValue,
+    StrictInt,
+    StrictStr,
+    field_validator,
+)
+
+from app.domains.comfy.schemes import ModelDeclaration
 
 
 class RecipeNode(BaseModel):
@@ -18,6 +28,19 @@ class RecipeOutput(BaseModel):
 class Recipe(BaseModel):
     nodes: Annotated[list[RecipeNode], Field(min_length=1)]
     output: RecipeOutput
+    models: list[ModelDeclaration] = Field(default_factory=list)
+
+    @field_validator("models")
+    @classmethod
+    def unique_model_destinations(
+        cls, models: list[ModelDeclaration]
+    ) -> list[ModelDeclaration]:
+        destinations = [
+            (model.folder, model.path.rsplit("/", 1)[-1]) for model in models
+        ]
+        if len(destinations) != len(set(destinations)):
+            raise ValueError("model destination is declared more than once")
+        return models
 
 
 class TextToImageInputs(BaseModel):

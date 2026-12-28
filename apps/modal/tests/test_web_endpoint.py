@@ -20,11 +20,11 @@ def client_for_endpoint() -> TestClient:
 def test_start_returns_a_call_id_without_waiting() -> None:
     from app import main
 
-    with patch.object(main, "ComfyExecutor") as executor:
-        executor.return_value.run.spawn.return_value.object_id = "fc-abc"
+    with patch.object(main, "run_comfy_recipe") as runner:
+        runner.spawn.return_value.object_id = "fc-abc"
         response = client_for_endpoint().post("/", json={"workflow": GRAPH_WORKFLOW})
     assert (response.status_code, response.json()) == (202, {"callId": "fc-abc"})
-    executor.return_value.run.spawn.assert_called_once_with(GRAPH_WORKFLOW)
+    runner.spawn.assert_called_once_with(GRAPH_WORKFLOW)
 
 
 def test_poll_returns_202_until_the_image_is_ready() -> None:

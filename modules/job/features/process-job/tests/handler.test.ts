@@ -9,6 +9,14 @@ const recipe = {
     nodes: [{ id: "image", type: "text_to_image", inputs: { prompt: "base" } }],
     output: { node: "image", output: "image" },
   },
+  models: [
+    {
+      repository: "Comfy-Org/Qwen-Image",
+      revision: "1f12b17be14c89b026c51a91d67c32f84bb047bc",
+      path: "split_files/vae/qwen_image_vae.safetensors",
+      folder: "vae",
+    },
+  ],
   promptTemplate: "{{prompt}}",
   slots: [],
   ui: { fields: [] },
@@ -178,5 +186,8 @@ test("画像のキーは中身に置き換えて Modal に渡す", async () => {
       return { ok: true, callId: "fc-1" };
     },
   });
-  expect(sent).toMatchObject({ nodes: [{ inputs: { images: { image_1: "AQID" } } }] });
+  expect(sent).toMatchObject({
+    models: recipe.models,
+    nodes: [{ inputs: { images: { image_1: "AQID" } } }],
+  });
 });
