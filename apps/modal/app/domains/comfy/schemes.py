@@ -16,6 +16,43 @@ from app.domains.workflow.schemes import MAX_GRAPH_CHARS, MAX_IMAGE_SLOTS, SlotN
 OutputFilename = Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9_.-]{1,180}$")]
 
 
+class ComfyModel(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    repository: str
+    revision: Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{40}$")]
+    path: str
+    folder: str
+
+
+COMFY_MODELS = (
+    ComfyModel(
+        repository="Comfy-Org/Qwen-Image-Edit",
+        revision="f68ace85e60b4a02a323e394253731947657b7d2",
+        path="split_files/diffusion_models/qwen_image_edit_2509_fp8_e4m3fn.safetensors",
+        folder="diffusion_models",
+    ),
+    ComfyModel(
+        repository="Comfy-Org/Qwen-Image",
+        revision="1f12b17be14c89b026c51a91d67c32f84bb047bc",
+        path="split_files/text_encoders/qwen_2.5_vl_7b_fp8_scaled.safetensors",
+        folder="text_encoders",
+    ),
+    ComfyModel(
+        repository="Comfy-Org/Qwen-Image",
+        revision="1f12b17be14c89b026c51a91d67c32f84bb047bc",
+        path="split_files/vae/qwen_image_vae.safetensors",
+        folder="vae",
+    ),
+    ComfyModel(
+        repository="lightx2v/Qwen-Image-Lightning",
+        revision="d468c534b360e0754c6bf9e38ed49e1e09cd2e2a",
+        path="Qwen-Image-Lightning-4steps-V1.0.safetensors",
+        folder="loras",
+    ),
+)
+
+
 class ImageInfo(BaseModel):
     model_config = ConfigDict(extra="ignore")
 
