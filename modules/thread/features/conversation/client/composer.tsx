@@ -43,45 +43,43 @@ export function Composer(props: {
         <Show when={props.state.suggestOpen}>
           <PluginSuggestions onPick={choosePlugin} />
         </Show>
-        <textarea
-          ref={(element) => {
-            prompt = element;
-            props.ref(element);
-          }}
-          rows={1}
-          placeholder="メッセージ"
-          aria-label="メッセージ"
-          onInput={onInput}
-          onKeyDown={(event) => {
-            if (event.key === "Escape") props.dispatch({ type: "suggestions", open: false });
-            if (event.key === "Enter" && !event.shiftKey) {
-              event.preventDefault();
-              event.currentTarget.form?.requestSubmit();
-            }
-          }}
-        />
-        <PluginFields
-          pluginId={props.state.pluginId}
-          values={props.state.fieldValues}
-          onField={onField}
-        />
-        <div class="composer-foot">
-          <div class="left-tools">
-            <button
-              type="button"
-              class="icon-btn"
-              aria-label="機能を選択"
-              onClick={() =>
-                props.dispatch({ type: "suggestions", open: !props.state.suggestOpen })
+        <div class="composer-options">
+          <PluginPill
+            pluginId={props.state.pluginId}
+            onRemove={() => props.dispatch({ type: "deselect-plugin" })}
+          />
+          <PluginFields
+            pluginId={props.state.pluginId}
+            values={props.state.fieldValues}
+            onField={onField}
+          />
+        </div>
+        <div class="composer-row">
+          <button
+            type="button"
+            class="icon-btn"
+            aria-label="機能を選択"
+            onClick={() => props.dispatch({ type: "suggestions", open: !props.state.suggestOpen })}
+          >
+            <PlusIcon size={18} />
+          </button>
+          <textarea
+            ref={(element) => {
+              prompt = element;
+              props.ref(element);
+            }}
+            rows={1}
+            placeholder="メッセージ"
+            aria-label="メッセージ"
+            onInput={onInput}
+            onKeyDown={(event) => {
+              if (event.key === "Escape") props.dispatch({ type: "suggestions", open: false });
+              if (event.key === "Enter" && !event.shiftKey) {
+                event.preventDefault();
+                event.currentTarget.form?.requestSubmit();
               }
-            >
-              <PlusIcon size={18} />
-            </button>
-            <PluginPill
-              pluginId={props.state.pluginId}
-              onRemove={() => props.dispatch({ type: "deselect-plugin" })}
-            />
-          </div>
+            }}
+          />
           <button class="send icon-btn" aria-label="送信" type="submit">
             <SendIcon size={18} />
           </button>
