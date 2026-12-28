@@ -40,4 +40,6 @@ def retrieve_comfy_models(
             continue
         destination.parent.mkdir(parents=True, exist_ok=True)
         downloaded = download(model.repository, model.path, model.revision)
-        shutil.copyfile(downloaded, destination)
+        temporary = destination.with_name(f".{destination.name}.tmp")
+        shutil.copyfile(downloaded, temporary)
+        os.replace(temporary, destination)
