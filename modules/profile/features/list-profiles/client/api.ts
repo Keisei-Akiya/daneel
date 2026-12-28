@@ -1,7 +1,3 @@
-import { hc } from "hono/client";
-import type { AppType } from "@/apps/api/app";
-
-const api = hc<AppType>("/");
 export type ProfileListItem = {
   id: string;
   name: string;
@@ -9,7 +5,16 @@ export type ProfileListItem = {
   mediaType: string;
   createdAt: string;
 };
-export const listProfiles = async (): Promise<ProfileListItem[]> => {
-  const res = await api.api.profiles.$get().catch(() => null);
-  return res?.ok ? (await res.json()).profiles : [];
+export const listCategories = async (): Promise<{ id: string; name: string }[]> => {
+  const res = await globalThis.fetch("/api/categories").catch(() => null);
+  return res?.ok
+    ? ((await res.json()) as { categories: { id: string; name: string }[] }).categories
+    : [];
+};
+export const listProfiles = async (categoryId?: string): Promise<ProfileListItem[]> => {
+  const url = categoryId
+    ? `/api/profiles?categoryId=${encodeURIComponent(categoryId)}`
+    : "/api/profiles?uncategorized=true";
+  const res = await globalThis.fetch(url).catch(() => null);
+  return res?.ok ? ((await res.json()) as { profiles: ProfileListItem[] }).profiles : [];
 };

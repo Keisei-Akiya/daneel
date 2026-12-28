@@ -3,6 +3,7 @@ import { v7 as uuidv7 } from "uuid";
 import { MAX_IMAGE_BYTES, detectImageType, parseProfileInput } from "@/modules/profile/domain";
 import { checkProfileContentLength } from "./rules";
 import { deleteProfileImage, insertProfile, putProfileImage } from "./persistence";
+import { getCategory } from "@/modules/profile/database/queries";
 
 export const uploadProfileRoutes = new Hono().post("/profiles", async (c) => {
   const verdict = checkProfileContentLength(c.req.header("content-length"));
@@ -18,10 +19,14 @@ export const uploadProfileRoutes = new Hono().post("/profiles", async (c) => {
   const names = form.getAll("name");
   const descriptions = form.getAll("description");
   const images = form.getAll("image");
+  const categoryIds = form.getAll("categoryId");
+  const categoryNames = form.getAll("categoryName");
   if (
     names.length !== 1 ||
     descriptions.length !== 1 ||
     images.length !== 1 ||
+    categoryIds.length > 1 ||
+    categoryNames.length > 1 ||
     !(images[0] instanceof File)
   )
     return c.json({ error: "invalid-fields" }, 400);
@@ -32,10 +37,29 @@ export const uploadProfileRoutes = new Hono().post("/profiles", async (c) => {
   const bytes = new Uint8Array(await image.arrayBuffer());
   const mediaType = detectImageType(bytes);
   if (!mediaType) return c.json({ error: "image-type" }, 415);
-  const storageKey = `profiles/${uuidv7()}`;
+  const rawCategoryName = categoryNames[0];
+  if (rawCategoryName !== undefined && typeof rawCategoryName !== "string")
+    return c.json({ error: "invalid-category" }, 400);
+  const categoryName = rawCategoryName?.trim() || undefined;
+  if (categoryIds.length && categoryName) return c.json({ error: "invalid-fields" }, 400);
+  let categoryId: string | undefined;
+  if (categoryIds.length) {
+    if (typeof categoryIds[0] !== "string" || !(await getCategory(categoryIds[0])))
+      return c.json({ error: "category-not-found" }, 400);
+    categoryId = categoryIds[0];
+  }
+  const id = uuidv7();
+  const storageKey = `profiles/${id}`;
   await putProfileImage(storageKey, bytes.buffer as ArrayBuffer, mediaType);
   try {
-    const profile = await insertProfile({ ...input.output, mediaType, storageKey });
+    const profile = await insertProfile({
+      id,
+      ...input.output,
+      mediaType,
+      storageKey,
+      categoryId,
+      categoryName,
+    });
     return c.json(
       {
         profile: {
@@ -48,8 +72,9 @@ export const uploadProfileRoutes = new Hono().post("/profiles", async (c) => {
       },
       201,
     );
-  } catch {
+  } catch (error) {
     await deleteProfileImage(storageKey);
+    console.error("profile save failed", error);
     return c.json({ error: "save-failed" }, 500);
   }
 });

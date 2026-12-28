@@ -4,6 +4,7 @@ export type Message =
   | { role: "user"; text: string; pluginId: Plugin["id"] | null }
   | { role: "assistant"; kind: "text"; text: string }
   | { role: "assistant"; kind: "recipe-choice"; text: string }
+  | { role: "assistant"; kind: "profile"; text: string }
   | { role: "assistant"; kind: "recipe-run"; recipeName: string; text: string }
   | { role: "assistant"; kind: "recipe-job"; recipeName: string; jobId: string }
   | {

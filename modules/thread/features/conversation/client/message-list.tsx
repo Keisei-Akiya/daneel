@@ -1,5 +1,6 @@
 import { For, Show } from "solid-js";
 import { RecipeChoiceCard, RecipeJobCard, RecipeRunCard } from "@/modules/imagine/client";
+import { ProfileCard } from "@/modules/profile/client";
 import type { Message } from "@/modules/thread/domain";
 import type { RecipeListItem } from "@/packages/contracts/recipe";
 
@@ -78,6 +79,12 @@ function renderMessage(props: {
           </ul>
           <span class="result-note">検索サービスには接続しません。</span>
         </div>
+      </div>
+    );
+  if (message.kind === "profile")
+    return (
+      <div class="msg assistant">
+        <ProfileCard />
       </div>
     );
   if (message.kind === "recipe-choice")

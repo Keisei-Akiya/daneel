@@ -121,15 +121,17 @@ export const createTransition =
         const response: Message =
           plugin?.id === "image"
             ? { role: "assistant", kind: "recipe-choice", text }
-            : plugin?.id === "research"
-              ? {
-                  role: "assistant",
-                  kind: "research",
-                  pluginId: "research",
-                  text,
-                  fields: { ...state.fieldValues },
-                }
-              : normalResponse(text);
+            : plugin?.id === "profile"
+              ? { role: "assistant", kind: "profile", text }
+              : plugin?.id === "research"
+                ? {
+                    role: "assistant",
+                    kind: "research",
+                    pluginId: "research",
+                    text,
+                    fields: { ...state.fieldValues },
+                  }
+                : normalResponse(text);
         return {
           ...withThread(state, id, [...(state.drafts[id] ?? []), user, response]),
           activeId: id,

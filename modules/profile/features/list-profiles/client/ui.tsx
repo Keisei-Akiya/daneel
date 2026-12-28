@@ -2,8 +2,11 @@ import "./styles.css";
 import { For, onSettled, Show } from "solid-js";
 import { createProfilesStore } from "./store";
 
-export function ProfileList(props: { refresh?: (refresh: () => Promise<void>) => void }) {
-  const store = createProfilesStore();
+export function ProfileList(props: {
+  categoryId?: string;
+  refresh?: (refresh: () => Promise<void>) => void;
+}) {
+  const store = createProfilesStore(props.categoryId);
   props.refresh?.(store.refresh);
   onSettled(() => {
     void store.refresh();

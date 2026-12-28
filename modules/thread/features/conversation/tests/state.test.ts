@@ -10,7 +10,9 @@ import {
 const transition = createTransition({
   fieldDefaults: () => ({}),
   pluginById: (id) =>
-    id === "image" || id === "research" ? { id, name: id, slash: `/${id}`, fields: [] } : null,
+    id === "image" || id === "research" || id === "profile"
+      ? { id, name: id, slash: `/${id}`, fields: [] }
+      : null,
 });
 
 const ok = (name: string): RecipeListItem => ({
@@ -33,6 +35,12 @@ const kinds = (state: ReturnType<typeof initialState>) =>
     message.role === "assistant" ? message.kind : "user",
   );
 
+test("プロファイルを送ると会話にカードを保存する", () => {
+  const picked = transition(initialState(), { type: "select-plugin", id: "profile" });
+  const state = transition(picked, { type: "send", text: "", threadId: "thread-1" });
+  expect(kinds(state)).toEqual(["user", "profile"]);
+  expect(state.drafts["thread-1"]?.[1]).toEqual({ role: "assistant", kind: "profile", text: "" });
+});
 test("画像生成を送るとレシピを選ぶカードが出る", () => {
   const state = requested(ok("a"));
   expect(kinds(state)).toEqual(["user", "recipe-choice"]);

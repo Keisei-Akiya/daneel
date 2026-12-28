@@ -8,8 +8,6 @@ const ProfileInputSchema = v.object({
   name: v.pipe(v.string(), v.trim(), v.minLength(1), v.maxLength(100)),
   description: v.pipe(v.string(), v.maxLength(1000)),
 });
-type ProfileInput = v.InferOutput<typeof ProfileInputSchema>;
-
 export const parseProfileInput = (input: unknown) => v.safeParse(ProfileInputSchema, input);
 
 export const detectImageType = (bytes: Uint8Array): ProfileImageType | undefined => {

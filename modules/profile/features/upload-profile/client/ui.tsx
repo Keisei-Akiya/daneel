@@ -1,8 +1,11 @@
-import { Show } from "solid-js";
+import { For, Show, onSettled, createSignal } from "solid-js";
 import { createProfileUpload } from "./store";
+import { listProfileCategories } from "./api";
 
 export function UploadProfile(props: { onCreated: () => void }) {
   const store = createProfileUpload();
+  const [categories, setCategories] = createSignal<{ id: string; name: string }[]>([]);
+  onSettled(() => void listProfileCategories().then(setCategories));
   const submit = async (event: SubmitEvent) => {
     event.preventDefault();
     const form = event.currentTarget;
@@ -21,6 +24,13 @@ export function UploadProfile(props: { onCreated: () => void }) {
       <label>
         説明
         <textarea name="description" maxlength="1000" rows="3" />
+      </label>
+      <label>
+        分類（任意）
+        <input name="categoryName" maxlength="100" list="profile-categories" />
+        <datalist id="profile-categories">
+          <For each={categories()}>{(category) => <option value={category.name} />}</For>
+        </datalist>
       </label>
       <label>
         画像

@@ -3,7 +3,6 @@ import { Layout } from "@/apps/web/src/layout";
 import { ChatPage, HomePage } from "@/apps/web/src/routes/chat";
 import { HistoryPage } from "@/apps/web/src/routes/history";
 import { SettingsPage } from "@/apps/web/src/routes/settings";
-import { ProfilesPage } from "@/apps/web/src/routes/profiles";
 
 const rootRoute = createRootRoute({ component: Layout });
 const at = <P extends string>(path: P, component: () => unknown) =>
@@ -15,7 +14,6 @@ const router = createRouter({
     at("/chat/$id", ChatPage),
     at("/history", HistoryPage),
     at("/settings", SettingsPage),
-    at("/profiles", ProfilesPage),
   ]),
 });
 
