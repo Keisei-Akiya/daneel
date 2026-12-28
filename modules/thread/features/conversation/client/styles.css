@@ -81,6 +81,23 @@
 .composer textarea:focus-visible {
   box-shadow: none;
 }
+.composer-input {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+.composer-badge {
+  position: absolute;
+  top: 9px;
+  left: 0;
+}
+.composer-badge .plugin-pill {
+  height: 26px;
+  padding: 0 9px;
+  white-space: nowrap;
+}
 .composer textarea {
   display: block;
   flex: 1;
