@@ -46,10 +46,12 @@ export function Conversation(props: { threadId?: string | undefined }) {
           });
         }}
         onProfileList={() => {
-          void listCategories().then((categories) => {
-            session.dispatch({ type: "profile-categories-loaded", categories });
-            requestAnimationFrame(() => (log.scrollTop = log.scrollHeight));
-          });
+          void listCategories()
+            .then((categories) => {
+              session.dispatch({ type: "profile-categories-loaded", categories });
+              requestAnimationFrame(() => (log.scrollTop = log.scrollHeight));
+            })
+            .catch((error: unknown) => console.error("profile categories failed", error));
         }}
         onProfileCreate={() => {
           session.dispatch({ type: "profile-create-requested" });
