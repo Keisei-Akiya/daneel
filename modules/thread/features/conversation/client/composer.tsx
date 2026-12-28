@@ -1,4 +1,4 @@
-import { Show } from "solid-js";
+import { createEffect, Show } from "solid-js";
 import { PlusIcon, SendIcon } from "@/platform/ui/icons";
 import { PluginFields, PluginPill, PluginSuggestions } from "@/modules/plugin/client";
 import type { State } from "@/modules/thread/features/conversation/client/state";
@@ -12,6 +12,17 @@ export function Composer(props: {
   onSent: (threadId: string) => void;
 }) {
   let prompt!: HTMLTextAreaElement;
+  let badge!: HTMLSpanElement;
+  createEffect(
+    () => props.state.pluginId,
+    () => {
+      requestAnimationFrame(() => {
+        const width = badge.offsetWidth;
+        prompt.style.textIndent = width ? `${width + 8}px` : "";
+        badge.style.translate = `0 ${-prompt.scrollTop}px`;
+      });
+    },
+  );
   const onField = (id: string, value: string, type: string) =>
     props.dispatch({ type: "field", id, value: type === "number" ? Number(value) : value });
   const onInput = () => {
@@ -43,43 +54,48 @@ export function Composer(props: {
         <Show when={props.state.suggestOpen}>
           <PluginSuggestions onPick={choosePlugin} />
         </Show>
-        <textarea
-          ref={(element) => {
-            prompt = element;
-            props.ref(element);
-          }}
-          rows={2}
-          placeholder="メッセージ"
-          aria-label="メッセージ"
-          onInput={onInput}
-          onKeyDown={(event) => {
-            if (event.key === "Escape") props.dispatch({ type: "suggestions", open: false });
-            if (event.key === "Enter" && !event.shiftKey) {
-              event.preventDefault();
-              event.currentTarget.form?.requestSubmit();
-            }
-          }}
-        />
-        <PluginFields
-          pluginId={props.state.pluginId}
-          values={props.state.fieldValues}
-          onField={onField}
-        />
-        <div class="composer-foot">
-          <div class="left-tools">
-            <button
-              type="button"
-              class="icon-btn"
-              aria-label="機能を選択"
-              onClick={() =>
-                props.dispatch({ type: "suggestions", open: !props.state.suggestOpen })
-              }
-            >
-              <PlusIcon size={18} />
-            </button>
-            <PluginPill
-              pluginId={props.state.pluginId}
-              onRemove={() => props.dispatch({ type: "deselect-plugin" })}
+        <div class="composer-options">
+          <PluginFields
+            pluginId={props.state.pluginId}
+            values={props.state.fieldValues}
+            onField={onField}
+          />
+        </div>
+        <div class="composer-row">
+          <button
+            type="button"
+            class="icon-btn"
+            aria-label="機能を選択"
+            onClick={() => props.dispatch({ type: "suggestions", open: !props.state.suggestOpen })}
+          >
+            <PlusIcon size={18} />
+          </button>
+          <div class="composer-input">
+            <span class="composer-badge" ref={(element) => (badge = element)}>
+              <PluginPill
+                pluginId={props.state.pluginId}
+                onRemove={() => props.dispatch({ type: "deselect-plugin" })}
+              />
+            </span>
+            <textarea
+              ref={(element) => {
+                prompt = element;
+                props.ref(element);
+              }}
+              rows={1}
+              onScroll={(event) => {
+                badge.style.translate = `0 ${-event.currentTarget.scrollTop}px`;
+              }}
+              placeholder="メッセージ"
+              aria-label="メッセージ"
+              onInput={onInput}
+              onKeyDown={(event) => {
+                if (event.key === "Escape") props.dispatch({ type: "suggestions", open: false });
+                if (event.key === "Enter" && !event.shiftKey) {
+                  event.preventDefault();
+                  event.currentTarget.form?.requestSubmit();
+                }
+              }}
             />
           </div>
           <button class="send icon-btn" aria-label="送信" type="submit">
