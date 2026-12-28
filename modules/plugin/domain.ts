@@ -3,7 +3,7 @@ type Field =
   | { id: "depth"; label: string; type: "select"; options: readonly string[]; value: string }
   | { id: "sources"; label: string; type: "number"; min: number; max: number; value: number };
 export type Plugin = {
-  id: "image" | "research" | "profile";
+  id: "image" | "research" | "profile" | "rename";
   name: string;
   slash: string;
   fields: readonly Field[];
@@ -20,6 +20,12 @@ export const PLUGINS: readonly Plugin[] = [
     id: "profile",
     name: "プロファイル",
     slash: "/profile",
+    fields: [],
+  },
+  {
+    id: "rename",
+    name: "スレッド名変更",
+    slash: "/rename",
     fields: [],
   },
   {

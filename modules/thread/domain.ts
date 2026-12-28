@@ -40,8 +40,15 @@ export type Message =
     };
 export type Drafts = Record<string, Message[]>;
 
-export const titleFor = (messages: Message[]): string => {
-  const text = messages.find((message) => message.role === "user")?.text ?? "新しい会話";
+export type Titles = Record<string, string>;
+
+const MAX_TITLE = 100;
+
+export const normalizeTitle = (text: string): string =>
+  text.replace(/\s+/g, " ").trim().slice(0, MAX_TITLE);
+
+export const titleFor = (messages: Message[], renamed?: string): string => {
+  const text = renamed ?? messages.find((message) => message.role === "user")?.text ?? "新しい会話";
   return text.length > 34 ? `${text.slice(0, 34)}…` : text;
 };
 export const normalResponse = (text: string): Message => ({

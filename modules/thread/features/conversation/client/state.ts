@@ -2,11 +2,18 @@ import type { ImagePick } from "@/modules/imagine/client";
 import type { ProfileCategoryItem, ProfileCardItem } from "@/modules/profile/client";
 import type { RecipeListItem } from "@/packages/contracts/recipe";
 import type { FieldValue, Plugin } from "@/modules/plugin/client";
-import { normalResponse, type Drafts, type Message } from "@/modules/thread/domain";
+import {
+  normalizeTitle,
+  normalResponse,
+  type Drafts,
+  type Message,
+  type Titles,
+} from "@/modules/thread/domain";
 
 export type State = {
   activeId: string | null;
   drafts: Drafts;
+  titles: Titles;
   pluginId: Plugin["id"] | null;
   recipes: readonly RecipeListItem[];
   fieldValues: Record<string, FieldValue>;
@@ -45,6 +52,7 @@ export type Event =
 export const initialState = (): State => ({
   activeId: null,
   drafts: {},
+  titles: {},
   pluginId: null,
   recipes: [],
   fieldValues: {},
@@ -69,11 +77,17 @@ export const createTransition =
   (state: State, event: Event): State => {
     switch (event.type) {
       case "new-chat":
-        return { ...initialState(), drafts: state.drafts, recipes: state.recipes };
+        return {
+          ...initialState(),
+          drafts: state.drafts,
+          titles: state.titles,
+          recipes: state.recipes,
+        };
       case "leave-thread":
         return {
           ...initialState(),
           drafts: state.drafts,
+          titles: state.titles,
           recipes: state.recipes,
           query: state.query,
         };
@@ -171,6 +185,23 @@ export const createTransition =
         const text = event.text.trim();
         const plugin = pluginById(state.pluginId);
         if (!text && !plugin) return state;
+        if (plugin?.id === "rename") {
+          const title = normalizeTitle(text);
+          const threadId = state.activeId;
+          if (!threadId || !title) return state;
+          return {
+            ...withThread(state, threadId, [
+              ...currentMessages(state),
+              { role: "user", text: title, pluginId: "rename" },
+              { role: "assistant", kind: "text", text: `スレッド名を「${title}」に変更しました。` },
+            ]),
+            titles: { ...state.titles, [threadId]: title },
+            pluginId: null,
+            fieldValues: {},
+            query: "",
+            suggestOpen: false,
+          };
+        }
         const id = state.activeId ?? event.threadId;
         const user: Message = {
           role: "user",

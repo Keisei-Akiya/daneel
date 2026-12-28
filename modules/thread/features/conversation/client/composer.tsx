@@ -42,7 +42,9 @@ export function Composer(props: {
     event.preventDefault();
     const text = prompt?.value ?? "";
     if (!text.trim() && !props.state.pluginId) return;
+    const before = props.state;
     const next = props.dispatch({ type: "send", text, threadId: props.newThreadId() });
+    if (next === before) return;
     if (prompt) prompt.value = "";
     if (next.activeId) props.onSent(next.activeId);
   };
@@ -56,7 +58,10 @@ export function Composer(props: {
     <div class="composer-wrap">
       <form class="composer" onSubmit={send} autocomplete="off">
         <Show when={props.state.suggestOpen}>
-          <PluginSuggestions onPick={choosePlugin} />
+          <PluginSuggestions
+            hidden={props.state.activeId ? [] : ["rename"]}
+            onPick={choosePlugin}
+          />
         </Show>
         <div class="composer-options">
           <PluginFields
