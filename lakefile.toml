@@ -1,12 +1,12 @@
 name = "daneel"
-defaultTargets = ["JobProof", "PlatformProof"]
+defaultTargets = ["JobProof", "AuthorizationProof"]
 
 [[lean_lib]]
 name = "JobProof"
-srcDir = "src/modules/job/proof"
+srcDir = "modules/job/proof"
 roots = ["StatusOnlyMovesForward"]
 
 [[lean_lib]]
-name = "PlatformProof"
-srcDir = "src/platform/proof"
+name = "AuthorizationProof"
+srcDir = "platform/authorization/proof"
 roots = ["OnlyOwnerCanTouch"]

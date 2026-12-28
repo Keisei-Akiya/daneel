@@ -23,8 +23,9 @@ modules/
     │   ├── client/   # ui.tsx と固有 CSS、純粋な state.ts、接続用の store.ts / api.ts。
     │   ├── server/   # rules.ts、persistence.ts、handler.ts、route.ts。
     │   └── tests/
+    ├── proof/        # この module の法則（Lean）。
     └── tests/
-platform/             # 業務を持たない横断基盤。database（接続、共通カラム、migrations）、modal、ui、config（env の型）。
+platform/             # 業務を持たない横断基盤。database（接続、共通カラム、migrations）、modal、ui、config（env の型）。認可の法則は authorization/proof。
 packages/contracts/   # 複数の境界で共有するブラウザ安全な契約。
 tooling/              # 検査とデプロイのスクリプト。
 ```
@@ -74,6 +75,7 @@ migration は drizzle-kit が単一ディレクトリに出すため、module �
 
 CI は [`ci.yml`](../.github/workflows/ci.yml) で `aube run lint` を実行する。
 Workers 互換性検査は同じ CI 内の別ステップ `bun tooling/test-workers-compat.ts` である。
+Lean の法則は各 `proof/` に置き、ルートの `lakefile.toml` に登録する。`lake build` でまとめて検査する。
 Python は `apps/modal` で `ruff`、`ty`、`pytest` を実行する。
 
 ## ビルドとデプロイ
