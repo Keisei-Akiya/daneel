@@ -1,6 +1,6 @@
 export { listRecipes } from "./features/list-recipes/client/api";
 export { RecipeChoiceCard } from "./features/generate-image/client/choice";
-export { RecipeRunCard } from "./features/generate-image/client/run";
+export { RecipeJobCard, RecipeRunCard } from "./features/generate-image/client/run";
 export { RecipeUpload } from "./features/save-recipe/client/ui";
 
 export { createRecipeUpload } from "./features/save-recipe/client/store";

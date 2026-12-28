@@ -93,12 +93,14 @@ export const createTransition =
         ]);
       }
       case "job-started": {
-        const messages = (state.drafts[event.threadId] ?? []).map((message, index): Message =>
-          index === event.index && message.role === "assistant" && message.kind === "recipe-run"
-            ? { ...message, jobId: event.jobId }
-            : message,
-        );
-        return withThread(state, event.threadId, messages);
+        const messages = state.drafts[event.threadId] ?? [];
+        const run = messages[event.index];
+        if (run?.role !== "assistant" || run.kind !== "recipe-run") return state;
+        return withThread(state, event.threadId, [
+          ...messages.slice(0, event.index + 1),
+          { role: "assistant", kind: "recipe-job", recipeName: run.recipeName, jobId: event.jobId },
+          ...messages.slice(event.index + 1),
+        ]);
       }
       case "field":
         return { ...state, fieldValues: { ...state.fieldValues, [event.id]: event.value } };
