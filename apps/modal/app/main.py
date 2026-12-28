@@ -5,6 +5,7 @@ The recipe carries the graph; model files live on the hermes-models Volume.
 
 import modal
 from fastapi import HTTPException, Response, status
+from fastapi.responses import JSONResponse
 from pydantic import JsonValue, ValidationError
 
 from app.domains.recipe.core.planning import output_node, plan
@@ -110,11 +111,18 @@ class ComfyExecutor:
         return run_comfy(workflow)
 
 
-@app.function(image=web_image, timeout=1800)
+@app.function(image=web_image, timeout=60)
 @modal.fastapi_endpoint(method="POST", requires_proxy_auth=True)
 def execute_workflow(item: ExecuteWorkflowRequest) -> Response:
     try:
-        result = Executor().run.remote(item.workflow)
+        if item.workflow is not None:
+            comfy = output_node(item.workflow).type == "comfy_workflow"
+            runner = ComfyExecutor() if comfy else Executor()
+            call = runner.run.spawn(item.workflow)
+            return JSONResponse({"callId": call.object_id}, status.HTTP_202_ACCEPTED)
+        result = modal.FunctionCall.from_id(str(item.callId)).get(timeout=0)
+    except TimeoutError:
+        return Response(status_code=status.HTTP_202_ACCEPTED)
     except Exception as error:
         raise HTTPException(
             status_code=error_status(error), detail="Workflow execution failed"

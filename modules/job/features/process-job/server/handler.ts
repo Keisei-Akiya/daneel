@@ -1,11 +1,12 @@
 import { parseRecipe } from "@/packages/contracts/recipe";
-import type { ModalResult } from "@/platform/modal";
+import type { ModalPoll, ModalStart } from "@/platform/modal";
 import { isTerminal, transitionJob, workflowForInput, type Job } from "@/modules/job/domain";
 
 export type ProcessJobPorts = {
   loadJob(id: string): Promise<Job | undefined>;
   saveJob(job: Job): Promise<void>;
-  runModal(workflow: unknown): Promise<ModalResult>;
+  startModal(workflow: unknown): Promise<ModalStart>;
+  pollModal(callId: string): Promise<ModalPoll>;
   loadImage(key: string): Promise<ArrayBuffer | undefined>;
   putArtifact(
     ref: { jobId: string; name: string },
@@ -45,6 +46,16 @@ export type Generation =
   | { status: "failed"; error: string }
   | { status: "skipped" };
 
+export type Start = Generation | { status: "started"; callId: string };
+export type Poll = Generation | { status: "pending" };
+
+const resultOf = (jobId: string) => ({ jobId, name: "result.png" });
+
+const failedOrThrow = (failure: { classification: "transient" | "permanent"; error: string }) => {
+  if (failure.classification === "transient") throw new Error(failure.error);
+  return { status: "failed" as const, error: failure.error };
+};
+
 const parseJob = (job: Job) => {
   try {
     const recipe = parseRecipe(JSON.parse(job.recipeSnapshot));
@@ -57,26 +68,33 @@ const parseJob = (job: Job) => {
   }
 };
 
-export const generateImage = async (ports: ProcessJobPorts, jobId: string): Promise<Generation> => {
+export const startGeneration = async (ports: ProcessJobPorts, jobId: string): Promise<Start> => {
   const job = await ports.loadJob(jobId);
   if (!job || isTerminal(job)) return { status: "skipped" };
   const running = transitionJob(job, { type: "start", attempts: job.attempts + 1 });
   await ports.saveJob(running);
-  const ref = { jobId, name: "result.png" };
-  const stored = await ports.hasArtifact(ref);
+  const stored = await ports.hasArtifact(resultOf(jobId));
   if (stored) return { status: "generated", storageKey: stored };
   const parsed = parseJob(running);
   if (!parsed) return { status: "failed", error: "job data is invalid" };
   const input = await resolveImages(ports, parsed.input);
   if (!input) return { status: "failed", error: "input image is missing" };
-  const result = await ports.runModal(workflowForInput(parsed.recipe.workflow, input));
-  if (result.ok)
-    return {
-      status: "generated",
-      storageKey: await ports.putArtifact(ref, result.bytes, "image/png"),
-    };
-  if (result.classification === "permanent") return { status: "failed", error: result.error };
-  throw new Error(result.error);
+  const started = await ports.startModal(workflowForInput(parsed.recipe.workflow, input));
+  return started.ok ? { status: "started", callId: started.callId } : failedOrThrow(started);
+};
+
+export const pollGeneration = async (
+  ports: ProcessJobPorts,
+  jobId: string,
+  callId: string,
+): Promise<Poll> => {
+  const result = await ports.pollModal(callId);
+  if (!result.ok) return failedOrThrow(result);
+  if (!result.done) return { status: "pending" };
+  return {
+    status: "generated",
+    storageKey: await ports.putArtifact(resultOf(jobId), result.bytes, "image/png"),
+  };
 };
 
 export const recordResult = async (ports: ProcessJobPorts, jobId: string, storageKey: string) => {
