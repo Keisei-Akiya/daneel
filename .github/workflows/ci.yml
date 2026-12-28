@@ -19,6 +19,7 @@ jobs:
       - run: uv run --locked lint-imports
         working-directory: apps/modal
       - run: aube run lint
+      - run: aube run issue:delivery:e2e
       - run: bun tooling/test-workers-compat.ts
       - run: aube run build
 
