@@ -1,11 +1,11 @@
 import { For, Show, onSettled, createSignal } from "solid-js";
-import { createProfileUpload } from "./store";
-import { listProfileCategories } from "./api";
+import { createProfileUpload } from "./upload-store";
+import { listCategories } from "./api";
 
 export function UploadProfile(props: { onCreated: () => void }) {
   const store = createProfileUpload();
   const [categories, setCategories] = createSignal<{ id: string; name: string }[]>([]);
-  onSettled(() => void listProfileCategories().then(setCategories));
+  onSettled(() => void listCategories().then(setCategories));
   const submit = async (event: SubmitEvent) => {
     event.preventDefault();
     const form = event.currentTarget;

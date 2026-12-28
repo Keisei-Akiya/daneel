@@ -1,6 +1,11 @@
 import { createEffect, Show } from "solid-js";
 import { PlusIcon, SendIcon } from "@/platform/ui/icons";
-import { PluginFields, PluginPill, PluginSuggestions } from "@/modules/plugin/client";
+import {
+  PluginFields,
+  PluginPill,
+  PluginSuggestions,
+  removePluginSlash,
+} from "@/modules/plugin/client";
 import type { State } from "@/modules/thread/features/conversation/client/state";
 import type { transition } from "@/modules/thread/features/conversation/client/store";
 
@@ -43,8 +48,7 @@ export function Composer(props: {
   };
   const choosePlugin = (id: string) => {
     const input = prompt;
-    if (input)
-      input.value = input.value.replace(/(?:^|\s)\/(?:image|research)\s*$/, " ").trimStart();
+    if (input) input.value = removePluginSlash(input.value);
     props.dispatch({ type: "select-plugin", id });
     input?.focus();
   };

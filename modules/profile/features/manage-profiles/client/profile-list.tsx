@@ -1,6 +1,6 @@
 import "./styles.css";
 import { For, onSettled, Show } from "solid-js";
-import { createProfilesStore } from "./store";
+import { createProfilesStore } from "./profile-list-store";
 
 export function ProfileList(props: {
   categoryId?: string;

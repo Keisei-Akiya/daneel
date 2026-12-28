@@ -1,7 +1,7 @@
 import { createSignal, Show } from "solid-js";
-import { ProfileList } from "./features/list-profiles/client/ui";
-import { UploadProfile } from "./features/upload-profile/client/ui";
-import { listCategories } from "./features/list-profiles/client/api";
+import { ProfileList } from "./profile-list";
+import { UploadProfile } from "./upload-form";
+import { listCategories } from "./api";
 
 export function ProfileCard() {
   const [screen, setScreen] = createSignal<"choose" | "categories" | "profiles" | "create">(
@@ -19,10 +19,10 @@ export function ProfileCard() {
       <Show when={screen() === "choose"}>
         <div class="result-head">プロファイル</div>
         <div class="recipe-choices">
-          <button class="recipe-choice" onClick={showCategories}>
+          <button type="button" class="recipe-choice" onClick={showCategories}>
             一覧を見る
           </button>
-          <button class="recipe-choice" onClick={() => setScreen("create")}>
+          <button type="button" class="recipe-choice" onClick={() => setScreen("create")}>
             作成する
           </button>
         </div>
@@ -31,6 +31,7 @@ export function ProfileCard() {
         <div class="result-head">分類を選択</div>
         <div class="recipe-choices">
           <button
+            type="button"
             class="recipe-choice"
             onClick={() => {
               setCategoryId(undefined);
@@ -41,6 +42,7 @@ export function ProfileCard() {
           </button>
           {categories().map((category) => (
             <button
+              type="button"
               class="recipe-choice"
               onClick={() => {
                 setCategoryId(category.id);

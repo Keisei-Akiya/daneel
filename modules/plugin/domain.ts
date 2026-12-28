@@ -38,6 +38,15 @@ export const PLUGINS: readonly Plugin[] = [
     ],
   },
 ];
+export const removePluginSlash = (value: string): string => {
+  const trimmed = value.trimEnd();
+  const command = PLUGINS.find(({ slash }) => trimmed.endsWith(slash));
+  if (!command) return value;
+  const prefix = trimmed.slice(0, -command.slash.length);
+  if (prefix && !/\s$/.test(prefix)) return value;
+  const text = prefix.trimEnd();
+  return text ? `${text} ` : "";
+};
 export const pluginById = (id: string | null): Plugin | null =>
   PLUGINS.find((plugin) => plugin.id === id) ?? null;
 export const fieldDefaults = (plugin: Plugin): Record<string, FieldValue> =>

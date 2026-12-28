@@ -1,5 +1,5 @@
 import { createSignal } from "solid-js";
-import { uploadProfile } from "./api";
+import { uploadProfile } from "./upload-api";
 
 export const createProfileUpload = () => {
   const [loading, setLoading] = createSignal(false);
