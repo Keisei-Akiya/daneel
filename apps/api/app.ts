@@ -3,6 +3,7 @@ import { storeArtifactRoutes } from "@/modules/artifact/server";
 import { listRecipesRoutes, saveRecipeRoutes } from "@/modules/imagine/server";
 import { createJobRoutes, readJobRoutes } from "@/modules/job/server";
 import { streamReplyRoutes } from "@/modules/thread/server";
+import { listProfilesRoutes, uploadProfileRoutes } from "@/modules/profile/server";
 import { artifactAuth } from "@/apps/api/middleware/artifact-auth";
 
 export const app = new Hono()
@@ -14,5 +15,7 @@ export const app = new Hono()
   .route("/", storeArtifactRoutes)
   .route("/", saveRecipeRoutes)
   .route("/", listRecipesRoutes)
+  .route("/", listProfilesRoutes)
+  .route("/", uploadProfileRoutes)
   .route("/", streamReplyRoutes);
 export type AppType = typeof app;

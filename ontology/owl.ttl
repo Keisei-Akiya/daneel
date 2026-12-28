@@ -140,6 +140,11 @@
     rdfs:domain :画像の成果物 ;
     rdfs:range :プロファイル .
 
+:画像 a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "画像"@ja ;
+    rdfs:comment "プロファイルに登録された人物画像。各プロファイルが持つ画像はちょうど1枚"@ja ;
+    rdfs:domain :プロファイル .
+
 :プロファイルを使う a owl:ObjectProperty ;
     rdfs:subPropertyOf prov:used ;
     rdfs:label "プロファイルを使う"@ja ;

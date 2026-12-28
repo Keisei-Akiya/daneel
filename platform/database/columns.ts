@@ -21,6 +21,12 @@ export const defineTable = <N extends string, T extends Record<string, any>>(
   extra?: (table: any) => any[],
 ) => sqliteTable(name, { ...baseColumns, ...columns } as typeof baseColumns & T, extra);
 
+export const defineJoinTable = <N extends string, T extends Record<string, any>>(
+  name: N,
+  columns: T,
+  extra?: (table: any) => any[],
+) => sqliteTable(name, columns, extra);
+
 export const oneOf = (name: string, column: unknown, values: readonly string[]) =>
   check(
     name,

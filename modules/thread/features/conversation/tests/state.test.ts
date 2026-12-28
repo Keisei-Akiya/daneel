@@ -10,7 +10,9 @@ import {
 const transition = createTransition({
   fieldDefaults: () => ({}),
   pluginById: (id) =>
-    id === "image" || id === "research" ? { id, name: id, slash: `/${id}`, fields: [] } : null,
+    id === "image" || id === "research" || id === "profile"
+      ? { id, name: id, slash: `/${id}`, fields: [] }
+      : null,
 });
 
 const ok = (name: string): RecipeListItem => ({
@@ -33,6 +35,69 @@ const kinds = (state: ReturnType<typeof initialState>) =>
     message.role === "assistant" ? message.kind : "user",
   );
 
+test("プロファイルを送ると会話にカードを保存する", () => {
+  const picked = transition(initialState(), { type: "select-plugin", id: "profile" });
+  const state = transition(picked, { type: "send", text: "", threadId: "thread-1" });
+  expect(kinds(state)).toEqual(["user", "profile-menu"]);
+  expect(state.drafts["thread-1"]?.[1]).toEqual({ role: "assistant", kind: "profile-menu" });
+});
+
+test("プロファイルの操作は元カードを残して選択順に追加する", () => {
+  const picked = transition(initialState(), { type: "select-plugin", id: "profile" });
+  const sent = transition(picked, { type: "send", text: "", threadId: "thread-1" });
+  const categories = [{ id: "cat-1", name: "仕事" }];
+  const categorized = transition(sent, { type: "profile-categories-loaded", categories });
+  const listed = transition(categorized, {
+    type: "profile-list-loaded",
+    categoryId: "cat-1",
+    categoryName: "仕事",
+    profiles: [
+      {
+        id: "p-1",
+        name: "プロフィール",
+        description: "説明",
+        mediaType: "image/png",
+        createdAt: "now",
+      },
+    ],
+  });
+  const creating = transition(listed, { type: "profile-create-requested" });
+  const created = transition(creating, {
+    type: "profile-created",
+    profile: {
+      id: "p-2",
+      name: "新規",
+      description: "説明",
+      mediaType: "image/png",
+      createdAt: "now",
+    },
+  });
+  expect(kinds(created)).toEqual([
+    "user",
+    "profile-menu",
+    "profile-categories",
+    "profile-list",
+    "profile-upload",
+    "profile-created",
+  ]);
+  expect(created.drafts["thread-1"]?.[1]).toBe(sent.drafts["thread-1"]?.[1]);
+  expect(created.drafts["thread-1"]?.[2]).toEqual({
+    role: "assistant",
+    kind: "profile-categories",
+    categories,
+  });
+  expect(created.drafts["thread-1"]?.[3]).toMatchObject({
+    role: "assistant",
+    kind: "profile-list",
+    categoryName: "仕事",
+  });
+  expect(created.drafts["thread-1"]?.[4]).toEqual({ role: "assistant", kind: "profile-upload" });
+  expect(created.drafts["thread-1"]?.[5]).toMatchObject({
+    role: "assistant",
+    kind: "profile-created",
+    profile: { id: "p-2" },
+  });
+});
 test("画像生成を送るとレシピを選ぶカードが出る", () => {
   const state = requested(ok("a"));
   expect(kinds(state)).toEqual(["user", "recipe-choice"]);

@@ -1,6 +1,7 @@
 import "./styles.css";
 import { createEffect, onSettled, untrack } from "solid-js";
 import { listRecipes } from "@/modules/imagine/client";
+import { listCategories, listProfiles } from "@/modules/profile/client";
 import { Composer } from "@/modules/thread/features/conversation/client/composer";
 import { MessageList } from "@/modules/thread/features/conversation/client/message-list";
 import { currentMessages } from "@/modules/thread/features/conversation/client/state";
@@ -43,6 +44,28 @@ export function Conversation(props: { threadId?: string | undefined }) {
           requestAnimationFrame(() => {
             log.scrollTop = log.scrollHeight;
           });
+        }}
+        onProfileList={() => {
+          void listCategories()
+            .then((categories) => {
+              session.dispatch({ type: "profile-categories-loaded", categories });
+              requestAnimationFrame(() => (log.scrollTop = log.scrollHeight));
+            })
+            .catch((error: unknown) => console.error("profile categories failed", error));
+        }}
+        onProfileCreate={() => {
+          session.dispatch({ type: "profile-create-requested" });
+          requestAnimationFrame(() => (log.scrollTop = log.scrollHeight));
+        }}
+        onProfileCategory={(categoryId, categoryName) => {
+          void listProfiles(categoryId ?? undefined).then((profiles) => {
+            session.dispatch({ type: "profile-list-loaded", categoryId, categoryName, profiles });
+            requestAnimationFrame(() => (log.scrollTop = log.scrollHeight));
+          });
+        }}
+        onProfileCreated={(profile) => {
+          session.dispatch({ type: "profile-created", profile });
+          requestAnimationFrame(() => (log.scrollTop = log.scrollHeight));
         }}
       />
       <Composer

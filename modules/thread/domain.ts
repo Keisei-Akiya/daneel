@@ -1,9 +1,21 @@
+import type { ProfileCategoryItem, ProfileCardItem } from "@/modules/profile/client";
 import type { FieldValue, Plugin } from "@/modules/plugin/client";
 
 export type Message =
   | { role: "user"; text: string; pluginId: Plugin["id"] | null }
   | { role: "assistant"; kind: "text"; text: string }
   | { role: "assistant"; kind: "recipe-choice"; text: string }
+  | { role: "assistant"; kind: "profile-menu" }
+  | { role: "assistant"; kind: "profile-categories"; categories: ProfileCategoryItem[] }
+  | {
+      role: "assistant";
+      kind: "profile-list";
+      categoryId: string | null;
+      categoryName: string;
+      profiles: ProfileCardItem[];
+    }
+  | { role: "assistant"; kind: "profile-upload" }
+  | { role: "assistant"; kind: "profile-created"; profile: ProfileCardItem }
   | { role: "assistant"; kind: "recipe-run"; recipeName: string; text: string }
   | { role: "assistant"; kind: "recipe-job"; recipeName: string; jobId: string }
   | {
