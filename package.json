@@ -13,7 +13,11 @@
     "fmt:check": "oxfmt --check",
     "typecheck": "tsc --noEmit",
     "deploy": "bun tooling/deploy.ts",
-    "preview": "bun tooling/deploy.ts preview"
+    "preview": "bun tooling/deploy.ts preview",
+    "issue:delivery": "bun tooling/issue-delivery/cli.ts",
+    "issue:delivery:server": "bun tooling/issue-delivery/server.ts",
+    "issue:delivery:worker": "bun tooling/issue-delivery/worker.ts",
+    "issue:delivery:e2e": "bun test ./tooling/issue-delivery/e2e"
   },
   "dependencies": {
     "@mastra/core": "1.86.0",
@@ -32,6 +36,11 @@
     "@playwright/test": "npm:flashwright-test@^1.64.1-flashwright.14",
     "@solidjs/vite-plugin": "3.0.1",
     "@tailwindcss/vite": "4.3.5",
+    "@temporalio/client": "1.28.0",
+    "@temporalio/proto": "1.28.0",
+    "@temporalio/testing": "1.28.0",
+    "@temporalio/worker": "1.28.0",
+    "@temporalio/workflow": "1.28.0",
     "cf": "^1.2.0",
     "dependency-cruiser": "^18.9.1",
     "drizzle-kit": "^0.31.11",

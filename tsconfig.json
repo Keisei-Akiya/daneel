@@ -10,14 +10,9 @@
     "skipLibCheck": true,
     "noEmit": true,
     "paths": {
-      "@/*": [
-        "./*"
-      ]
+      "@/*": ["./*"]
     },
-    "types": [
-      "vite/client",
-      "@cloudflare/workers-types"
-    ]
+    "types": ["vite/client", "@cloudflare/workers-types"]
   },
   "include": [
     "apps/api",
@@ -27,11 +22,13 @@
     "packages",
     "cloudflare.config.ts",
     "vite.config.ts",
-    "drizzle.config.ts"
+    "drizzle.config.ts",
+    "tooling/issue-delivery"
   ],
   "exclude": [
     "modules/**/tests",
     "platform/**/tests",
-    "packages/**/tests"
+    "packages/**/tests",
+    "tooling/issue-delivery/e2e"
   ]
 }

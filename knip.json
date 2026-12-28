@@ -8,7 +8,9 @@
     "drizzle.config.ts",
     "tooling/*.ts",
     "**/tests/*.test.ts",
-    "test/**/*.test.ts"
+    "test/**/*.test.ts",
+    "tooling/issue-delivery/{cli,server,worker,workflow}.ts",
+    "tooling/issue-delivery/e2e/*.test.ts"
   ],
   "project": [
     "apps/api/**/*.{ts,tsx}",
@@ -18,14 +20,8 @@
     "packages/**/*.{ts,tsx}",
     "tooling/**/*.ts"
   ],
-  "ignoreBinaries": [
-    "uv",
-    "aube"
-  ],
-  "ignoreDependencies": [
-    "tailwindcss",
-    "cloudflare"
-  ],
+  "ignoreBinaries": ["uv", "aube"],
+  "ignoreDependencies": ["tailwindcss", "cloudflare"],
   "rules": {
     "exports": "warn",
     "types": "warn"
