@@ -105,6 +105,9 @@ test("レシピを一覧から編集し、崩れた JSON は弾いて、直す�
   await card.getByLabel("説明").fill("編集した説明");
   await card.getByRole("button", { name: "保存" }).click();
   await expect(page.getByText("レシピ「e2e-renamed」を保存しました。")).toBeVisible();
+  await expect(page.getByRole("button", { name: "e2e-renamed", exact: true }).last()).toContainText(
+    "編集した説明",
+  );
   const stored = await (await request.get("/api/recipes/e2e-renamed")).json();
   expect(JSON.parse(stored.body).description).toBe("編集した説明");
   expect((await request.get("/api/recipes/e2e-edit")).status()).toBe(404);

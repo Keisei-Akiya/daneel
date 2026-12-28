@@ -3,9 +3,62 @@
   flex-wrap: wrap;
   gap: 8px;
 }
-.recipe-entry {
-  display: inline-flex;
-  gap: 2px;
+.recipe-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.recipe-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border-top: 1px solid var(--border-soft);
+}
+.recipe-row:first-child {
+  border-top: 0;
+}
+.recipe-pick,
+.recipe-edit-button {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.recipe-pick {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 4px;
+  border-radius: 8px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.recipe-pick:disabled {
+  cursor: default;
+}
+.recipe-pick:disabled .recipe-name {
+  opacity: 0.55;
+}
+.recipe-name {
+  font-weight: 600;
+}
+.recipe-description,
+.recipe-broken {
+  color: var(--meta);
+  font-size: 12px;
+}
+.recipe-broken {
+  color: var(--solar-orange);
+}
+.recipe-edit-button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--meta);
 }
 .recipe-choice {
   min-height: 44px;

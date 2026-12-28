@@ -67,5 +67,11 @@ export const VALID = 1;
 export const INVALID = 0;
 
 export type RecipeListItem =
-  | { name: string; validation: typeof VALID; slots: Recipe["slots"]; ui: Recipe["ui"] }
+  | {
+      name: string;
+      description?: string | undefined;
+      validation: typeof VALID;
+      slots: Recipe["slots"];
+      ui: Recipe["ui"];
+    }
   | { name: string; validation: typeof INVALID; error: string };
