@@ -54,6 +54,19 @@ def test_model_declarations_map_to_existing_volume_paths() -> None:
     ]
 
 
+def test_model_declaration_accepts_lrzjason_lora() -> None:
+    model = ModelDeclaration.model_validate(
+        {
+            "repository": "lrzjason/QwenEdit-Anything2Real_Alpha",
+            "revision": "0818438097088cbb34515d59c8d861f045330e35",
+            "path": "Anything2RealAlpha.safetensors",
+            "folder": "loras",
+        }
+    )
+
+    assert model.repository == "lrzjason/QwenEdit-Anything2Real_Alpha"
+
+
 def test_model_declaration_rejects_unsafe_sources() -> None:
     base = MODELS[0].model_dump()
     for change in (

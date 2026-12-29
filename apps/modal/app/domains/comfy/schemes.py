@@ -17,7 +17,7 @@ from app.domains.workflow.schemes import MAX_GRAPH_CHARS, MAX_IMAGE_SLOTS, SlotN
 class ModelDeclaration(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
-    repository: Annotated[str, Field(pattern=r"^(Comfy-Org|lightx2v)/[A-Za-z0-9._-]+$")]
+    repository: Annotated[str, Field(pattern=r"^(Comfy-Org|lightx2v|lrzjason)/[A-Za-z0-9._-]+$")]
     revision: Annotated[str, Field(pattern=r"^[0-9a-f]{40}$")]
     path: Annotated[str, Field(pattern=r"^[A-Za-z0-9._/-]+\.safetensors$")]
     folder: Literal[
