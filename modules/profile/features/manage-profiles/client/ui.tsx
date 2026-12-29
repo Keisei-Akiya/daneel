@@ -16,7 +16,13 @@ type ProfileCardProps =
       profiles: ProfileCardItem[];
       onSelect?: ((profile: ProfileCardItem) => void) | undefined;
     }
-  | { kind: "upload"; onCreated: (profile: ProfileCardItem) => void }
+  | {
+      kind: "upload";
+      artifactImageUrl?: string;
+      onPickArtifact?: () => void;
+      onClearArtifact?: () => void;
+      onCreated: (profile: ProfileCardItem) => void;
+    }
   | { kind: "created"; profile: ProfileCardItem };
 
 export function ProfileCard(props: ProfileCardProps) {
@@ -64,7 +70,12 @@ export function ProfileCard(props: ProfileCardProps) {
           <ProfileList profiles={props.profiles} onSelect={props.onSelect} />
         </>
       ) : props.kind === "upload" ? (
-        <UploadProfile onCreated={props.onCreated} />
+        <UploadProfile
+          artifactImageUrl={props.artifactImageUrl}
+          onPickArtifact={props.onPickArtifact}
+          onClearArtifact={props.onClearArtifact}
+          onCreated={props.onCreated}
+        />
       ) : (
         <section aria-label="作成したプロファイル" class="profile-list">
           <article class="profile-card">

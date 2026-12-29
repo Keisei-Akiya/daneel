@@ -25,6 +25,8 @@ export function MessageList(props: {
   onDeleteCancelled: (index: number, recipeName: string) => void;
   onProfileList: (index: number) => void;
   onProfileCreate: (index: number) => void;
+  onPickArtifact: (index: number) => void;
+  onClearArtifact: (index: number) => void;
   onProfileCategory: (index: number, id: string | null, name: string) => void;
   onPickProfile: (pick: ImagePick) => void;
   onProfileCreated: (index: number, profile: ProfileCardItem) => void;
@@ -58,6 +60,8 @@ export function MessageList(props: {
                 saved={saved(props.messages[index() + 1])}
                 onProfileList={props.onProfileList}
                 onProfileCreate={props.onProfileCreate}
+                onPickArtifact={props.onPickArtifact}
+                onClearArtifact={props.onClearArtifact}
                 onProfileCategory={props.onProfileCategory}
                 onProfileCreated={props.onProfileCreated}
                 onPickProfile={props.onPickProfile}
@@ -91,6 +95,8 @@ function renderMessage(props: {
   onDeleteCancelled: (index: number, recipeName: string) => void;
   onProfileList: (index: number) => void;
   onProfileCreate: (index: number) => void;
+  onPickArtifact: (index: number) => void;
+  onClearArtifact: (index: number) => void;
   onProfileCategory: (index: number, id: string | null, name: string) => void;
   onPickProfile: (pick: ImagePick) => void;
   onProfileCreated: (index: number, profile: ProfileCardItem) => void;
@@ -156,6 +162,9 @@ function renderMessage(props: {
       <div class="msg assistant">
         <ProfileCard
           kind="upload"
+          artifactImageUrl={message.artifactImageUrl}
+          onPickArtifact={() => props.onPickArtifact(props.index)}
+          onClearArtifact={() => props.onClearArtifact(props.index)}
           onCreated={(profile) => props.onProfileCreated(props.index, profile)}
         />
       </div>

@@ -18,6 +18,7 @@ const operations = (index: number): Event[] => [
   { type: "request-recipe-delete", index, recipeName },
   { type: "recipe-delete-cancelled", index, recipeName },
   { type: "profile-create-requested", index },
+  { type: "profile-artifact-selected", index, imageUrl: "/artifact.png" },
   {
     type: "profile-picked",
     threadId,

@@ -2,6 +2,7 @@ import "./styles.css";
 import { createEffect, createSignal, onSettled, Show, untrack } from "solid-js";
 import { listRecipes, type ImagePick } from "@/modules/imagine/client";
 import { listCategories, listProfiles, ProfilePicker } from "@/modules/profile/client";
+import { ProfileArtifactPicker } from "@/modules/job/client";
 import { Composer } from "@/modules/thread/features/conversation/client/composer";
 import { MessageList } from "@/modules/thread/features/conversation/client/message-list";
 import { currentMessages } from "@/modules/thread/features/conversation/client/state";
@@ -12,6 +13,7 @@ export function Conversation(props: { threadId?: string | undefined }) {
   let prompt!: HTMLTextAreaElement;
   let log!: HTMLDivElement;
   const [picking, setPicking] = createSignal<ImagePick>();
+  const [artifactPicking, setArtifactPicking] = createSignal<number>();
 
   createEffect(
     () => ({ id: props.threadId, query: untrack(() => session.state.query) }),
@@ -104,6 +106,8 @@ export function Conversation(props: { threadId?: string | undefined }) {
         onProfileCreate={(index) => {
           session.dispatch({ type: "profile-create-requested", index });
         }}
+        onPickArtifact={setArtifactPicking}
+        onClearArtifact={(index) => session.dispatch({ type: "profile-artifact-selected", index })}
         onProfileCategory={(index, categoryId, categoryName) => {
           const threadId = session.state.activeId;
           if (!threadId) return;
@@ -142,6 +146,17 @@ export function Conversation(props: { threadId?: string | undefined }) {
             }}
           />
         )}
+      </Show>
+      <Show when={artifactPicking() !== undefined}>
+        <ProfileArtifactPicker
+          onClose={() => setArtifactPicking(undefined)}
+          onPick={(imageUrl) => {
+            const index = artifactPicking();
+            if (index !== undefined)
+              session.dispatch({ type: "profile-artifact-selected", index, imageUrl });
+            setArtifactPicking(undefined);
+          }}
+        />
       </Show>
       <Composer
         ref={(element) => (prompt = element)}

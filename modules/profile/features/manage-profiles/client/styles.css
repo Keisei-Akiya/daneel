@@ -27,6 +27,70 @@
   border-radius: 8px;
   font: inherit;
 }
+.profile-form button.profile-upload-quiet {
+  min-height: 36px;
+  padding: 4px 0;
+  color: var(--muted);
+  background: transparent;
+  font-size: 0.9rem;
+}
+.profile-upload-image {
+  width: min(100%, 220px);
+  max-height: 220px;
+  object-fit: contain;
+}
+.profile-upload-image-actions {
+  display: flex;
+  gap: 16px;
+}
+.profile-artifact-picker {
+  margin: auto;
+  width: min(560px, calc(100vw - 32px));
+  max-height: 80dvh;
+  padding: 0;
+  border: 1px solid var(--border-soft);
+  border-radius: 16px;
+  background: var(--bg);
+  color: var(--fg);
+}
+.profile-artifact-picker::backdrop {
+  background: #0005;
+}
+.profile-artifact-picker-body {
+  padding: 16px;
+  outline: none;
+}
+.profile-artifact-picker-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.profile-artifact-picker-head h2 {
+  font-size: 18px;
+}
+.profile-artifact-picker-head button {
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+}
+.profile-artifact-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+}
+.profile-artifact-grid button {
+  aspect-ratio: 1;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  background: var(--surface);
+}
+.profile-artifact-grid img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
 .profile-form button {
   justify-self: start;
   min-height: 44px;

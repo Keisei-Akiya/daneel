@@ -24,7 +24,7 @@ export type Message =
       categoryName: string;
       profiles: ProfileCardItem[];
     }
-  | { role: "assistant"; kind: "profile-upload" }
+  | { role: "assistant"; kind: "profile-upload"; artifactImageUrl?: string }
   | { role: "assistant"; kind: "profile-created"; profile: ProfileCardItem }
   | {
       role: "assistant";

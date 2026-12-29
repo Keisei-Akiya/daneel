@@ -4,7 +4,12 @@ import { categoryFields } from "./category-fields";
 import { createProfileUpload } from "./upload-store";
 import { listCategories } from "./api";
 
-export function UploadProfile(props: { onCreated: (profile: ProfileCardItem) => void }) {
+export function UploadProfile(props: {
+  artifactImageUrl?: string;
+  onPickArtifact?: () => void;
+  onClearArtifact?: () => void;
+  onCreated: (profile: ProfileCardItem) => void;
+}) {
   const store = createProfileUpload();
   const [categories, setCategories] = createSignal<{ id: string; name: string }[]>([]);
   const [selection, setSelection] = createSignal("uncategorized");
@@ -29,6 +34,17 @@ export function UploadProfile(props: { onCreated: (profile: ProfileCardItem) => 
       return;
     }
     const data = new FormData(form);
+    if (props.artifactImageUrl) {
+      try {
+        const response = await globalThis.fetch(props.artifactImageUrl);
+        if (!response.ok) throw new Error();
+        const blob = await response.blob();
+        data.set("image", new File([blob], "artifact-image", { type: blob.type || "image/png" }));
+      } catch {
+        setCategoryError("選択した画像を取得できませんでした。別の画像を選んでください。");
+        return;
+      }
+    }
     if ("categoryId" in fields) data.set("categoryId", fields.categoryId);
     if ("categoryName" in fields) data.set("categoryName", fields.categoryName);
     const profile = await store.submit(data);
@@ -77,8 +93,26 @@ export function UploadProfile(props: { onCreated: (profile: ProfileCardItem) => 
       </Show>
       <label>
         画像
-        <input name="image" type="file" accept="image/png,image/jpeg,image/webp" required />
+        <Show when={props.artifactImageUrl}>
+          {(url) => <img class="profile-upload-image" src={url()} alt="選択した画像" />}
+        </Show>
+        <input
+          name="image"
+          type="file"
+          accept="image/png,image/jpeg,image/webp"
+          required={!props.artifactImageUrl}
+        />
       </label>
+      <div class="profile-upload-image-actions">
+        <button type="button" class="profile-upload-quiet" onClick={props.onPickArtifact}>
+          アーティファクトから選ぶ
+        </button>
+        <Show when={props.artifactImageUrl}>
+          <button type="button" class="profile-upload-quiet" onClick={props.onClearArtifact}>
+            端末の画像を使う
+          </button>
+        </Show>
+      </div>
       <button type="submit" disabled={store.loading()}>
         {store.loading() ? "送信中…" : "アップロードして作成"}
       </button>
