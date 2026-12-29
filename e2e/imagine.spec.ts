@@ -236,3 +236,19 @@ test("一番下より上のカードは押せない", async ({ page }) => {
   await expect(cards.last()).toHaveAttribute("inert", "");
   await expect(page.getByLabel("元の画像")).toHaveCount(1);
 });
+
+test("新しいカードは、送るたびに画面内まで自動でスクロールする", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 500 });
+  await page.goto("/");
+  const gap = () =>
+    page.locator(".log").evaluate((log) => log.scrollHeight - log.scrollTop - log.clientHeight);
+  for (const text of ["一", "二", "三", "四"]) {
+    await page.getByRole("textbox", { name: "メッセージ" }).fill(text);
+    await page.getByRole("button", { name: "送信" }).click();
+    await expect(page.locator(".msg.user").last()).toHaveText(text);
+    await expect.poll(gap).toBeLessThan(2);
+  }
+  expect(await page.locator(".log").evaluate((log) => log.scrollHeight > log.clientHeight)).toBe(
+    true,
+  );
+});
