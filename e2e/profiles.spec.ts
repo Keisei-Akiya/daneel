@@ -5,11 +5,14 @@ test("プロファイルカードを会話に追加し、作成した分類の�
   request,
 }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "機能を選択" }).click();
-  await page.getByRole("button", { name: /プロファイル/ }).click();
-  await page.getByRole("button", { name: "送信" }).click();
+  const openMenu = async () => {
+    await page.getByRole("button", { name: "機能を選択" }).click();
+    await page.getByRole("button", { name: "プロファイル /profile" }).click();
+    await page.getByRole("button", { name: "送信" }).click();
+  };
+  await openMenu();
 
-  const menuCard = page.getByTestId("profile-menu-card");
+  const menuCard = page.getByTestId("profile-menu-card").last();
   await expect(menuCard).toBeVisible();
   await menuCard.getByRole("button", { name: "作成する" }).click();
   const uploadCard = page.getByTestId("profile-upload-card");
@@ -26,7 +29,7 @@ test("プロファイルカードを会話に追加し、作成した分類の�
     "src",
     /^\/api\/profiles\/.+\/image$/,
   );
-  await expect(menuCard).toBeVisible();
+  await openMenu();
   await menuCard.getByRole("button", { name: "一覧を見る" }).click();
   const categoriesCard = page.getByTestId("profile-categories-card");
   await expect(menuCard).toBeVisible();
@@ -40,6 +43,7 @@ test("プロファイルカードを会話に追加し、作成した分類の�
     /^\/api\/profiles\/.+\/image$/,
   );
 
+  await openMenu();
   await menuCard.getByRole("button", { name: "作成する" }).click();
   const uploadCards = page.getByTestId("profile-upload-card");
   const secondUpload = uploadCards.nth(1);

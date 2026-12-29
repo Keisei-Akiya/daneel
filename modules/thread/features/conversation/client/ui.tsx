@@ -24,10 +24,12 @@ export function Conversation(props: { threadId?: string | undefined }) {
     },
   );
   const scrollToEnd = () => requestAnimationFrame(() => (log.scrollTop = log.scrollHeight));
-  const showCategories = () => {
+  const showCategories = (index: number) => {
+    const threadId = session.state.activeId;
+    if (!threadId) return;
     void listCategories()
       .then((categories) => {
-        session.dispatch({ type: "profile-categories-loaded", categories });
+        session.dispatch({ type: "profile-categories-loaded", threadId, index, categories });
         scrollToEnd();
       })
       .catch((error: unknown) => console.error("profile categories failed", error));
@@ -65,19 +67,19 @@ export function Conversation(props: { threadId?: string | undefined }) {
           session.dispatch({ type: "request-recipe-delete", index, recipeName });
           scrollToEnd();
         }}
-        onDeleted={(recipeName) => {
+        onDeleted={(index, recipeName) => {
           const threadId = session.state.activeId;
           if (!threadId) return;
           void listRecipes()
             .catch(() => session.state.recipes.filter((recipe) => recipe.name !== recipeName))
             .then((recipes) => {
               session.dispatch({ type: "recipes-loaded", recipes });
-              session.dispatch({ type: "recipe-deleted", threadId, recipeName });
+              session.dispatch({ type: "recipe-deleted", threadId, index, recipeName });
               scrollToEnd();
             });
         }}
-        onDeleteCancelled={(recipeName) => {
-          session.dispatch({ type: "recipe-delete-cancelled", recipeName });
+        onDeleteCancelled={(index, recipeName) => {
+          session.dispatch({ type: "recipe-delete-cancelled", index, recipeName });
           scrollToEnd();
         }}
         onStarted={(index, jobId) => {
@@ -89,24 +91,30 @@ export function Conversation(props: { threadId?: string | undefined }) {
         }}
         onProfileList={showCategories}
         onPickProfile={setPicking}
-        onProfileCreate={() => {
-          session.dispatch({ type: "profile-create-requested" });
-          requestAnimationFrame(() => (log.scrollTop = log.scrollHeight));
+        onProfileCreate={(index) => {
+          session.dispatch({ type: "profile-create-requested", index });
+          scrollToEnd();
         }}
-        onProfileCategory={(categoryId, categoryName) => {
+        onProfileCategory={(index, categoryId, categoryName) => {
+          const threadId = session.state.activeId;
+          if (!threadId) return;
           void listProfiles(categoryId ?? undefined).then((profiles) => {
             session.dispatch({
               type: "profile-list-loaded",
+              threadId,
+              index,
               categoryId,
               categoryName,
               profiles,
             });
-            requestAnimationFrame(() => (log.scrollTop = log.scrollHeight));
+            scrollToEnd();
           });
         }}
-        onProfileCreated={(profile) => {
-          session.dispatch({ type: "profile-created", profile });
-          requestAnimationFrame(() => (log.scrollTop = log.scrollHeight));
+        onProfileCreated={(index, profile) => {
+          const threadId = session.state.activeId;
+          if (!threadId) return;
+          session.dispatch({ type: "profile-created", threadId, index, profile });
+          scrollToEnd();
         }}
       />
       <Show when={picking()}>

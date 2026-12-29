@@ -30,23 +30,27 @@ export type Event =
   | { type: "choose-recipe"; index: number; recipeName: string }
   | { type: "edit-recipe"; index: number; recipeName: string | null }
   | { type: "request-recipe-delete"; index: number; recipeName: string }
-  | { type: "recipe-deleted"; threadId: string; recipeName: string }
-  | { type: "recipe-delete-cancelled"; recipeName: string }
+  | { type: "recipe-deleted"; threadId: string; index: number; recipeName: string }
+  | { type: "recipe-delete-cancelled"; index: number; recipeName: string }
   | { type: "recipe-saved"; threadId: string; index: number; recipeName: string }
   | { type: "job-started"; threadId: string; index: number; jobId: string }
   | {
       type: "profile-categories-loaded";
+      threadId: string;
+      index: number;
       categories: ProfileCategoryItem[];
     }
   | {
       type: "profile-list-loaded";
+      threadId: string;
+      index: number;
       categoryId: string | null;
       categoryName: string;
       profiles: ProfileCardItem[];
     }
   | { type: "profile-picked"; threadId: string; pick: ImagePick; profileId: string }
-  | { type: "profile-create-requested" }
-  | { type: "profile-created"; profile: ProfileCardItem }
+  | { type: "profile-create-requested"; index: number }
+  | { type: "profile-created"; threadId: string; index: number; profile: ProfileCardItem }
   | { type: "field"; id: string; value: FieldValue }
   | { type: "query"; value: string; suggestOpen: boolean }
   | { type: "suggestions"; open: boolean }
@@ -68,6 +72,24 @@ const withThread = (state: State, id: string, messages: Message[]): State => ({
   ...state,
   drafts: { ...state.drafts, [id]: messages },
 });
+
+const isLatest = (messages: readonly Message[], index: number): boolean =>
+  index === messages.length - 1;
+const latestAt = (state: State, index: number): Message | undefined => {
+  const messages = currentMessages(state);
+  return isLatest(messages, index) ? messages[index] : undefined;
+};
+const recordAfter = (state: State, threadId: string, index: number, results: Message[]): State => {
+  const messages = state.drafts[threadId] ?? [];
+  if (!messages[index]) return state;
+  return withThread(state, threadId, messages.toSpliced(index + 1, 0, ...results));
+};
+const choiceText = (messages: readonly Message[], before: number): string => {
+  const asked = messages
+    .slice(0, before)
+    .findLast((message) => message.role === "assistant" && message.kind === "recipe-choice");
+  return asked && "text" in asked ? asked.text : "";
+};
 
 export const createTransition =
   ({
@@ -117,110 +139,102 @@ export const createTransition =
       case "recipes-loaded":
         return { ...state, recipes: event.recipes };
       case "choose-recipe": {
-        const message = currentMessages(state)[event.index];
+        const message = latestAt(state, event.index);
         const recipe = state.recipes.find((item) => item.name === event.recipeName);
         if (!state.activeId || recipe?.validation !== 1) return state;
         if (message?.role !== "assistant" || message.kind !== "recipe-choice") return state;
-        return withThread(state, state.activeId, [
-          ...currentMessages(state),
+        return recordAfter(state, state.activeId, event.index, [
           { role: "assistant", kind: "recipe-run", recipeName: recipe.name, text: message.text },
         ]);
       }
       case "edit-recipe": {
-        const message = currentMessages(state)[event.index];
+        const message = latestAt(state, event.index);
         if (!state.activeId) return state;
         if (message?.role !== "assistant" || message.kind !== "recipe-choice") return state;
-        return withThread(state, state.activeId, [
-          ...currentMessages(state),
+        return recordAfter(state, state.activeId, event.index, [
           { role: "assistant", kind: "recipe-edit", recipeName: event.recipeName },
         ]);
       }
       case "request-recipe-delete": {
-        const message = currentMessages(state)[event.index];
+        const message = latestAt(state, event.index);
         if (!state.activeId) return state;
         if (message?.role !== "assistant" || message.kind !== "recipe-edit") return state;
-        return withThread(state, state.activeId, [
-          ...currentMessages(state),
+        return recordAfter(state, state.activeId, event.index, [
           { role: "assistant", kind: "recipe-delete-confirm", recipeName: event.recipeName },
         ]);
       }
       case "recipe-delete-cancelled": {
+        const message = latestAt(state, event.index);
         if (!state.activeId) return state;
-        return withThread(state, state.activeId, [
-          ...currentMessages(state),
+        if (message?.role !== "assistant" || message.kind !== "recipe-delete-confirm") return state;
+        const text = choiceText(currentMessages(state), event.index);
+        return recordAfter(state, state.activeId, event.index, [
           { role: "assistant", kind: "recipe-delete-cancelled", recipeName: event.recipeName },
+          { role: "assistant", kind: "recipe-choice", text },
         ]);
       }
       case "recipe-deleted": {
         const messages = state.drafts[event.threadId] ?? [];
-        const text = messages.findLast(
-          (message) => message.role === "assistant" && message.kind === "recipe-choice",
-        );
-        return withThread(state, event.threadId, [
-          ...messages,
-          {
-            role: "assistant",
-            kind: "recipe-deleted",
-            recipeName: event.recipeName,
-            text: text?.text ?? "",
-          },
-          { role: "assistant", kind: "recipe-choice", text: text?.text ?? "" },
+        const confirm = messages[event.index];
+        if (confirm?.role !== "assistant" || confirm.kind !== "recipe-delete-confirm") return state;
+        const text = choiceText(messages, event.index);
+        return recordAfter(state, event.threadId, event.index, [
+          { role: "assistant", kind: "recipe-deleted", recipeName: event.recipeName, text },
+          ...(isLatest(messages, event.index)
+            ? [{ role: "assistant" as const, kind: "recipe-choice" as const, text }]
+            : []),
         ]);
       }
       case "recipe-saved": {
         const messages = state.drafts[event.threadId] ?? [];
         const editing = messages[event.index];
         if (editing?.role !== "assistant" || editing.kind !== "recipe-edit") return state;
-        const asked = messages
-          .slice(0, event.index)
-          .findLast((message) => message.role === "assistant" && message.kind === "recipe-choice");
-        const text = asked && "text" in asked ? asked.text : "";
-        return withThread(state, event.threadId, [
-          ...messages.slice(0, event.index + 1),
+        const text = choiceText(messages, event.index);
+        return recordAfter(state, event.threadId, event.index, [
           { role: "assistant", kind: "recipe-saved", recipeName: event.recipeName, text },
-          ...messages.slice(event.index + 1),
-          { role: "assistant", kind: "recipe-choice", text },
+          ...(isLatest(messages, event.index)
+            ? [{ role: "assistant" as const, kind: "recipe-choice" as const, text }]
+            : []),
         ]);
       }
       case "job-started": {
-        const messages = state.drafts[event.threadId] ?? [];
-        const run = messages[event.index];
+        const run = state.drafts[event.threadId]?.[event.index];
         if (run?.role !== "assistant" || run.kind !== "recipe-run") return state;
-        return withThread(state, event.threadId, [
-          ...messages.slice(0, event.index + 1),
+        return recordAfter(state, event.threadId, event.index, [
           { role: "assistant", kind: "recipe-job", recipeName: run.recipeName, jobId: event.jobId },
-          ...messages.slice(event.index + 1),
         ]);
       }
       case "profile-categories-loaded":
+        return recordAfter(state, event.threadId, event.index, [
+          { role: "assistant", kind: "profile-categories", categories: event.categories },
+        ]);
       case "profile-list-loaded":
-      case "profile-create-requested":
-      case "profile-created": {
+        return recordAfter(state, event.threadId, event.index, [
+          {
+            role: "assistant",
+            kind: "profile-list",
+            categoryId: event.categoryId,
+            categoryName: event.categoryName,
+            profiles: event.profiles,
+          },
+        ]);
+      case "profile-create-requested": {
+        const message = latestAt(state, event.index);
         if (!state.activeId) return state;
-        const message: Message =
-          event.type === "profile-categories-loaded"
-            ? {
-                role: "assistant",
-                kind: "profile-categories",
-                categories: event.categories,
-              }
-            : event.type === "profile-list-loaded"
-              ? {
-                  role: "assistant",
-                  kind: "profile-list",
-                  categoryId: event.categoryId,
-                  categoryName: event.categoryName,
-                  profiles: event.profiles,
-                }
-              : event.type === "profile-created"
-                ? { role: "assistant", kind: "profile-created", profile: event.profile }
-                : { role: "assistant", kind: "profile-upload" };
-        return withThread(state, state.activeId, [...currentMessages(state), message]);
+        if (message?.role !== "assistant" || message.kind !== "profile-menu") return state;
+        return recordAfter(state, state.activeId, event.index, [
+          { role: "assistant", kind: "profile-upload" },
+        ]);
       }
+      case "profile-created":
+        return recordAfter(state, event.threadId, event.index, [
+          { role: "assistant", kind: "profile-created", profile: event.profile },
+        ]);
       case "profile-picked": {
         const messages = state.drafts[event.threadId] ?? [];
         const { index, slot, images } = event.pick;
         const run = messages[index];
+        if (!isLatest(messages, index)) return state;
         if (run?.role !== "assistant" || run.kind !== "recipe-run") return state;
         const url = `/api/profiles/${event.profileId}/image`;
         return withThread(

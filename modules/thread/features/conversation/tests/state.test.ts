@@ -42,13 +42,20 @@ test("プロファイルを送ると会話にカードを保存する", () => {
   expect(state.drafts["thread-1"]?.[1]).toEqual({ role: "assistant", kind: "profile-menu" });
 });
 
-test("プロファイルの操作は元カードを残して選択順に追加する", () => {
+test("プロファイルは開き直すと新しいカードから操作し、前のカードは残る", () => {
   const picked = transition(initialState(), { type: "select-plugin", id: "profile" });
   const sent = transition(picked, { type: "send", text: "", threadId: "thread-1" });
   const categories = [{ id: "cat-1", name: "仕事" }];
-  const categorized = transition(sent, { type: "profile-categories-loaded", categories });
+  const categorized = transition(sent, {
+    type: "profile-categories-loaded",
+    threadId: "thread-1",
+    index: 1,
+    categories,
+  });
   const listed = transition(categorized, {
     type: "profile-list-loaded",
+    threadId: "thread-1",
+    index: 2,
     categoryId: "cat-1",
     categoryName: "仕事",
     profiles: [
@@ -61,9 +68,17 @@ test("プロファイルの操作は元カードを残して選択順に追加�
       },
     ],
   });
-  const creating = transition(listed, { type: "profile-create-requested" });
+  expect(transition(listed, { type: "profile-create-requested", index: 1 })).toBe(listed);
+  const reopened = transition(transition(listed, { type: "select-plugin", id: "profile" }), {
+    type: "send",
+    text: "",
+    threadId: "thread-1",
+  });
+  const creating = transition(reopened, { type: "profile-create-requested", index: 5 });
   const created = transition(creating, {
     type: "profile-created",
+    threadId: "thread-1",
+    index: 6,
     profile: {
       id: "p-2",
       name: "新規",
@@ -77,6 +92,8 @@ test("プロファイルの操作は元カードを残して選択順に追加�
     "profile-menu",
     "profile-categories",
     "profile-list",
+    "user",
+    "profile-menu",
     "profile-upload",
     "profile-created",
   ]);
@@ -91,8 +108,8 @@ test("プロファイルの操作は元カードを残して選択順に追加�
     kind: "profile-list",
     categoryName: "仕事",
   });
-  expect(created.drafts["thread-1"]?.[4]).toEqual({ role: "assistant", kind: "profile-upload" });
-  expect(created.drafts["thread-1"]?.[5]).toMatchObject({
+  expect(created.drafts["thread-1"]?.[6]).toEqual({ role: "assistant", kind: "profile-upload" });
+  expect(created.drafts["thread-1"]?.[7]).toMatchObject({
     role: "assistant",
     kind: "profile-created",
     profile: { id: "p-2" },
@@ -238,7 +255,7 @@ test("削除確認を会話の下に追加し、削除後の一覧だけを更�
 
   const deleted = transition(
     { ...confirming, recipes: [] },
-    { type: "recipe-deleted", threadId: "thread-1", recipeName: "合成" },
+    { type: "recipe-deleted", threadId: "thread-1", index: 3, recipeName: "合成" },
   );
   expect(kinds(deleted)).toEqual([
     "user",

@@ -1,5 +1,5 @@
 name = "daneel"
-defaultTargets = ["JobProof", "AuthorizationProof", "ProfileProof"]
+defaultTargets = ["JobProof", "AuthorizationProof", "ProfileProof", "ThreadProof"]
 
 [[lean_lib]]
 name = "JobProof"
@@ -15,3 +15,8 @@ roots = ["OnlyOwnerCanTouch"]
 name = "ProfileProof"
 srcDir = "modules/profile/proof"
 roots = ["OneImagePerProfile"]
+
+[[lean_lib]]
+name = "ThreadProof"
+srcDir = "modules/thread/proof"
+roots = ["OnlyLatestCardOperates"]
