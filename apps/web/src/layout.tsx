@@ -1,6 +1,7 @@
-import { Outlet, useLocation } from "@tanstack/solid-router";
+import { Outlet, useLocation, useNavigate } from "@tanstack/solid-router";
 import { RecentThreads, useThreadSession } from "@/modules/thread/client";
 import { AppLayout } from "@/platform/ui/app-layout";
+import { BottomNav } from "@/platform/ui/bottom-nav";
 import { createDrawer } from "@/platform/ui/drawer";
 import { SideNav } from "@/platform/ui/side-nav";
 import { createTheme } from "@/platform/ui/theme";
@@ -8,6 +9,7 @@ import { createTheme } from "@/platform/ui/theme";
 export function Layout() {
   const session = useThreadSession();
   const location = useLocation();
+  const navigate = useNavigate();
   const drawer = createDrawer();
   createTheme();
   const path = () => location().pathname;
@@ -44,6 +46,19 @@ export function Layout() {
             session.startNew();
           }}
           onNavigate={drawer.close}
+        />
+      }
+      footer={
+        <BottomNav
+          current={
+            path() === "/artifacts"
+              ? "artifacts"
+              : path() === "/" || path().startsWith("/chat/")
+                ? "home"
+                : undefined
+          }
+          onHome={session.startNew}
+          onArtifacts={() => void navigate({ to: "/artifacts" })}
         />
       }
       backdrop={drawer.backdrop()}

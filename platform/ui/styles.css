@@ -13,6 +13,8 @@
   --radius-lg: var(--radius-lg);
 }
 :root {
+  --bottom-nav-height: 52px;
+  --bottom-nav-space: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom));
   color-scheme: light;
   --solar-base03: #002b36;
   --solar-base02: #073642;
@@ -268,10 +270,40 @@ h3 {
     transition: none;
   }
 }
+.bottom-nav {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 10;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: var(--bottom-nav-space);
+  background: color-mix(in srgb, var(--bg) 10%, transparent);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.bottom-nav button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  justify-self: center;
+  align-self: center;
+  width: 80px;
+  height: 44px;
+  border-radius: 999px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+}
+.bottom-nav button[aria-current="page"] {
+  background: color-mix(in srgb, var(--fg) 12%, transparent);
+  color: var(--fg);
+}
+.bottom-nav button[aria-current="page"] rect {
+  fill: currentColor;
+}
 .settings {
   flex: 1;
   overflow: auto;
-  padding: 24px;
+  padding: 24px 24px calc(24px + var(--bottom-nav-space));
 }
 .settings-inner {
   max-width: 900px;

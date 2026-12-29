@@ -4,7 +4,7 @@ defaultTargets = ["JobProof", "AuthorizationProof", "ProfileProof", "ThreadProof
 [[lean_lib]]
 name = "JobProof"
 srcDir = "modules/job/proof"
-roots = ["StatusOnlyMovesForward"]
+roots = ["StatusOnlyMovesForward", "DeletedStaysDeleted"]
 
 [[lean_lib]]
 name = "AuthorizationProof"

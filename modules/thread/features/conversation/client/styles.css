@@ -57,7 +57,7 @@
   color: var(--fg);
 }
 .composer-wrap {
-  padding: 0 24px 20px;
+  padding: 0 24px calc(8px + var(--bottom-nav-space));
 }
 .composer {
   position: relative;

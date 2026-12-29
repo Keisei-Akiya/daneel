@@ -58,6 +58,20 @@ export const ChevronRightIcon = (props: { size: number }) => (
   </Icon>
 );
 
+export const HomeIcon = (props: { size: number }) => (
+  <Icon size={props.size}>
+    <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" />
+    <path d="M3 10a2 2 0 0 1 .71-1.53l7-6a2 2 0 0 1 2.58 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+  </Icon>
+);
+
+export const CardsIcon = (props: { size: number }) => (
+  <Icon size={props.size}>
+    <rect width="11" height="14" x="9" y="7" rx="2.5" />
+    <path d="M5.5 17.5 3.2 7.1a2.5 2.5 0 0 1 1.9-3l7-1.5a2.5 2.5 0 0 1 2.8 1.3" />
+  </Icon>
+);
+
 export const PlusIcon = (props: { size: number }) => (
   <Icon size={props.size}>
     <path d="M5 12h14" />

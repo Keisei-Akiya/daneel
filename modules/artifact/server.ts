@@ -1,5 +1,6 @@
 export { isAuthorized } from "./domain";
 export {
+  deleteStored,
   findArtifactKey,
   putArtifact,
   readStoredBytes,

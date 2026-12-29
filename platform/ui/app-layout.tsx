@@ -5,6 +5,7 @@ import { MenuIcon, XIcon } from "@/platform/ui/icons";
 export function AppLayout(props: {
   sidebar: JSX.Element;
   children: JSX.Element;
+  footer: JSX.Element;
   backdrop: boolean;
   open: boolean;
   menuRef: (element: HTMLButtonElement) => void;
@@ -33,7 +34,10 @@ export function AppLayout(props: {
       >
         {props.open ? <XIcon size={24} /> : <MenuIcon size={24} />}
       </button>
-      <main class="main">{props.children}</main>
+      <main class="main">
+        {props.children}
+        {props.footer}
+      </main>
     </div>
   );
 }

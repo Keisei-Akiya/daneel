@@ -156,6 +156,9 @@ export function RecipeJobCard(props: { recipeName: string; jobId: string }) {
           生成に失敗しました {job()?.error}
         </span>
       </Show>
+      <Show when={job()?.deleted}>
+        <span class="result-note">削除済み</span>
+      </Show>
       <Show when={job()?.imageUrl}>
         {(url) => (
           <img class="generated-image" src={url()} alt={`${props.recipeName} の生成結果`} />

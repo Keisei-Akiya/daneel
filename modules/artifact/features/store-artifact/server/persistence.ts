@@ -14,4 +14,6 @@ export const hasArtifact = async (ref: unknown) => (await env.STORAGE.head(toKey
 export const findArtifactKey = async (ref: unknown) =>
   (await hasArtifact(ref)) ? toKey(ref) : undefined;
 
+export const deleteStored = (key: string) => env.STORAGE.delete(key);
+
 export const readStoredBytes = async (key: string) => (await env.STORAGE.get(key))?.arrayBuffer();
