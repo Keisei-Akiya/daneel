@@ -70,7 +70,7 @@ const ModelFolder = v.picklist([
 ]);
 
 const RecipeModel = v.strictObject({
-  repository: v.pipe(v.string(), v.regex(/^(Comfy-Org|lightx2v)\/[A-Za-z0-9._-]+$/)),
+  repository: v.pipe(v.string(), v.regex(/^(Comfy-Org|lightx2v|lrzjason)\/[A-Za-z0-9._-]+$/)),
   revision: v.pipe(v.string(), v.regex(/^[0-9a-f]{40}$/)),
   path: v.pipe(
     v.string(),
