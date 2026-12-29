@@ -50,6 +50,8 @@ export type Event =
     }
   | { type: "profile-picked"; threadId: string; pick: ImagePick; profileId: string }
   | { type: "profile-create-requested"; index: number }
+  | { type: "profile-artifact-selected"; index: number; imageUrl?: string }
+  | { type: "profile-from-artifact"; threadId: string; imageUrl: string }
   | { type: "profile-created"; threadId: string; index: number; profile: ProfileCardItem }
   | { type: "field"; id: string; value: FieldValue }
   | { type: "query"; value: string; suggestOpen: boolean }
@@ -226,6 +228,24 @@ export const createTransition =
           { role: "assistant", kind: "profile-upload" },
         ]);
       }
+      case "profile-artifact-selected": {
+        const message = latestAt(state, event.index);
+        if (!state.activeId) return state;
+        if (message?.role !== "assistant" || message.kind !== "profile-upload") return state;
+        return withThread(
+          state,
+          state.activeId,
+          currentMessages(state).with(event.index, {
+            ...message,
+            artifactImageUrl: event.imageUrl,
+          }),
+        );
+      }
+      case "profile-from-artifact":
+        return withThread(state, event.threadId, [
+          { role: "user", text: "プロファイルを作成", pluginId: null },
+          { role: "assistant", kind: "profile-upload", artifactImageUrl: event.imageUrl },
+        ]);
       case "profile-created":
         return recordAfter(state, event.threadId, event.index, [
           { role: "assistant", kind: "profile-created", profile: event.profile },

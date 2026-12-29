@@ -6,6 +6,7 @@ export function ArtifactViewer(props: {
   item: ArtifactItem;
   onClose: () => void;
   onDelete: () => Promise<void>;
+  onProfile: () => void;
 }) {
   let dialog!: HTMLDialogElement;
   let body!: HTMLDivElement;
@@ -44,6 +45,9 @@ export function ArtifactViewer(props: {
           when={confirming()}
           fallback={
             <div class="artifact-viewer-actions">
+              <button type="button" onClick={props.onProfile}>
+                プロファイルにする
+              </button>
               <button type="button" onClick={() => setConfirming(true)}>
                 削除
               </button>

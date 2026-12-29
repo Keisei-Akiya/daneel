@@ -27,6 +27,22 @@
   border-radius: 8px;
   font: inherit;
 }
+.profile-form button.profile-upload-quiet {
+  min-height: 36px;
+  padding: 4px 0;
+  color: var(--muted);
+  background: transparent;
+  font-size: 0.9rem;
+}
+.profile-upload-image {
+  width: min(100%, 220px);
+  max-height: 220px;
+  object-fit: contain;
+}
+.profile-upload-image-actions {
+  display: flex;
+  gap: 16px;
+}
 .profile-form button {
   justify-self: start;
   min-height: 44px;

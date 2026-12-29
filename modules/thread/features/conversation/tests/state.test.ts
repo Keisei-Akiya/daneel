@@ -115,6 +115,33 @@ test("プロファイルは開き直すと新しいカードから操作し、�
     profile: { id: "p-2" },
   });
 });
+test("アーティファクト選択は最新のプロファイル作成カードだけを更新する", () => {
+  const state = transition(initialState(), {
+    type: "profile-from-artifact",
+    threadId: "thread-1",
+    imageUrl: "/image.png",
+  });
+  expect(state.drafts["thread-1"]).toEqual([
+    { role: "user", text: "プロファイルを作成", pluginId: null },
+    { role: "assistant", kind: "profile-upload", artifactImageUrl: "/image.png" },
+  ]);
+  const edited = transition(
+    { ...state, activeId: "thread-1" },
+    {
+      type: "profile-artifact-selected",
+      index: 1,
+      imageUrl: "/second.png",
+    },
+  );
+  expect(edited.drafts["thread-1"]?.[1]).toMatchObject({ artifactImageUrl: "/second.png" });
+  expect(
+    transition(edited, { type: "profile-artifact-selected", index: 0, imageUrl: "/ignored.png" }),
+  ).toBe(edited);
+  expect(transition(edited, { type: "profile-artifact-selected", index: 1 })).toMatchObject({
+    drafts: { "thread-1": [{}, { artifactImageUrl: undefined }] },
+  });
+});
+
 test("画像生成を送るとレシピを選ぶカードが出る", () => {
   const state = requested(ok("a"));
   expect(kinds(state)).toEqual(["user", "recipe-choice"]);
