@@ -37,6 +37,9 @@ test("下のボタンで専用画面へ移り、サムネイルを拡大して�
   );
   await page.goto("/");
   const nav = page.getByRole("navigation", { name: "画面の切り替え" });
+  await expect(nav).toHaveText("");
+  const composer = (await page.getByRole("textbox", { name: "メッセージ" }).boundingBox())!;
+  expect(composer.y + composer.height).toBeLessThanOrEqual((await nav.boundingBox())!.y);
   await nav.getByRole("button", { name: "アーティファクト" }).click();
   await expect(page).toHaveURL(/\/artifacts$/);
   await page.getByRole("button", { name: "拡大する" }).click();

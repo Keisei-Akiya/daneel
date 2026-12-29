@@ -1,7 +1,7 @@
 .history {
   flex: 1;
   overflow: auto;
-  padding: 24px;
+  padding: 24px 24px calc(24px + var(--bottom-nav-space));
 }
 .history-inner {
   max-width: 900px;

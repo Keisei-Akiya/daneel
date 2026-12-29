@@ -13,6 +13,8 @@
   --radius-lg: var(--radius-lg);
 }
 :root {
+  --bottom-nav-height: 52px;
+  --bottom-nav-space: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom));
   color-scheme: light;
   --solar-base03: #002b36;
   --solar-base02: #073642;
@@ -269,33 +271,30 @@ h3 {
   }
 }
 .bottom-nav {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 10;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  flex-shrink: 0;
-  border-top: 1px solid var(--border-soft);
+  background: color-mix(in srgb, var(--bg) 10%, transparent);
   padding-bottom: env(safe-area-inset-bottom);
 }
 .bottom-nav button {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 2px;
-  min-height: 52px;
-  padding: 6px;
+  justify-content: center;
+  height: var(--bottom-nav-height);
   border: 0;
   background: none;
   color: var(--muted);
-  font-size: 11px;
-  line-height: 1.4;
 }
 .bottom-nav button[aria-current="page"] {
   color: var(--fg);
-  font-weight: 700;
 }
 .settings {
   flex: 1;
   overflow: auto;
-  padding: 24px;
+  padding: 24px 24px calc(24px + var(--bottom-nav-space));
 }
 .settings-inner {
   max-width: 900px;
