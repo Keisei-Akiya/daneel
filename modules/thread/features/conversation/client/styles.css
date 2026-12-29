@@ -35,6 +35,13 @@
   max-width: 100%;
   color: var(--fg-2);
 }
+.turn {
+  display: flex;
+  flex-direction: column;
+}
+.turn[inert] {
+  opacity: 0.55;
+}
 .msg p {
   margin: 0;
   white-space: pre-wrap;

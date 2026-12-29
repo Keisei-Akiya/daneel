@@ -21,13 +21,13 @@ export function MessageList(props: {
   onEdit: (index: number, recipeName: string | null) => void;
   onSaved: (index: number, recipeName: string) => void;
   onDelete: (index: number, recipeName: string) => void;
-  onDeleted: (recipeName: string) => void;
-  onDeleteCancelled: (recipeName: string) => void;
-  onProfileList: () => void;
-  onProfileCreate: () => void;
-  onProfileCategory: (id: string | null, name: string) => void;
+  onDeleted: (index: number, recipeName: string) => void;
+  onDeleteCancelled: (index: number, recipeName: string) => void;
+  onProfileList: (index: number) => void;
+  onProfileCreate: (index: number) => void;
+  onProfileCategory: (index: number, id: string | null, name: string) => void;
   onPickProfile: (pick: ImagePick) => void;
-  onProfileCreated: (profile: ProfileCardItem) => void;
+  onProfileCreated: (index: number, profile: ProfileCardItem) => void;
 }) {
   return (
     <div class="log" ref={(element) => props.ref(element)}>
@@ -45,6 +45,7 @@ export function MessageList(props: {
               <MessageView
                 message={message}
                 index={index()}
+                latest={index() === props.messages.length - 1}
                 started={started(props.messages[index() + 1])}
                 recipes={props.recipes}
                 onChoose={props.onChoose}
@@ -86,13 +87,13 @@ function renderMessage(props: {
   onEdit: (index: number, recipeName: string | null) => void;
   onSaved: (index: number, recipeName: string) => void;
   onDelete: (index: number, recipeName: string) => void;
-  onDeleted: (recipeName: string) => void;
-  onDeleteCancelled: (recipeName: string) => void;
-  onProfileList: () => void;
-  onProfileCreate: () => void;
-  onProfileCategory: (id: string | null, name: string) => void;
+  onDeleted: (index: number, recipeName: string) => void;
+  onDeleteCancelled: (index: number, recipeName: string) => void;
+  onProfileList: (index: number) => void;
+  onProfileCreate: (index: number) => void;
+  onProfileCategory: (index: number, id: string | null, name: string) => void;
   onPickProfile: (pick: ImagePick) => void;
-  onProfileCreated: (profile: ProfileCardItem) => void;
+  onProfileCreated: (index: number, profile: ProfileCardItem) => void;
 }) {
   const message = props.message;
   if (message.role === "user")
@@ -127,7 +128,11 @@ function renderMessage(props: {
   if (message.kind === "profile-menu")
     return (
       <div class="msg assistant">
-        <ProfileCard kind="menu" onList={props.onProfileList} onCreate={props.onProfileCreate} />
+        <ProfileCard
+          kind="menu"
+          onList={() => props.onProfileList(props.index)}
+          onCreate={() => props.onProfileCreate(props.index)}
+        />
       </div>
     );
   if (message.kind === "profile-categories")
@@ -136,7 +141,7 @@ function renderMessage(props: {
         <ProfileCard
           kind="categories"
           categories={message.categories}
-          onChoose={props.onProfileCategory}
+          onChoose={(id, name) => props.onProfileCategory(props.index, id, name)}
         />
       </div>
     );
@@ -149,7 +154,10 @@ function renderMessage(props: {
   if (message.kind === "profile-upload")
     return (
       <div class="msg assistant">
-        <ProfileCard kind="upload" onCreated={props.onProfileCreated} />
+        <ProfileCard
+          kind="upload"
+          onCreated={(profile) => props.onProfileCreated(props.index, profile)}
+        />
       </div>
     );
   if (message.kind === "profile-created")
@@ -185,8 +193,8 @@ function renderMessage(props: {
       <div class="msg assistant">
         <RecipeDeleteCard
           recipeName={message.recipeName}
-          onDeleted={() => props.onDeleted(message.recipeName)}
-          onCancelled={() => props.onDeleteCancelled(message.recipeName)}
+          onDeleted={() => props.onDeleted(props.index, message.recipeName)}
+          onCancelled={() => props.onDeleteCancelled(props.index, message.recipeName)}
         />
       </div>
     );
@@ -235,6 +243,23 @@ function renderMessage(props: {
   );
 }
 
-function MessageView(props: Parameters<typeof renderMessage>[0]) {
-  return <>{renderMessage(props)}</>;
+const CONTROLS: ReadonlySet<string> = new Set([
+  "profile-menu",
+  "profile-categories",
+  "profile-upload",
+  "recipe-choice",
+  "recipe-edit",
+  "recipe-delete-confirm",
+  "recipe-run",
+]);
+
+const locked = (message: Message, latest: boolean) =>
+  !latest && message.role === "assistant" && CONTROLS.has(message.kind);
+
+function MessageView(props: Parameters<typeof renderMessage>[0] & { latest: boolean }) {
+  return (
+    <div class="turn" inert={locked(props.message, props.latest)}>
+      {renderMessage(props)}
+    </div>
+  );
 }

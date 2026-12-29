@@ -136,7 +136,13 @@ test("レシピを確認して削除し、一覧とセレクタから除く", as
   await page.getByLabel("元の画像").setInputFiles("apps/modal/tests/fixtures/image_1.png");
   await page.getByRole("button", { name: "生成", exact: true }).click();
   await expect(page.getByText(`${name} の生成`)).toBeVisible({ timeout: 30_000 });
-  await page.getByRole("button", { name: `${name}を編集` }).click();
+  await page.getByRole("button", { name: "機能を選択" }).click();
+  await page.getByRole("button", { name: /画像生成/ }).click();
+  await page.getByRole("button", { name: "送信" }).click();
+  await page
+    .getByRole("button", { name: `${name}を編集` })
+    .last()
+    .click();
   const edit = page.getByTestId("recipe-edit-card").last();
   await edit.getByRole("button", { name: "削除", exact: true }).click();
 
@@ -213,4 +219,36 @@ test("画像枠のあるカードを重ねても、ページ全体はスクロ�
       () => document.documentElement.scrollHeight - document.documentElement.clientHeight,
     ),
   ).toBe(0);
+});
+
+test("一番下より上のカードは押せない", async ({ page }) => {
+  await page.goto("/");
+  for (let count = 0; count < 2; count += 1) {
+    await page.getByRole("button", { name: "機能を選択" }).click();
+    await page.getByRole("button", { name: /画像生成/ }).click();
+    await page.getByRole("button", { name: "送信" }).click();
+  }
+  const cards = page.locator(".turn").filter({ hasText: "どのレシピを使いますか" });
+  await expect(cards.first()).toHaveAttribute("inert", "");
+  await expect(cards.first()).toHaveCSS("opacity", "0.55");
+  await expect(cards.last()).not.toHaveAttribute("inert");
+  await cards.last().getByRole("button", { name: "e2e-ok", exact: true }).click();
+  await expect(cards.last()).toHaveAttribute("inert", "");
+  await expect(page.getByLabel("元の画像")).toHaveCount(1);
+});
+
+test("新しいカードは、送るたびに画面内まで自動でスクロールする", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 500 });
+  await page.goto("/");
+  const gap = () =>
+    page.locator(".log").evaluate((log) => log.scrollHeight - log.scrollTop - log.clientHeight);
+  for (const text of ["一", "二", "三", "四"]) {
+    await page.getByRole("textbox", { name: "メッセージ" }).fill(text);
+    await page.getByRole("button", { name: "送信" }).click();
+    await expect(page.locator(".msg.user").last()).toHaveText(text);
+    await expect.poll(gap).toBeLessThan(2);
+  }
+  expect(await page.locator(".log").evaluate((log) => log.scrollHeight > log.clientHeight)).toBe(
+    true,
+  );
 });
