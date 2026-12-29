@@ -42,8 +42,12 @@ export function Conversation(props: { threadId?: string | undefined }) {
   };
   onSettled(() => {
     void listRecipes().then((recipes) => session.dispatch({ type: "recipes-loaded", recipes }));
+    let top = log.scrollTop;
     const track = () => {
-      pinned = log.scrollHeight - log.scrollTop - log.clientHeight < 40;
+      const atBottom = log.scrollHeight - log.scrollTop - log.clientHeight < 40;
+      if (atBottom) pinned = true;
+      else if (log.scrollTop < top) pinned = false;
+      top = log.scrollTop;
     };
     const resized = new ResizeObserver(follow);
     resized.observe(log);
