@@ -65,11 +65,10 @@ export const HomeIcon = (props: { size: number }) => (
   </Icon>
 );
 
-export const ImagesIcon = (props: { size: number }) => (
+export const CardsIcon = (props: { size: number }) => (
   <Icon size={props.size}>
-    <rect width="18" height="18" x="3" y="3" rx="2" />
-    <circle cx="9" cy="9" r="2" />
-    <path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21" />
+    <rect width="11" height="14" x="9" y="7" rx="2.5" />
+    <path d="M5.5 17.5 3.2 7.1a2.5 2.5 0 0 1 1.9-3l7-1.5a2.5 2.5 0 0 1 2.8 1.3" />
   </Icon>
 );
 

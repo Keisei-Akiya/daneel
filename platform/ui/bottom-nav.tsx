@@ -1,4 +1,4 @@
-import { HomeIcon, ImagesIcon } from "@/platform/ui/icons";
+import { CardsIcon, HomeIcon } from "@/platform/ui/icons";
 
 export function BottomNav(props: {
   current: "home" | "artifacts" | undefined;
@@ -21,7 +21,7 @@ export function BottomNav(props: {
         aria-current={props.current === "artifacts" ? "page" : undefined}
         onClick={() => props.onArtifacts()}
       >
-        <ImagesIcon size={24} />
+        <CardsIcon size={24} />
       </button>
     </nav>
   );

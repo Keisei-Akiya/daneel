@@ -276,6 +276,7 @@ h3 {
   z-index: 10;
   display: grid;
   grid-template-columns: 1fr 1fr;
+  min-height: var(--bottom-nav-space);
   background: color-mix(in srgb, var(--bg) 10%, transparent);
   padding-bottom: env(safe-area-inset-bottom);
 }
@@ -283,13 +284,21 @@ h3 {
   display: flex;
   align-items: center;
   justify-content: center;
-  height: var(--bottom-nav-height);
+  justify-self: center;
+  align-self: center;
+  width: 80px;
+  height: 44px;
+  border-radius: 999px;
   border: 0;
   background: none;
   color: var(--muted);
 }
 .bottom-nav button[aria-current="page"] {
+  background: color-mix(in srgb, var(--fg) 12%, transparent);
   color: var(--fg);
+}
+.bottom-nav button[aria-current="page"] rect {
+  fill: currentColor;
 }
 .settings {
   flex: 1;
