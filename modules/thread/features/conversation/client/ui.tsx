@@ -1,7 +1,7 @@
 import "./styles.css";
-import { createEffect, onSettled, untrack } from "solid-js";
+import { createEffect, createSignal, onSettled, Show, untrack } from "solid-js";
 import { listRecipes, type ImagePick } from "@/modules/imagine/client";
-import { listCategories, listProfiles } from "@/modules/profile/client";
+import { listCategories, listProfiles, ProfilePicker } from "@/modules/profile/client";
 import { Composer } from "@/modules/thread/features/conversation/client/composer";
 import { MessageList } from "@/modules/thread/features/conversation/client/message-list";
 import { currentMessages } from "@/modules/thread/features/conversation/client/state";
@@ -11,6 +11,7 @@ export function Conversation(props: { threadId?: string | undefined }) {
   const session = useThreadSession();
   let prompt!: HTMLTextAreaElement;
   let log!: HTMLDivElement;
+  const [picking, setPicking] = createSignal<ImagePick>();
 
   createEffect(
     () => ({ id: props.threadId, query: untrack(() => session.state.query) }),
@@ -23,10 +24,10 @@ export function Conversation(props: { threadId?: string | undefined }) {
     },
   );
   const scrollToEnd = () => requestAnimationFrame(() => (log.scrollTop = log.scrollHeight));
-  const showCategories = (pick?: ImagePick) => {
+  const showCategories = () => {
     void listCategories()
       .then((categories) => {
-        session.dispatch({ type: "profile-categories-loaded", categories, pick });
+        session.dispatch({ type: "profile-categories-loaded", categories });
         scrollToEnd();
       })
       .catch((error: unknown) => console.error("profile categories failed", error));
@@ -86,24 +87,19 @@ export function Conversation(props: { threadId?: string | undefined }) {
             log.scrollTop = log.scrollHeight;
           });
         }}
-        onProfileList={() => showCategories()}
-        onPickProfile={showCategories}
-        onProfilePicked={(pick, profileId) => {
-          session.dispatch({ type: "profile-picked", pick, profileId });
-          scrollToEnd();
-        }}
+        onProfileList={showCategories}
+        onPickProfile={setPicking}
         onProfileCreate={() => {
           session.dispatch({ type: "profile-create-requested" });
           requestAnimationFrame(() => (log.scrollTop = log.scrollHeight));
         }}
-        onProfileCategory={(categoryId, categoryName, pick) => {
+        onProfileCategory={(categoryId, categoryName) => {
           void listProfiles(categoryId ?? undefined).then((profiles) => {
             session.dispatch({
               type: "profile-list-loaded",
               categoryId,
               categoryName,
               profiles,
-              pick,
             });
             requestAnimationFrame(() => (log.scrollTop = log.scrollHeight));
           });
@@ -113,6 +109,25 @@ export function Conversation(props: { threadId?: string | undefined }) {
           requestAnimationFrame(() => (log.scrollTop = log.scrollHeight));
         }}
       />
+      <Show when={picking()}>
+        {(pick) => (
+          <ProfilePicker
+            onClose={() => setPicking(undefined)}
+            onPick={(profile) => {
+              const threadId = session.state.activeId;
+              if (threadId) {
+                session.dispatch({
+                  type: "profile-picked",
+                  threadId,
+                  pick: untrack(pick),
+                  profileId: profile.id,
+                });
+              }
+              setPicking(undefined);
+            }}
+          />
+        )}
+      </Show>
       <Composer
         ref={(element) => (prompt = element)}
         state={session.state}

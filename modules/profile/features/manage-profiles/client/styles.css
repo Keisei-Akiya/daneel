@@ -68,6 +68,57 @@
   margin: 0 0 8px;
   overflow-wrap: anywhere;
 }
+.profile-picker {
+  margin: auto;
+  width: min(560px, calc(100vw - 32px));
+  max-height: 80dvh;
+  padding: 0;
+  border: 1px solid var(--border-soft);
+  border-radius: 16px;
+  background: var(--bg);
+  color: var(--fg);
+}
+.profile-picker::backdrop {
+  background: #0005;
+}
+.profile-picker-body {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+}
+.profile-picker-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.profile-picker-head h2 {
+  font-size: 18px;
+}
+.profile-picker-head button,
+.profile-picker-back {
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  background: none;
+}
+.profile-picker-back {
+  justify-self: start;
+}
+.profile-picker-categories {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.profile-picker-categories button {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--border-soft);
+  border-radius: 10px;
+  background: transparent;
+}
+.profile-picker .profile-list {
+  margin-top: 0;
+}
 @media (max-width: 480px) {
   .profile-page {
     padding: 16px;

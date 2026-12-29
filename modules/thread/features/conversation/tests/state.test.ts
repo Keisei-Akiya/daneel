@@ -152,18 +152,26 @@ test("スレッドを離れると空の画面に戻り、下書きと履歴は�
   expect(left.drafts).toEqual(sent.drafts);
 });
 
-test("プロファイルの画像を選ぶと、先に入れた画像を引き継いだ生成カードを下に追加する", () => {
-  const before = requested(ok("合成"));
+test("プロファイルの画像を選ぶと、そのカードの枠に入り、先に入れた画像は残る", () => {
+  const before = transition(requested(ok("合成")), {
+    type: "choose-recipe",
+    index: 1,
+    recipeName: "合成",
+  });
   const file = new File(["x"], "a.png", { type: "image/png" });
   const pick = {
-    recipeName: "合成",
-    text: "猫",
+    index: 2,
     slot: "image_2",
     images: { image_1: { kind: "device" as const, file } },
   };
-  const after = transition(before, { type: "profile-picked", pick, profileId: "p-1" });
-  expect(after.drafts["thread-1"]?.slice(0, -1)).toEqual(before.drafts["thread-1"]!);
-  expect(after.drafts["thread-1"]?.at(-1)).toEqual({
+  const after = transition(before, {
+    type: "profile-picked",
+    threadId: "thread-1",
+    pick,
+    profileId: "p-1",
+  });
+  expect(kinds(after)).toEqual(kinds(before));
+  expect(after.drafts["thread-1"]?.[2]).toEqual({
     role: "assistant",
     kind: "recipe-run",
     recipeName: "合成",

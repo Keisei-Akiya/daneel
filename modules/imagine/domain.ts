@@ -2,8 +2,7 @@ export type SlotImage = { kind: "device"; file: File } | { kind: "profile"; url:
 export type SlotImages = Readonly<Record<string, SlotImage>>;
 
 export type ImagePick = {
-  recipeName: string;
-  text: string;
+  index: number;
   slot: string;
   images: SlotImages;
 };

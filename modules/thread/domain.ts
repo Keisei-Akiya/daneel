@@ -1,4 +1,4 @@
-import type { ImagePick, SlotImages } from "@/modules/imagine/client";
+import type { SlotImages } from "@/modules/imagine/client";
 import type { ProfileCategoryItem, ProfileCardItem } from "@/modules/profile/client";
 import type { FieldValue, Plugin } from "@/modules/plugin/client";
 
@@ -16,7 +16,6 @@ export type Message =
       role: "assistant";
       kind: "profile-categories";
       categories: ProfileCategoryItem[];
-      pick?: ImagePick | undefined;
     }
   | {
       role: "assistant";
@@ -24,7 +23,6 @@ export type Message =
       categoryId: string | null;
       categoryName: string;
       profiles: ProfileCardItem[];
-      pick?: ImagePick | undefined;
     }
   | { role: "assistant"; kind: "profile-upload" }
   | { role: "assistant"; kind: "profile-created"; profile: ProfileCardItem }

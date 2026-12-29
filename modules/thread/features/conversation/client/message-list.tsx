@@ -25,9 +25,8 @@ export function MessageList(props: {
   onDeleteCancelled: (recipeName: string) => void;
   onProfileList: () => void;
   onProfileCreate: () => void;
-  onProfileCategory: (id: string | null, name: string, pick?: ImagePick) => void;
+  onProfileCategory: (id: string | null, name: string) => void;
   onPickProfile: (pick: ImagePick) => void;
-  onProfilePicked: (pick: ImagePick, profileId: string) => void;
   onProfileCreated: (profile: ProfileCardItem) => void;
 }) {
   return (
@@ -61,7 +60,6 @@ export function MessageList(props: {
                 onProfileCategory={props.onProfileCategory}
                 onProfileCreated={props.onProfileCreated}
                 onPickProfile={props.onPickProfile}
-                onProfilePicked={props.onProfilePicked}
               />
             )}
           </For>
@@ -76,11 +74,6 @@ const started = (next: Message | undefined) =>
 
 const saved = (next: Message | undefined) =>
   next?.role === "assistant" && next.kind === "recipe-saved";
-
-const selectFor = (
-  pick: ImagePick | undefined,
-  onPicked: (pick: ImagePick, profileId: string) => void,
-) => pick && ((profile: ProfileCardItem) => onPicked(pick, profile.id));
 
 function renderMessage(props: {
   message: Message;
@@ -97,9 +90,8 @@ function renderMessage(props: {
   onDeleteCancelled: (recipeName: string) => void;
   onProfileList: () => void;
   onProfileCreate: () => void;
-  onProfileCategory: (id: string | null, name: string, pick?: ImagePick) => void;
+  onProfileCategory: (id: string | null, name: string) => void;
   onPickProfile: (pick: ImagePick) => void;
-  onProfilePicked: (pick: ImagePick, profileId: string) => void;
   onProfileCreated: (profile: ProfileCardItem) => void;
 }) {
   const message = props.message;
@@ -144,19 +136,14 @@ function renderMessage(props: {
         <ProfileCard
           kind="categories"
           categories={message.categories}
-          onChoose={(id, name) => props.onProfileCategory(id, name, message.pick)}
+          onChoose={props.onProfileCategory}
         />
       </div>
     );
   if (message.kind === "profile-list")
     return (
       <div class="msg assistant">
-        <ProfileCard
-          kind="list"
-          categoryName={message.categoryName}
-          profiles={message.profiles}
-          onSelect={selectFor(message.pick, props.onProfilePicked)}
-        />
+        <ProfileCard kind="list" categoryName={message.categoryName} profiles={message.profiles} />
       </div>
     );
   if (message.kind === "profile-upload")
@@ -237,8 +224,7 @@ function renderMessage(props: {
         images={message.images}
         onPickProfile={(slot, images) =>
           props.onPickProfile({
-            recipeName: message.recipeName,
-            text: message.text,
+            index: props.index,
             slot,
             images,
           })
