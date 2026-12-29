@@ -10,12 +10,14 @@ export function ProfilePicker(props: {
   onClose: () => void;
 }) {
   let dialog!: HTMLDialogElement;
+  let body!: HTMLDivElement;
   const [categories, setCategories] = createSignal<ProfileCategoryItem[]>([]);
   const [chosen, setChosen] = createSignal<{ name: string; profiles: ProfileCardItem[] }>();
   const [error, setError] = createSignal("");
 
   onSettled(() => {
     dialog.showModal();
+    body.focus();
     void listCategories()
       .then(setCategories)
       .catch((cause: unknown) => setError(cause instanceof Error ? cause.message : ""));
@@ -31,7 +33,7 @@ export function ProfilePicker(props: {
       onClose={() => props.onClose()}
       onClick={(event) => event.target === dialog && dialog.close()}
     >
-      <div class="profile-picker-body">
+      <div ref={(element) => (body = element)} class="profile-picker-body" tabindex={-1}>
         <div class="profile-picker-head">
           <h2>{chosen()?.name ?? "分類を選択"}</h2>
           <button type="button" aria-label="閉じる" onClick={() => dialog.close()}>

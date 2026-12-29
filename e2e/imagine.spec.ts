@@ -69,6 +69,12 @@ test("画像の枠でプロファイルを選ぶと、ダイアログで選ん�
   await page.getByRole("button", { name: "e2e-ok", exact: true }).click();
   await page.getByRole("button", { name: "プロファイルから選ぶ" }).click();
   const dialog = page.getByRole("dialog", { name: "プロファイルから選ぶ" });
+  const close = dialog.getByRole("button", { name: "閉じる" });
+  await expect(close).not.toBeFocused();
+  const button = (await close.boundingBox())!;
+  const icon = (await close.locator("svg").boundingBox())!;
+  expect(icon.x + icon.width / 2).toBeCloseTo(button.x + button.width / 2, 0);
+  expect(icon.y + icon.height / 2).toBeCloseTo(button.y + button.height / 2, 0);
   await dialog.getByRole("button", { name: "未分類" }).click();
   await dialog.getByRole("button", { name: "e2e-pickを使う" }).first().click();
   await expect(dialog).toBeHidden();
