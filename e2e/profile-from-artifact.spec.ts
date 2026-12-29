@@ -55,7 +55,22 @@ test("拡大画面から画像入りの新しいプロファイル作成会話�
     "src",
     artifact.imageUrl,
   );
+  await expect(card.locator('input[name="image"]')).toHaveCount(0);
+  await card.getByRole("button", { name: "端末の画像を使う" }).click();
+  await expect(card.locator('input[name="image"]')).toBeVisible();
+  await card.getByRole("button", { name: "アーティファクトから選ぶ" }).click();
+  await page
+    .getByRole("dialog", { name: "アーティファクトを選択" })
+    .getByRole("button", { name: "この画像を選ぶ" })
+    .click();
+  await expect(card.locator('input[name="image"]')).toHaveCount(0);
   await card.getByLabel("名前").fill("artifact-profile-test");
+  let releaseImage!: () => void;
+  const imageFetch = new Promise<void>((resolve) => (releaseImage = resolve));
+  await page.route("**/artifact-profile-image.png**", async (route) => {
+    await imageFetch;
+    await route.fulfill({ status: 200, contentType: "image/png", body: image });
+  });
   await page.route("**/api/profiles**", (route) =>
     route.fulfill({
       json: {
@@ -69,6 +84,9 @@ test("拡大画面から画像入りの新しいプロファイル作成会話�
       },
     }),
   );
-  await card.getByRole("button", { name: "アップロードして作成" }).click();
+  const submit = card.getByRole("button", { name: "アップロードして作成" });
+  await submit.click();
+  await expect(submit).toBeDisabled();
+  releaseImage();
   await expect(page.getByTestId("profile-created-card")).toBeVisible();
 });

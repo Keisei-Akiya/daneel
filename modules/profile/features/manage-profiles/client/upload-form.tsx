@@ -15,6 +15,7 @@ export function UploadProfile(props: {
   const [selection, setSelection] = createSignal("uncategorized");
   const [newName, setNewName] = createSignal("");
   const [categoryError, setCategoryError] = createSignal("");
+  const [fetchingArtifact, setFetchingArtifact] = createSignal(false);
   const refreshCategories = async () => {
     setCategoryError("");
     try {
@@ -26,6 +27,7 @@ export function UploadProfile(props: {
   onSettled(() => void refreshCategories());
   const submit = async (event: SubmitEvent) => {
     event.preventDefault();
+    if (fetchingArtifact() || store.loading()) return;
     const form = event.currentTarget;
     if (!(form instanceof HTMLFormElement)) return;
     const fields = categoryFields(selection(), newName());
@@ -35,6 +37,7 @@ export function UploadProfile(props: {
     }
     const data = new FormData(form);
     if (props.artifactImageUrl) {
+      setFetchingArtifact(true);
       try {
         const response = await globalThis.fetch(props.artifactImageUrl);
         if (!response.ok) throw new Error();
@@ -43,6 +46,8 @@ export function UploadProfile(props: {
       } catch {
         setCategoryError("選択した画像を取得できませんでした。別の画像を選んでください。");
         return;
+      } finally {
+        setFetchingArtifact(false);
       }
     }
     if ("categoryId" in fields) data.set("categoryId", fields.categoryId);
@@ -93,15 +98,14 @@ export function UploadProfile(props: {
       </Show>
       <label>
         画像
-        <Show when={props.artifactImageUrl}>
+        <Show
+          when={props.artifactImageUrl}
+          fallback={
+            <input name="image" type="file" accept="image/png,image/jpeg,image/webp" required />
+          }
+        >
           {(url) => <img class="profile-upload-image" src={url()} alt="選択した画像" />}
         </Show>
-        <input
-          name="image"
-          type="file"
-          accept="image/png,image/jpeg,image/webp"
-          required={!props.artifactImageUrl}
-        />
       </label>
       <div class="profile-upload-image-actions">
         <button type="button" class="profile-upload-quiet" onClick={props.onPickArtifact}>
@@ -113,7 +117,7 @@ export function UploadProfile(props: {
           </button>
         </Show>
       </div>
-      <button type="submit" disabled={store.loading()}>
+      <button type="submit" disabled={store.loading() || fetchingArtifact()}>
         {store.loading() ? "送信中…" : "アップロードして作成"}
       </button>
       <Show when={categoryError()}>

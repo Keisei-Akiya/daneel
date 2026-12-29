@@ -1,4 +1,6 @@
+import "./styles.css";
 import { createSignal, For, onSettled, Show } from "solid-js";
+import { XIcon } from "@/platform/ui/icons";
 import { listArtifacts, type ArtifactItem } from "./api";
 
 export function ProfileArtifactPicker(props: {
@@ -53,8 +55,8 @@ export function ProfileArtifactPicker(props: {
       <div class="profile-artifact-picker-body" ref={(element) => (body = element)} tabindex={-1}>
         <div class="profile-artifact-picker-head">
           <h2>アーティファクトから選ぶ</h2>
-          <button type="button" onClick={() => dialog.close()}>
-            閉じる
+          <button type="button" aria-label="閉じる" onClick={() => dialog.close()}>
+            <XIcon size={20} />
           </button>
         </div>
         <Show when={error()}>
