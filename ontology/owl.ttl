@@ -139,7 +139,7 @@
 
 :持つ a owl:ObjectProperty , owl:InverseFunctionalProperty ;
     rdfs:label "持つ"@ja ;
-    rdfs:comment "利用者 1 : スレッド N。スレッドの持ち主は1人。他の利用者のスレッドや成果物は見えない"@ja ;
+    rdfs:comment "利用者 1 : スレッド N。スレッドの持ち主は1人。他の利用者のスレッドや成果物は見えない。成果物は完了したジョブのものだけ削除でき、削除した成果物は戻らない"@ja ;
     rdfs:domain :利用者 ;
     rdfs:range :スレッド .
 

@@ -32,6 +32,8 @@ assistant の Message は、Job の結果として生まれる。
 Job が生成したファイル全般。
 画像に限らない。将来は音声、動画、テキストも入る。
 画像は R2 に置く（ADR 0022）。
+完了した Job の Artifact は削除できる。
+削除した Artifact は戻らない。
 
 ## Plugin
 

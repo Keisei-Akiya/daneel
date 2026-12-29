@@ -64,6 +64,27 @@
   border: 0;
   background: none;
 }
+.artifact-viewer-question {
+  margin: 8px 0 0;
+  text-align: center;
+}
+.artifact-viewer-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  padding: 8px;
+}
+.artifact-viewer-actions button {
+  min-height: 44px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+.artifact-viewer-actions .danger {
+  background: var(--solar-red);
+  color: var(--solar-base3);
+}
 .artifact-viewer img {
   display: block;
   max-width: 100%;

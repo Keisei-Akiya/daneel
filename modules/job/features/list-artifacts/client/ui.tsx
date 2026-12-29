@@ -3,7 +3,7 @@ import { createSignal, For, onSettled, Show } from "solid-js";
 import { listArtifacts, type ArtifactItem } from "./api";
 import { ArtifactViewer } from "./viewer";
 
-export function ArtifactGallery() {
+export function ArtifactGallery(props: { onDelete: (jobId: string) => Promise<void> }) {
   const [items, setItems] = createSignal<ArtifactItem[]>();
   const [chosen, setChosen] = createSignal<ArtifactItem>();
   const [error, setError] = createSignal("");
@@ -13,6 +13,12 @@ export function ArtifactGallery() {
       .then(setItems)
       .catch((cause: unknown) => setError(cause instanceof Error ? cause.message : ""));
   });
+
+  const remove = async (jobId: string) => {
+    await props.onDelete(jobId);
+    setItems((current) => current?.filter((item) => item.jobId !== jobId));
+    setChosen(undefined);
+  };
 
   return (
     <section class="artifacts">
@@ -35,7 +41,13 @@ export function ArtifactGallery() {
         </div>
       </div>
       <Show when={chosen()}>
-        {(item) => <ArtifactViewer item={item()} onClose={() => setChosen(undefined)} />}
+        {(item) => (
+          <ArtifactViewer
+            item={item()}
+            onClose={() => setChosen(undefined)}
+            onDelete={() => remove(item().jobId)}
+          />
+        )}
       </Show>
     </section>
   );

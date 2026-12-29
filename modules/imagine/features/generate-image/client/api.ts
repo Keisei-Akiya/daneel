@@ -3,6 +3,7 @@ export type JobView = {
   status: "pending" | "running" | "done" | "failed";
   error: string | null;
   imageUrl: string | null;
+  deleted: boolean;
 };
 
 export const startJob = async (
