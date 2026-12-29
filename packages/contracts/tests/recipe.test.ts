@@ -37,6 +37,10 @@ test("モデル宣言は許可された提供元、SHA、相対safetensorsパス
     folder: "vae",
   };
   expect(parseRecipe({ ...minimal, models: [model] }).success).toBe(true);
+  const lora = { ...model, repository: "lrzjason/QwenEdit-Anything2Real_Alpha" };
+  const patch = { ...model, repository: "Comfy-Org/Qwen-Image-DiffSynth-ControlNets", folder: "model_patches" };
+  expect(parseRecipe({ ...minimal, models: [lora] }).success).toBe(true);
+  expect(parseRecipe({ ...minimal, models: [patch] }).success).toBe(true);
   expect(parseRecipe(withNodeType("comfy_workflow")).success).toBe(false);
   expect(parseRecipe({ ...withNodeType("comfy_workflow"), models: [model] }).success).toBe(true);
   for (const invalid of [

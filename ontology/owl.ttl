@@ -45,7 +45,7 @@
 :レシピ a owl:Class ;
     rdfs:subClassOf prov:Entity ;
     rdfs:label "レシピ"@ja ;
-    rdfs:comment "画像生成ジョブが参照する定義（設計図）。モデル宣言には許可された提供元、40桁のコミットSHA、safetensorsファイルのパス、ComfyUIフォルダを含む。例：アニメ→実写変換／服の着せ替え。名前は一意で、持ち主は名前、説明、定義を編集できる"@ja .
+    rdfs:comment "画像生成ジョブが参照する定義（設計図）。モデル宣言には許可された提供元、40桁のコミットSHA、safetensorsファイルのパス、ComfyUIフォルダを含む。例：画像編集／服の着せ替え。名前は一意で、持ち主は名前、説明、定義を編集できる"@ja .
 
 :モデル宣言 a owl:Class ;
     rdfs:label "モデル宣言"@ja ;

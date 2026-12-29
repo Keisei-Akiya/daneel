@@ -54,6 +54,23 @@ def test_model_declarations_map_to_existing_volume_paths() -> None:
     ]
 
 
+def test_model_declaration_accepts_the_recipe_sources_and_model_patch_folder() -> None:
+    alpha = {
+        "repository": "lrzjason/QwenEdit-Anything2Real_Alpha",
+        "revision": "0818438097088cbb34515d59c8d861f045330e35",
+        "path": "Anything2RealAlpha.safetensors",
+        "folder": "loras",
+    }
+    patch = {
+        "repository": "Comfy-Org/Qwen-Image-DiffSynth-ControlNets",
+        "revision": "5ad28a1b22cd0d947b59226c4b569d293eb695ef",
+        "path": "split_files/model_patches/qwen_image_canny_diffsynth_controlnet.safetensors",
+        "folder": "model_patches",
+    }
+    assert ModelDeclaration.model_validate(alpha).repository == alpha["repository"]
+    assert ModelDeclaration.model_validate(patch).folder == patch["folder"]
+
+
 def test_model_declaration_rejects_unsafe_sources() -> None:
     base = MODELS[0].model_dump()
     for change in (

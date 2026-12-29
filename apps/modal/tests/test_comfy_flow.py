@@ -56,6 +56,20 @@ class ComfyWorkflowTests(unittest.TestCase):
         changed = [key for key in built if first[key] != second[key]]
         self.assertEqual([built[key]["class_type"] for key in changed], ["SaveImage"])
 
+    def test_controlnet_core_nodes_are_allowed(self) -> None:
+        graph = {
+            "image": {"class_type": "LoadImage", "inputs": {"image": "<IMAGE>"}},
+            "prompt": {
+                "class_type": "TextEncodeQwenImageEditPlus",
+                "inputs": {"prompt": "<PROMPT>"},
+            },
+            "seed": {"class_type": "KSampler", "inputs": {"seed": "<SEED>"}},
+            "canny": {"class_type": "Canny", "inputs": {}},
+            "patch": {"class_type": "ModelPatchLoader", "inputs": {}},
+            "control": {"class_type": "QwenImageDiffsynthControlnet", "inputs": {}},
+        }
+        self.assertEqual(len(build_workflow(json.dumps(graph), "edit", 1, {"image_1": PNG})), 6)
+
     def test_invalid_graphs_are_rejected(self) -> None:
         base = {
             "n": {"class_type": "LoadImage", "inputs": {"image": "<A>"}},

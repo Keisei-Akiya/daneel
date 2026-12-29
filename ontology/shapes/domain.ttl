@@ -7,7 +7,7 @@
         sh:path :モデル提供元 ;
         sh:minCount 1 ;
         sh:maxCount 1 ;
-        sh:pattern "^(Comfy-Org|lightx2v)/[A-Za-z0-9._-]+$"
+        sh:pattern "^(Comfy-Org|lightx2v|lrzjason)/[A-Za-z0-9._-]+$"
     ] ;
     sh:property [
         sh:path :モデルrevision ;
@@ -40,6 +40,7 @@
             "gligen"
             "hypernetworks"
             "loras"
+            "model_patches"
             "photomaker"
             "style_models"
             "text_encoders"
