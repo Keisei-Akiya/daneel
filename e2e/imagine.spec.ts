@@ -188,3 +188,20 @@ test("一覧の追加ボタンからファイルで登録し、編集でファ�
   const stored = await (await request.get("/api/recipes/e2e-added")).json();
   expect(JSON.parse(stored.body).promptTemplate).toBe("置き換え後");
 });
+
+test("画像枠のあるカードを重ねても、ページ全体はスクロールしない", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  for (const count of [1, 2, 3]) {
+    await page.getByRole("button", { name: "機能を選択" }).click();
+    await page.getByRole("button", { name: /画像生成/ }).click();
+    await page.getByRole("button", { name: "送信" }).click();
+    await page.getByRole("button", { name: "e2e-ok", exact: true }).last().click();
+    await expect(page.getByLabel("元の画像")).toHaveCount(count);
+  }
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollHeight - document.documentElement.clientHeight,
+    ),
+  ).toBe(0);
+});

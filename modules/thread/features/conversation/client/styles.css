@@ -5,6 +5,7 @@
   flex-direction: column;
 }
 .log {
+  position: relative;
   flex: 1;
   overflow: auto;
   padding: 32px 24px;
