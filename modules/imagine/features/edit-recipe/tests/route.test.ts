@@ -14,6 +14,9 @@ mock.module("@/modules/imagine/features/edit-recipe/server/persistence", () => (
     rows.delete(currentName);
     rows.set(recipe.name, JSON.stringify(recipe));
   },
+  deleteRecipe: async (name: string) => {
+    rows.delete(name);
+  },
 }));
 mock.module("cloudflare:workers", () => ({ env: {} }));
 
@@ -50,6 +53,15 @@ test("他と同じ名前、崩れた JSON、無いレシピは何も変えない
   expect((await put("r1", "{ x")).status).toBe(400);
   expect((await put("none", JSON.stringify(recipe("none")))).status).toBe(404);
   expect([...rows]).toEqual(before);
+});
+
+test("削除は既存レシピだけを消す", async () => {
+  const removed = await editRecipeRoutes.request("/recipes/r1", { method: "DELETE" });
+  expect(removed.status).toBe(204);
+  expect(rows.has("r1")).toBe(false);
+  const missing = await editRecipeRoutes.request("/recipes/missing", { method: "DELETE" });
+  expect(missing.status).toBe(404);
+  expect([...rows.keys()]).toEqual(["r2"]);
 });
 
 test("新規登録は追加し、同じ名前は上書きしない", async () => {

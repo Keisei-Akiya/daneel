@@ -7,6 +7,7 @@ export function RecipeEditCard(props: {
   recipeName: string | null;
   saved: boolean;
   onSaved: (name: string) => void;
+  onDelete: (name: string) => void;
 }) {
   const recipeName = untrack(() => props.recipeName);
   const [form, setForm] = createSignal<RecipeForm | undefined>(undefined);
@@ -97,6 +98,16 @@ export function RecipeEditCard(props: {
           <button type="submit" class="recipe-choice" disabled={busy()}>
             {busy() ? "保存中…" : "保存"}
           </button>
+          <Show when={recipeName !== null}>
+            <button
+              type="button"
+              class="recipe-choice"
+              disabled={busy()}
+              onClick={() => recipeName && props.onDelete(recipeName)}
+            >
+              削除
+            </button>
+          </Show>
         </form>
       </Show>
       <Show when={error()}>

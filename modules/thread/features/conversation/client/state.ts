@@ -29,6 +29,9 @@ export type Event =
   | { type: "recipes-loaded"; recipes: readonly RecipeListItem[] }
   | { type: "choose-recipe"; index: number; recipeName: string }
   | { type: "edit-recipe"; index: number; recipeName: string | null }
+  | { type: "request-recipe-delete"; index: number; recipeName: string }
+  | { type: "recipe-deleted"; threadId: string; recipeName: string }
+  | { type: "recipe-delete-cancelled"; recipeName: string }
   | { type: "recipe-saved"; threadId: string; index: number; recipeName: string }
   | { type: "job-started"; threadId: string; index: number; jobId: string }
   | {
@@ -132,6 +135,38 @@ export const createTransition =
         return withThread(state, state.activeId, [
           ...currentMessages(state),
           { role: "assistant", kind: "recipe-edit", recipeName: event.recipeName },
+        ]);
+      }
+      case "request-recipe-delete": {
+        const message = currentMessages(state)[event.index];
+        if (!state.activeId) return state;
+        if (message?.role !== "assistant" || message.kind !== "recipe-edit") return state;
+        return withThread(state, state.activeId, [
+          ...currentMessages(state),
+          { role: "assistant", kind: "recipe-delete-confirm", recipeName: event.recipeName },
+        ]);
+      }
+      case "recipe-delete-cancelled": {
+        if (!state.activeId) return state;
+        return withThread(state, state.activeId, [
+          ...currentMessages(state),
+          { role: "assistant", kind: "recipe-delete-cancelled", recipeName: event.recipeName },
+        ]);
+      }
+      case "recipe-deleted": {
+        const messages = state.drafts[event.threadId] ?? [];
+        const text = messages.findLast(
+          (message) => message.role === "assistant" && message.kind === "recipe-choice",
+        );
+        return withThread(state, event.threadId, [
+          ...messages,
+          {
+            role: "assistant",
+            kind: "recipe-deleted",
+            recipeName: event.recipeName,
+            text: text?.text ?? "",
+          },
+          { role: "assistant", kind: "recipe-choice", text: text?.text ?? "" },
         ]);
       }
       case "recipe-saved": {

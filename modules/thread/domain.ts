@@ -7,6 +7,9 @@ export type Message =
   | { role: "assistant"; kind: "text"; text: string }
   | { role: "assistant"; kind: "recipe-choice"; text: string }
   | { role: "assistant"; kind: "recipe-edit"; recipeName: string | null }
+  | { role: "assistant"; kind: "recipe-delete-confirm"; recipeName: string }
+  | { role: "assistant"; kind: "recipe-deleted"; recipeName: string; text: string }
+  | { role: "assistant"; kind: "recipe-delete-cancelled"; recipeName: string }
   | { role: "assistant"; kind: "recipe-saved"; recipeName: string; text: string }
   | { role: "assistant"; kind: "profile-menu" }
   | {

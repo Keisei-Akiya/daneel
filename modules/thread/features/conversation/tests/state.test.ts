@@ -212,6 +212,38 @@ test("開いているスレッドが無いと、名前の変更は何もしな�
   expect(transition(picked, { type: "send", text: "名前", threadId: "thread-1" })).toBe(picked);
 });
 
+test("削除確認を会話の下に追加し、削除後の一覧だけを更新する", () => {
+  const before = requested(ok("合成"));
+  const editing = transition(before, { type: "edit-recipe", index: 1, recipeName: "合成" });
+  const confirming = transition(editing, {
+    type: "request-recipe-delete",
+    index: 2,
+    recipeName: "合成",
+  });
+  expect(kinds(confirming)).toEqual([
+    "user",
+    "recipe-choice",
+    "recipe-edit",
+    "recipe-delete-confirm",
+  ]);
+  expect(confirming.drafts["thread-1"]?.[2]).toBe(editing.drafts["thread-1"]?.[2]);
+
+  const deleted = transition(
+    { ...confirming, recipes: [] },
+    { type: "recipe-deleted", threadId: "thread-1", recipeName: "合成" },
+  );
+  expect(kinds(deleted)).toEqual([
+    "user",
+    "recipe-choice",
+    "recipe-edit",
+    "recipe-delete-confirm",
+    "recipe-deleted",
+    "recipe-choice",
+  ]);
+  expect(deleted.recipes).toEqual([]);
+  expect(deleted.drafts["thread-1"]?.[4]).toMatchObject({ recipeName: "合成", text: "猫" });
+});
+
 test("レシピを編集して保存すると、前のカードを残して保存の記録と一覧を追加する", () => {
   const before = requested(ok("合成"));
   const editing = transition(before, { type: "edit-recipe", index: 1, recipeName: "合成" });

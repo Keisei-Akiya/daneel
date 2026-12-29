@@ -23,3 +23,7 @@ export const replaceRecipe = async (currentName: string, recipe: Recipe) => {
     .set({ name: recipe.name, body: JSON.stringify(recipe), validation: VALID })
     .where(eq(recipes.name, currentName));
 };
+
+export const deleteRecipe = async (name: string) => {
+  await db().delete(recipes).where(eq(recipes.name, name));
+};

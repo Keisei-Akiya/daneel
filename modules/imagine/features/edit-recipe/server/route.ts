@@ -1,6 +1,6 @@
 import { Hono, type Context } from "hono";
 import { parseRecipe } from "@/packages/contracts/recipe";
-import { findEditableRecipe, insertRecipe, replaceRecipe } from "./persistence";
+import { findEditableRecipe, insertRecipe, replaceRecipe, deleteRecipe } from "./persistence";
 
 const MAX_RECIPE_BYTES = 256 * 1024;
 
@@ -47,4 +47,10 @@ export const editRecipeRoutes = new Hono()
       return c.json({ error: "name-taken" }, 409);
     await replaceRecipe(currentName, recipe);
     return c.json({ name });
+  })
+  .delete("/recipes/:name", async (c) => {
+    const name = c.req.param("name");
+    if (!(await findEditableRecipe(name))) return c.json({ error: "not-found" }, 404);
+    await deleteRecipe(name);
+    return c.body(null, 204);
   });
