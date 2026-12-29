@@ -268,6 +268,30 @@ h3 {
     transition: none;
   }
 }
+.bottom-nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  flex-shrink: 0;
+  border-top: 1px solid var(--border-soft);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.bottom-nav button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-height: 52px;
+  padding: 6px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.4;
+}
+.bottom-nav button[aria-current="page"] {
+  color: var(--fg);
+  font-weight: 700;
+}
 .settings {
   flex: 1;
   overflow: auto;

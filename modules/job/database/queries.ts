@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 import { db } from "@/platform/database/client";
 import { artifacts, jobs } from "./tables";
 import type { Job } from "@/modules/job/domain";
@@ -41,6 +41,14 @@ export const saveJob = async (job: Job) => {
     .set({ status: job.status, error: job.error, attempts: job.attempts })
     .where(eq(jobs.id, job.id));
 };
+
+export const listDoneArtifacts = () =>
+  db()
+    .select({ jobId: artifacts.jobId, storageKey: artifacts.storageKey })
+    .from(artifacts)
+    .innerJoin(jobs, eq(artifacts.jobId, jobs.id))
+    .where(eq(jobs.status, "done"))
+    .orderBy(desc(artifacts.createdAt), desc(artifacts.id));
 
 export const saveArtifactRecord = async (jobId: string, mediaType: string, storageKey: string) => {
   const saved = await db()
