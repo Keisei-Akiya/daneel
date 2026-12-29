@@ -6,7 +6,7 @@ const image = readFileSync("apps/modal/tests/fixtures/image_1.png");
 test("削除は確認してから実行し、一覧から消える", async ({ page }) => {
   const deleted: string[] = [];
   await page.route("**/api/results", (route) =>
-    route.fulfill({ json: { artifacts: [{ jobId: "a", imageUrl: "/e2e.png" }] } }),
+    route.fulfill({ json: { artifacts: [{ jobId: "a", imageUrl: "/e2e.png" }], next: null } }),
   );
   await page.route("**/api/results/a", (route) => {
     deleted.push(route.request().method());
@@ -30,7 +30,7 @@ test("削除は確認してから実行し、一覧から消える", async ({ pa
 
 test("下のボタンで専用画面へ移り、サムネイルを拡大してホームへ戻る", async ({ page }) => {
   await page.route("**/api/results", (route) =>
-    route.fulfill({ json: { artifacts: [{ jobId: "a", imageUrl: "/e2e.png" }] } }),
+    route.fulfill({ json: { artifacts: [{ jobId: "a", imageUrl: "/e2e.png" }], next: null } }),
   );
   await page.route("**/e2e.png", (route) =>
     route.fulfill({ body: image, contentType: "image/png" }),
@@ -54,4 +54,31 @@ test("下のボタンで専用画面へ移り、サムネイルを拡大して�
       () => document.documentElement.scrollHeight - document.documentElement.clientHeight,
     ),
   ).toBe(0);
+});
+
+test("最初は15件だけ取り、下までスクロールしたら続きを取る", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 500 });
+  const item = (i: number) => ({ jobId: `job-${i}`, imageUrl: "/e2e.png" });
+  const requested: string[] = [];
+  await page.route("**/api/results**", (route) => {
+    const before = new URL(route.request().url()).searchParams.get("before") ?? "";
+    requested.push(before);
+    return route.fulfill({
+      json: before
+        ? { artifacts: [item(15), item(16)], next: null }
+        : { artifacts: Array.from({ length: 15 }, (_, i) => item(i)), next: "cursor" },
+    });
+  });
+  await page.route("**/e2e.png", (route) =>
+    route.fulfill({ body: image, contentType: "image/png" }),
+  );
+  await page.goto("/artifacts");
+  const thumbnails = page.getByRole("button", { name: "拡大する" });
+  await expect(thumbnails).toHaveCount(15);
+  await page.waitForTimeout(500);
+  expect(requested).toEqual([""]);
+  await thumbnails.last().scrollIntoViewIfNeeded();
+  await page.locator(".artifacts").evaluate((element) => element.scrollTo(0, element.scrollHeight));
+  await expect(thumbnails).toHaveCount(17);
+  expect(requested).toEqual(["", "cursor"]);
 });

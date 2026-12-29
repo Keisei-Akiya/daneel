@@ -8,10 +8,37 @@ export function ArtifactGallery(props: { onDelete: (jobId: string) => Promise<vo
   const [chosen, setChosen] = createSignal<ArtifactItem>();
   const [error, setError] = createSignal("");
 
+  let sentinel!: HTMLDivElement;
+  let observer: IntersectionObserver | undefined;
+  let next: string | null | undefined;
+  let loading = false;
+  const watch = () => {
+    observer?.unobserve(sentinel);
+    observer?.observe(sentinel);
+  };
+  const load = () => {
+    if (loading || next === null) return;
+    loading = true;
+    setError("");
+    void listArtifacts(next)
+      .then((page) => {
+        next = page.next;
+        setItems((current) => [...(current ?? []), ...page.artifacts]);
+        loading = false;
+        requestAnimationFrame(watch);
+      })
+      .catch((cause: unknown) => {
+        loading = false;
+        setError(cause instanceof Error ? cause.message : "");
+      });
+  };
+
   onSettled(() => {
-    void listArtifacts()
-      .then(setItems)
-      .catch((cause: unknown) => setError(cause instanceof Error ? cause.message : ""));
+    observer = new IntersectionObserver(
+      (entries) => entries.some((entry) => entry.isIntersecting) && load(),
+    );
+    watch();
+    return () => observer?.disconnect();
   });
 
   const remove = async (jobId: string) => {
@@ -26,6 +53,9 @@ export function ArtifactGallery(props: { onDelete: (jobId: string) => Promise<vo
         <h1>アーティファクト</h1>
         <Show when={error()}>
           <p role="alert">{error()}</p>
+          <button type="button" class="artifacts-retry" onClick={load}>
+            再読み込み
+          </button>
         </Show>
         <Show when={items()?.length === 0}>
           <p class="artifacts-empty">アーティファクトはまだありません</p>
@@ -39,6 +69,7 @@ export function ArtifactGallery(props: { onDelete: (jobId: string) => Promise<vo
             )}
           </For>
         </div>
+        <div ref={(element) => (sentinel = element)} class="artifacts-sentinel" />
       </div>
       <Show when={chosen()}>
         {(item) => (
