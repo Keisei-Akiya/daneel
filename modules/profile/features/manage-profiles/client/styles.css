@@ -97,6 +97,14 @@
   border: 0;
   background: none;
 }
+.profile-picker-head button {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+.profile-picker-body:focus-visible {
+  box-shadow: none;
+}
 .profile-picker-back {
   justify-self: start;
 }
