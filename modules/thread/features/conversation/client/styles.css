@@ -31,6 +31,7 @@
 .msg.assistant {
   align-self: flex-start;
   width: 100%;
+  max-width: 100%;
   color: var(--fg-2);
 }
 .msg p {
@@ -137,10 +138,6 @@
   font-weight: 600;
 }
 .plugin-result {
-  border: 1px solid var(--border-soft);
-  border-radius: 12px;
-  background: var(--surface);
-  padding: 16px;
   display: flex;
   flex-direction: column;
   gap: 12px;
