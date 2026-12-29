@@ -12,6 +12,17 @@
   font-size: 28px;
   margin-bottom: 16px;
 }
+.artifacts-sentinel {
+  height: 1px;
+}
+.artifacts-retry {
+  min-height: 44px;
+  margin-bottom: 12px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
 .artifacts-empty {
   color: var(--muted);
 }
