@@ -37,16 +37,14 @@ export type Event =
   | {
       type: "profile-categories-loaded";
       categories: ProfileCategoryItem[];
-      pick?: ImagePick | undefined;
     }
   | {
       type: "profile-list-loaded";
       categoryId: string | null;
       categoryName: string;
       profiles: ProfileCardItem[];
-      pick?: ImagePick | undefined;
     }
-  | { type: "profile-picked"; pick: ImagePick; profileId: string }
+  | { type: "profile-picked"; threadId: string; pick: ImagePick; profileId: string }
   | { type: "profile-create-requested" }
   | { type: "profile-created"; profile: ProfileCardItem }
   | { type: "field"; id: string; value: FieldValue }
@@ -205,7 +203,6 @@ export const createTransition =
                 role: "assistant",
                 kind: "profile-categories",
                 categories: event.categories,
-                pick: event.pick,
               }
             : event.type === "profile-list-loaded"
               ? {
@@ -214,7 +211,6 @@ export const createTransition =
                   categoryId: event.categoryId,
                   categoryName: event.categoryName,
                   profiles: event.profiles,
-                  pick: event.pick,
                 }
               : event.type === "profile-created"
                 ? { role: "assistant", kind: "profile-created", profile: event.profile }
@@ -222,19 +218,16 @@ export const createTransition =
         return withThread(state, state.activeId, [...currentMessages(state), message]);
       }
       case "profile-picked": {
-        if (!state.activeId) return state;
-        const { recipeName, text, slot, images } = event.pick;
+        const messages = state.drafts[event.threadId] ?? [];
+        const { index, slot, images } = event.pick;
+        const run = messages[index];
+        if (run?.role !== "assistant" || run.kind !== "recipe-run") return state;
         const url = `/api/profiles/${event.profileId}/image`;
-        return withThread(state, state.activeId, [
-          ...currentMessages(state),
-          {
-            role: "assistant",
-            kind: "recipe-run",
-            recipeName,
-            text,
-            images: { ...images, [slot]: { kind: "profile", url } },
-          },
-        ]);
+        return withThread(
+          state,
+          event.threadId,
+          messages.with(index, { ...run, images: { ...images, [slot]: { kind: "profile", url } } }),
+        );
       }
       case "field":
         return { ...state, fieldValues: { ...state.fieldValues, [event.id]: event.value } };

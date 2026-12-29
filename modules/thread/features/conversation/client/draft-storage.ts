@@ -10,8 +10,6 @@ const restored = (message: Message): Message => {
   if (message.role === "user") return message;
   if (message.kind === "recipe-run" && message.images)
     return { ...message, images: storable(message.images) };
-  if ((message.kind === "profile-categories" || message.kind === "profile-list") && message.pick)
-    return { ...message, pick: { ...message.pick, images: storable(message.pick.images) } };
   return message;
 };
 
