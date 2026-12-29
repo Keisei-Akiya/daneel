@@ -78,6 +78,11 @@ body,
   height: 100%;
   margin: 0;
 }
+html,
+body {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
 body {
   background: var(--bg);
   color: var(--fg);
@@ -106,7 +111,8 @@ h3 {
   margin: 0;
 }
 .app {
-  height: 100dvh;
+  position: fixed;
+  inset: 0;
   min-height: 0;
 }
 .side {

@@ -8,6 +8,7 @@
   position: relative;
   flex: 1;
   overflow: auto;
+  overscroll-behavior: contain;
   padding: 32px 24px;
 }
 .log-inner {
