@@ -60,6 +60,25 @@ export function Conversation(props: { threadId?: string | undefined }) {
             scrollToEnd();
           });
         }}
+        onDelete={(index, recipeName) => {
+          session.dispatch({ type: "request-recipe-delete", index, recipeName });
+          scrollToEnd();
+        }}
+        onDeleted={(recipeName) => {
+          const threadId = session.state.activeId;
+          if (!threadId) return;
+          void listRecipes()
+            .catch(() => session.state.recipes.filter((recipe) => recipe.name !== recipeName))
+            .then((recipes) => {
+              session.dispatch({ type: "recipes-loaded", recipes });
+              session.dispatch({ type: "recipe-deleted", threadId, recipeName });
+              scrollToEnd();
+            });
+        }}
+        onDeleteCancelled={(recipeName) => {
+          session.dispatch({ type: "recipe-delete-cancelled", recipeName });
+          scrollToEnd();
+        }}
         onStarted={(index, jobId) => {
           const threadId = session.state.activeId;
           if (threadId) session.dispatch({ type: "job-started", threadId, index, jobId });

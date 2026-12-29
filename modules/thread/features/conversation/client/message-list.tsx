@@ -1,6 +1,7 @@
 import { For, Show } from "solid-js";
 import {
   RecipeChoiceCard,
+  RecipeDeleteCard,
   RecipeEditCard,
   RecipeJobCard,
   RecipeRunCard,
@@ -19,6 +20,9 @@ export function MessageList(props: {
   onStarted: (index: number, jobId: string) => void;
   onEdit: (index: number, recipeName: string | null) => void;
   onSaved: (index: number, recipeName: string) => void;
+  onDelete: (index: number, recipeName: string) => void;
+  onDeleted: (recipeName: string) => void;
+  onDeleteCancelled: (recipeName: string) => void;
   onProfileList: () => void;
   onProfileCreate: () => void;
   onProfileCategory: (id: string | null, name: string, pick?: ImagePick) => void;
@@ -48,6 +52,9 @@ export function MessageList(props: {
                 onStarted={props.onStarted}
                 onEdit={props.onEdit}
                 onSaved={props.onSaved}
+                onDelete={props.onDelete}
+                onDeleted={props.onDeleted}
+                onDeleteCancelled={props.onDeleteCancelled}
                 saved={saved(props.messages[index() + 1])}
                 onProfileList={props.onProfileList}
                 onProfileCreate={props.onProfileCreate}
@@ -85,6 +92,9 @@ function renderMessage(props: {
   onStarted: (index: number, jobId: string) => void;
   onEdit: (index: number, recipeName: string | null) => void;
   onSaved: (index: number, recipeName: string) => void;
+  onDelete: (index: number, recipeName: string) => void;
+  onDeleted: (recipeName: string) => void;
+  onDeleteCancelled: (recipeName: string) => void;
   onProfileList: () => void;
   onProfileCreate: () => void;
   onProfileCategory: (id: string | null, name: string, pick?: ImagePick) => void;
@@ -179,7 +189,30 @@ function renderMessage(props: {
           recipeName={message.recipeName}
           saved={props.saved}
           onSaved={(name) => props.onSaved(props.index, name)}
+          onDelete={(name) => props.onDelete(props.index, name)}
         />
+      </div>
+    );
+  if (message.kind === "recipe-delete-confirm")
+    return (
+      <div class="msg assistant">
+        <RecipeDeleteCard
+          recipeName={message.recipeName}
+          onDeleted={() => props.onDeleted(message.recipeName)}
+          onCancelled={() => props.onDeleteCancelled(message.recipeName)}
+        />
+      </div>
+    );
+  if (message.kind === "recipe-deleted")
+    return (
+      <div class="msg assistant">
+        <p>レシピ「{message.recipeName}」を削除しました。</p>
+      </div>
+    );
+  if (message.kind === "recipe-delete-cancelled")
+    return (
+      <div class="msg assistant">
+        <p>レシピ「{message.recipeName}」の削除を取り消しました。</p>
       </div>
     );
   if (message.kind === "recipe-saved")

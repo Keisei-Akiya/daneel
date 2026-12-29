@@ -113,6 +113,46 @@ test("レシピを一覧から編集し、崩れた JSON は弾いて、直す�
   expect((await request.get("/api/recipes/e2e-edit")).status()).toBe(404);
 });
 
+test("レシピを確認して削除し、一覧とセレクタから除く", async ({ page, request }) => {
+  const name = "e2e-delete";
+  const created = await request.put("/api/recipes", { data: { ...recipe, name } });
+  expect(created.status()).toBe(200);
+
+  await page.goto("/");
+  await page.getByRole("button", { name: "機能を選択" }).click();
+  await page.getByRole("button", { name: /画像生成/ }).click();
+  await page.getByRole("textbox", { name: "メッセージ" }).fill("猫");
+  await page.getByRole("button", { name: "送信" }).click();
+  await page.getByRole("button", { name, exact: true }).click();
+  await page.getByLabel("元の画像").setInputFiles("apps/modal/tests/fixtures/image_1.png");
+  await page.getByRole("button", { name: "生成", exact: true }).click();
+  await expect(page.getByText(`${name} の生成`)).toBeVisible({ timeout: 30_000 });
+  await page.getByRole("button", { name: `${name}を編集` }).click();
+  const edit = page.getByTestId("recipe-edit-card").last();
+  await edit.getByRole("button", { name: "削除", exact: true }).click();
+
+  const confirmation = page.getByTestId("recipe-delete-card");
+  await expect(confirmation).toContainText(`レシピ「${name}」を削除します`);
+  await confirmation.getByRole("button", { name: "キャンセル" }).click();
+  await expect(page.getByText(`レシピ「${name}」の削除を取り消しました。`)).toBeVisible();
+  await page
+    .getByRole("button", { name: `${name}を編集` })
+    .last()
+    .click();
+  await page.getByTestId("recipe-edit-card").last().getByRole("button", { name: "削除" }).click();
+  await page
+    .getByTestId("recipe-delete-card")
+    .last()
+    .getByRole("button", { name: "削除する" })
+    .click();
+
+  await expect(page.getByText(`レシピ「${name}」を削除しました。`)).toBeVisible();
+  await expect(page.getByText(`${name} の生成`)).toBeVisible();
+  await expect(page.getByRole("button", { name: `${name}を編集` })).toHaveCount(0);
+  await expect(page.getByRole("button", { name, exact: true })).toHaveCount(0);
+  expect((await request.get(`/api/recipes/${name}`)).status()).toBe(404);
+});
+
 test("一覧の追加ボタンからファイルで登録し、編集でファイルに置き換える", async ({
   page,
   request,

@@ -8,6 +8,13 @@ export const readRecipe = async (name: string): Promise<{ name: string; body: st
   return (await res.json()) as { name: string; body: string };
 };
 
+export const deleteRecipe = async (name: string): Promise<void> => {
+  const res = await globalThis.fetch(url(name), { method: "DELETE" });
+  if (res.ok) return;
+  if (res.status === 404) throw new Error("このレシピはありません。");
+  throw new Error("削除できませんでした。");
+};
+
 export const storeRecipe = async (currentName: string | null, form: RecipeForm): Promise<void> => {
   const body = toBody(form);
   if (body === undefined) throw new Error("JSON の形式が崩れています。");
