@@ -3,6 +3,8 @@
 The recipe carries the graph; model files live on the hermes-models Volume.
 """
 
+from pathlib import Path
+
 import modal
 from fastapi import HTTPException, Response, status
 from fastapi.responses import JSONResponse
@@ -43,6 +45,10 @@ comfy_image = (
         "pip install -r /root/comfy/requirements.txt",
     )
     .add_local_python_source("app")
+    .add_local_file(
+        Path(__file__).parent.parent / "custom_nodes/daneel_masked_color_composite.py",
+        "/root/comfy/custom_nodes/daneel_masked_color_composite.py",
+    )
 )
 web_image = modal.Image.debian_slim(python_version="3.12").pip_install("fastapi")
 

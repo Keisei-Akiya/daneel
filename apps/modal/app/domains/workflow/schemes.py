@@ -32,6 +32,7 @@ ALLOWED_CLASS_TYPES = frozenset(
         "SolidMask",
         "MaskToImage",
         "ImageCompositeMasked",
+        "DaneelMaskedColorComposite",
         "VAEEncode",
         "TextEncodeQwenImageEditPlus",
         "KSampler",
