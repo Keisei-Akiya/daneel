@@ -9,6 +9,8 @@ from PIL import Image, ImageDraw, ImageOps
 _FEATHER_PIXELS = 8
 _MAX_HOLE_SPAN = 48
 _MIN_FACE_SAMPLES = 32
+_MIN_NECK_SAMPLES = 12
+_NECK_BLEND_DEPTH = 24.0
 
 
 def _small_enclosed_holes(inside: np.ndarray) -> np.ndarray:
@@ -56,6 +58,63 @@ def _inward_weight(inside: np.ndarray) -> np.ndarray:
     return np.clip(depth / float(_FEATHER_PIXELS), 0.0, 1.0)
 
 
+def _luminance(rgb: np.ndarray) -> np.ndarray:
+    return rgb @ np.array([0.2126, 0.7152, 0.0722], dtype=np.float32)
+
+
+def _neck_boundary_offset(
+    base: np.ndarray, source: np.ndarray, color: np.ndarray
+) -> tuple[np.ndarray, np.ndarray] | None:
+    inside = color >= 0.95
+    height, width = inside.shape
+    occupied_rows = np.flatnonzero(inside.any(axis=1))
+    if not occupied_rows.size:
+        return None
+    bottom = int(occupied_rows[-1])
+    neck_band = max(4, round((bottom - int(occupied_rows[0])) * 0.075))
+    boundary_y = np.full(width, -1, dtype=np.int32)
+    offsets: list[np.ndarray] = []
+    boundary_count = 0
+    base_luminance = _luminance(base)
+    source_luminance = _luminance(source)
+    for x in range(width):
+        rows = np.flatnonzero(inside[:, x])
+        if not rows.size:
+            continue
+        y = int(rows[-1])
+        if y < bottom - neck_band or y + 1 >= height:
+            continue
+        boundary_count += 1
+        original_inside = base[y, x]
+        original_outside = base[y + 1, x]
+        generated_inside = source[y, x]
+        base_chroma_delta = (original_inside - base_luminance[y, x]) - (
+            original_outside - base_luminance[y + 1, x]
+        )
+        source_chroma_delta = (generated_inside - source_luminance[y, x]) - (
+            original_inside - base_luminance[y, x]
+        )
+        if (
+            abs(base_luminance[y, x] - base_luminance[y + 1, x]) > 0.18
+            or float(np.linalg.norm(base_chroma_delta)) > 0.15
+            or float(np.linalg.norm(source_chroma_delta)) > 0.20
+        ):
+            continue
+        boundary_y[x] = y
+        offsets.append(original_outside - generated_inside)
+
+    if (
+        len(offsets) < _MIN_NECK_SAMPLES
+        or len(offsets) < boundary_count * 0.5
+    ):
+        return None
+    offset_array = np.stack(offsets)
+    offset = np.median(offset_array, axis=0)
+    if float(np.max(np.median(np.abs(offset_array - offset), axis=0))) > 0.075:
+        return None
+    return np.clip(offset, -0.35, 0.35), boundary_y
+
+
 def _blend_one(
     base: torch.Tensor,
     source: torch.Tensor,
@@ -71,16 +130,30 @@ def _blend_one(
         return base.clone()
 
     coverage = np.where(_small_enclosed_holes(union > 0.0), 1.0, union)
-    adjusted = source_np.copy()
+    correction = np.zeros_like(source_np)
     samples = color >= 0.95
     if int(samples.sum()) >= _MIN_FACE_SAMPLES:
-        base_median = np.median(base_np[samples], axis=0)
-        source_median = np.median(source_np[samples], axis=0)
-        offset = np.clip(base_median - source_median, -32.0 / 255.0, 32.0 / 255.0)
-        color_edge = _inward_weight(color > 0.0)
-        adjusted = np.clip(
-            adjusted + offset * (color * color_edge)[..., None], 0.0, 1.0
+        offset = np.clip(
+            np.median(base_np[samples], axis=0) - np.median(source_np[samples], axis=0),
+            -32.0 / 255.0,
+            32.0 / 255.0,
         )
+        correction = offset * (color * _inward_weight(color > 0.0))[..., None]
+
+    boundary_match = _neck_boundary_offset(base_np, source_np, color)
+    if boundary_match is not None:
+        offset, boundary_y = boundary_match
+        rows = np.arange(color.shape[0], dtype=np.int32)[:, None]
+        depth = np.maximum(boundary_y[None, :] - rows, 0).astype(np.float32)
+        fade_depth = max(_NECK_BLEND_DEPTH, np.count_nonzero(samples.any(axis=1)) * 0.35)
+        blend = np.clip(depth / fade_depth, 0.0, 1.0)
+        blend = 1.0 - blend * blend * (3.0 - 2.0 * blend)
+        blend[:, boundary_y < 0] = 0.0
+        padded = np.pad(blend, ((0, 0), (4, 4)))
+        blend = np.lib.stride_tricks.sliding_window_view(padded, 9, axis=1).mean(axis=-1)
+        correction = correction * (1.0 - blend[..., None]) + offset * (color * blend)[..., None]
+
+    adjusted = np.clip(source_np + correction, 0.0, 1.0)
 
     alpha = coverage * _inward_weight(coverage > 0.0)
     result = base_np * (1.0 - alpha[..., None]) + adjusted * alpha[..., None]
