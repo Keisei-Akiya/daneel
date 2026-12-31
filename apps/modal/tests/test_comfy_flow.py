@@ -56,6 +56,61 @@ class ComfyWorkflowTests(unittest.TestCase):
         changed = [key for key in built if first[key] != second[key]]
         self.assertEqual([built[key]["class_type"] for key in changed], ["SaveImage"])
 
+    def test_reference_nodes_are_allowed_and_unlisted_nodes_are_not(self) -> None:
+        from app.domains.comfy.core.graph import parse_graph
+        from app.domains.workflow.schemes import ALLOWED_CLASS_TYPES
+
+        graph = {
+            str(index): {"class_type": class_type, "inputs": {}}
+            for index, class_type in enumerate(
+                (
+                    "IPAdapterModelLoader",
+                    "IPAdapterAdvanced",
+                    "CLIPVisionLoader",
+                    "DWPreprocessor",
+                    "ControlNetLoader",
+                    "ControlNetApplyAdvanced",
+                    "EmptyLatentImage",
+                )
+            )
+        }
+        graph["3"]["inputs"] = {
+            "bbox_detector": "yolox_l.onnx",
+            "pose_estimator": "dw-ll_ucoco_384.onnx",
+        }
+        self.assertEqual(set(parse_graph(json.dumps(graph)).root), set(graph))
+        for class_type in ("IPAdapterFaceID", "OpenposePreprocessor", "ImageCrop"):
+            self.assertNotIn(class_type, ALLOWED_CLASS_TYPES)
+            with self.assertRaisesRegex(ValueError, "disallowed class_type"):
+                parse_graph(json.dumps({"1": {"class_type": class_type, "inputs": {}}}))
+
+    def test_dwpreprocessor_requires_literal_bundled_models(self) -> None:
+        from app.domains.comfy.core.graph import parse_graph
+
+        valid = {
+            "1": {
+                "class_type": "DWPreprocessor",
+                "inputs": {
+                    "bbox_detector": "yolox_l.onnx",
+                    "pose_estimator": "dw-ll_ucoco_384.onnx",
+                    "pose": "body",
+                },
+            }
+        }
+        self.assertIn("1", parse_graph(json.dumps(valid)).root)
+        invalid_inputs: tuple[dict[str, object], ...] = (
+            {"bbox_detector": "yolox_l.onnx"},
+            {"bbox_detector": "other.onnx", "pose_estimator": "dw-ll_ucoco_384.onnx"},
+            {"bbox_detector": ["2", 0], "pose_estimator": "dw-ll_ucoco_384.onnx"},
+            {"bbox_detector": "yolox_l.onnx", "pose_estimator": ["2", 0]},
+        )
+        for inputs in invalid_inputs:
+            graph = {"1": {"class_type": "DWPreprocessor", "inputs": inputs}}
+            with self.subTest(inputs=inputs), self.assertRaisesRegex(
+                ValueError, "DWPreprocessor model inputs"
+            ):
+                parse_graph(json.dumps(graph))
+
     def test_invalid_graphs_are_rejected(self) -> None:
         base = {
             "n": {"class_type": "LoadImage", "inputs": {"image": "<A>"}},
