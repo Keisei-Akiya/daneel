@@ -17,7 +17,12 @@ from app.domains.workflow.schemes import MAX_GRAPH_CHARS, MAX_IMAGE_SLOTS, SlotN
 class ModelDeclaration(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
-    repository: Annotated[str, Field(pattern=r"^(Comfy-Org|lightx2v|lrzjason)/[A-Za-z0-9._-]+$")]
+    repository: Annotated[
+        str,
+        Field(
+            pattern=r"^(?:Comfy-Org|lightx2v|lrzjason)/[A-Za-z0-9._-]+$|^(?:stabilityai/stable-diffusion-xl-base-1\.0|xinsir/controlnet-openpose-sdxl-1\.0|h94/IP-Adapter)$"
+        ),
+    ]
     revision: Annotated[str, Field(pattern=r"^[0-9a-f]{40}$")]
     path: Annotated[str, Field(pattern=r"^[A-Za-z0-9._/-]+\.safetensors$")]
     folder: Literal[
@@ -31,6 +36,7 @@ class ModelDeclaration(BaseModel):
         "embeddings",
         "gligen",
         "hypernetworks",
+        "ipadapter",
         "loras",
         "photomaker",
         "style_models",

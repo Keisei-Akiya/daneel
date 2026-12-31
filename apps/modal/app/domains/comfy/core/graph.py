@@ -8,7 +8,17 @@ from typing import cast
 
 from pydantic import JsonValue
 
-from app.domains.workflow.schemes import ALLOWED_CLASS_TYPES, WorkflowGraph
+from app.domains.workflow.schemes import ALLOWED_CLASS_TYPES, GraphNode, WorkflowGraph
+
+DWPOSE_MODELS = {
+    "bbox_detector": "yolox_l.onnx",
+    "pose_estimator": "dw-ll_ucoco_384.onnx",
+}
+
+
+def _validate_dwpreprocessor_inputs(node: GraphNode) -> None:
+    if any(node.inputs.get(name) != model for name, model in DWPOSE_MODELS.items()):
+        raise ValueError("DWPreprocessor model inputs are not allowed")
 
 PROMPT = "<PROMPT>"
 SEED = "<SEED>"
@@ -23,6 +33,9 @@ def parse_graph(raw: str) -> WorkflowGraph:
         raise ValueError("ComfyUI workflow graph is invalid")
     if any(node.class_type not in ALLOWED_CLASS_TYPES for node in graph.root.values()):
         raise ValueError("ComfyUI workflow contains a disallowed class_type")
+    for node in graph.root.values():
+        if node.class_type == "DWPreprocessor":
+            _validate_dwpreprocessor_inputs(node)
     return graph
 
 

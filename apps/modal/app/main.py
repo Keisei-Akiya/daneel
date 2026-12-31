@@ -41,6 +41,12 @@ comfy_image = (
         "git clone https://github.com/comfyanonymous/ComfyUI /root/comfy",
         "git -C /root/comfy checkout --detach 63e5bf594339f676b4b15e072529873e3448409e",
         "pip install -r /root/comfy/requirements.txt",
+        "git clone https://github.com/cubiq/ComfyUI_IPAdapter_plus.git /root/comfy/custom_nodes/ComfyUI_IPAdapter_plus",
+        "git -C /root/comfy/custom_nodes/ComfyUI_IPAdapter_plus checkout --detach a0f451a5113cf9becb0847b92884cb10cbdec0ef",
+        "git clone https://github.com/Fannovel16/comfyui_controlnet_aux.git /root/comfy/custom_nodes/comfyui_controlnet_aux",
+        "git -C /root/comfy/custom_nodes/comfyui_controlnet_aux checkout --detach 31f5a0558a8453ba1305d5fc10b4f75ed8f82b7c",
+        "pip install opencv-python==4.11.0.86 scipy==1.15.3 onnxruntime==1.22.1 matplotlib==3.10.1 scikit-image==0.25.2",
+        "python -c 'import hashlib; from pathlib import Path; from huggingface_hub import hf_hub_download; repo=\"yzd-v/DWPose\"; rev=\"1a7144101628d69ee7a3768d1ee3a094070dc388\"; files={\"yolox_l.onnx\":\"7860ae79de6c89a3c1eb72ae9a2756c0ccfbe04b7791bb5880afabd97855a411\",\"dw-ll_ucoco_384.onnx\":\"724f4ff2439ed61afb86fb8a1951ec39c6220682803b4a8bd4f598cd913b1843\"}; root=Path(\"/root/comfy/custom_nodes/comfyui_controlnet_aux/ckpts\")/repo; [(lambda p,n: (_ for _ in ()).throw(RuntimeError(f\"SHA256 mismatch: {n}\")) if hashlib.sha256(p.read_bytes()).hexdigest()!=files[n] else None)(Path(hf_hub_download(repo_id=repo,filename=n,revision=rev,local_dir=str(root))),n) for n in files]'",
     )
     .add_local_python_source("app")
 )

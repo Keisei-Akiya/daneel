@@ -39,10 +39,22 @@ test("モデル宣言は許可された提供元、SHA、相対safetensorsパス
   expect(parseRecipe({ ...minimal, models: [model] }).success).toBe(true);
   const lora = { ...model, repository: "lrzjason/QwenEdit-Anything2Real_Alpha" };
   expect(parseRecipe({ ...minimal, models: [lora] }).success).toBe(true);
+  for (const repository of [
+    "stabilityai/stable-diffusion-xl-base-1.0",
+    "xinsir/controlnet-openpose-sdxl-1.0",
+    "h94/IP-Adapter",
+  ]) {
+    expect(parseRecipe({ ...minimal, models: [{ ...model, repository }] }).success).toBe(true);
+  }
   expect(parseRecipe(withNodeType("comfy_workflow")).success).toBe(false);
   expect(parseRecipe({ ...withNodeType("comfy_workflow"), models: [model] }).success).toBe(true);
   for (const invalid of [
     { ...model, repository: "unknown/model" },
+    { ...model, repository: "stabilityai/other-model" },
+    { ...model, repository: "stabilityai/stable-diffusion-xl-base-1.0-extra" },
+    { ...model, repository: "xinsir/controlnet-openpose-sdxl-1.0-fork" },
+    { ...model, repository: "h94/IP-Adapter-Plus" },
+    { ...model, repository: "untrusted/IP-Adapter" },
     { ...model, revision: "main" },
     { ...model, path: "../weights.safetensors" },
     { ...model, path: "/weights.safetensors" },

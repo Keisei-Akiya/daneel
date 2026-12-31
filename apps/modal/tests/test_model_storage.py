@@ -2,6 +2,7 @@ from hashlib import sha256
 from pathlib import Path
 
 import pytest
+from pydantic import ValidationError
 
 from app.domains.recipe.schemes import ModelDeclaration
 from app.domains.comfy.clients import storage
@@ -65,6 +66,40 @@ def test_model_declaration_accepts_lrzjason_lora() -> None:
     )
 
     assert model.repository == "lrzjason/QwenEdit-Anything2Real_Alpha"
+
+
+def test_model_declaration_maps_ipadapter_models_to_comfy_folder() -> None:
+    model = ModelDeclaration.model_validate(
+        {
+            "repository": "h94/IP-Adapter",
+            "revision": "a" * 40,
+            "path": "ip-adapter.safetensors",
+            "folder": "ipadapter",
+        }
+    )
+
+    assert storage.model_volume_path(model).as_posix() == (
+        "/models/hf/split_files/ipadapter/ip-adapter.safetensors"
+    )
+
+
+def test_model_declaration_allows_only_exact_reference_repositories() -> None:
+    base = MODELS[0].model_dump()
+    for repository in (
+        "stabilityai/stable-diffusion-xl-base-1.0",
+        "xinsir/controlnet-openpose-sdxl-1.0",
+        "h94/IP-Adapter",
+    ):
+        ModelDeclaration.model_validate({**base, "repository": repository})
+    for repository in (
+        "stabilityai/other-model",
+        "stabilityai/stable-diffusion-xl-base-1.0-extra",
+        "xinsir/controlnet-openpose-sdxl-1.0-fork",
+        "h94/IP-Adapter-Plus",
+        "untrusted/IP-Adapter",
+    ):
+        with pytest.raises(ValidationError):
+            ModelDeclaration.model_validate({**base, "repository": repository})
 
 
 def test_model_declaration_rejects_unsafe_sources() -> None:
@@ -178,7 +213,9 @@ def test_legacy_destination_is_checked_before_identity_is_recorded(
         metadata_calls.append((repository, path, revision))
         return sha256(b"legacy model").hexdigest(), 12
 
-    storage.retrieve_comfy_models(lambda *_: pytest.fail("downloaded"), file_metadata, (model,))
+    storage.retrieve_comfy_models(
+        lambda *_: pytest.fail("downloaded"), file_metadata, (model,)
+    )
 
     manifest = destination.with_name(f".{destination.name}.json")
     assert manifest.is_file()
